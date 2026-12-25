@@ -1,0 +1,1 @@
+Create a file fizzbuzz.py that, when run as `python3 fizzbuzz.py`, prints exactly the FizzBuzz sequence for 1 through 20, one per line: multiples of 3 and 5 print FizzBuzz, multiples of 3 print Fizz, multiples of 5 print Buzz, everything else prints the number.

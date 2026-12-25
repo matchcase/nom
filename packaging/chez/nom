@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+
+nom_invoked=$0
+case "$nom_invoked" in
+    */*) ;;
+    *) nom_invoked=$(command -v "$nom_invoked") ;;
+esac
+
+nom_hops=0
+while [ -L "$nom_invoked" ]; do
+    nom_hops=$((nom_hops + 1))
+    if [ "$nom_hops" -gt 40 ]; then
+        printf '%s\n' "nom launcher symlink chain is cyclic or too deep" >&2
+        exit 126
+    fi
+    nom_link_dir=$(
+        CDPATH='' cd "$(dirname "$nom_invoked")" && pwd -P
+    )
+    nom_link_target=$(readlink "$nom_invoked")
+    case "$nom_link_target" in
+        /*) nom_invoked=$nom_link_target ;;
+        *) nom_invoked=$nom_link_dir/$nom_link_target ;;
+    esac
+done
+
+nom_bundle_dir=$(
+    CDPATH='' cd "$(dirname "$nom_invoked")" && pwd -P
+)
+
+exec "$nom_bundle_dir/libexec/petite" \
+    --program "$nom_bundle_dir/libexec/nom.so" \
+    "$@"

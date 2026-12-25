@@ -1,0 +1,1 @@
+Write wc.py so that `python3 wc.py` prints exactly one line: the total whitespace-separated word count of corpus.txt as a decimal integer.

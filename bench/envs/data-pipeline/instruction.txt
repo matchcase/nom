@@ -1,0 +1,1 @@
+Write pipeline.py that reads data/employees.csv and writes report.json containing a JSON object with keys: average_salary_by_dept (dict mapping each department to its mean salary as float), headcount_by_dept (dict mapping each department to its employee count as int).

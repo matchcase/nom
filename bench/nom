@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Run the benchmark against the source CLI without requiring a release build.
+exec chez --libdirs "$(dirname "$0")/../scheme" --program \
+  "$(dirname "$0")/../scheme/nom-cli.ss" "$@"

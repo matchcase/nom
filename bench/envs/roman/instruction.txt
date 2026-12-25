@@ -1,0 +1,6 @@
+Create roman.py exposing two functions:
+  to_roman(n)      -> str   # 1 <= n <= 3999, standard subtractive notation
+  from_roman(s)    -> int   # parses a valid Roman numeral, raises ValueError on invalid input
+
+Rules: symbols I V X L C D M; subtractive pairs IV IX XL XC CD CM only; no symbol may repeat more than three times consecutively; V L and D never repeat.
+from_roman must reject malformed numerals such as IIII, VV, IC, XM, IL, VX and any string containing characters outside IVXLCDM, by raising ValueError.

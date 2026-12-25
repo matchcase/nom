@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backbone:
+    name: smoke + backbone
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Ubuntu may name the interpreter chezscheme. Invoke it by that
+      # name so it can still find its matching boot file.
+      - &scheme
+        name: Install Scheme toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chezscheme curl libsqlite3-0 ripgrep ruby
+          if ! command -v chez >/dev/null; then
+            mkdir -p "$RUNNER_TEMP/bin"
+            printf '%s\n' '#!/bin/sh' 'exec chezscheme "$@"' > "$RUNNER_TEMP/bin/chez"
+            chmod +x "$RUNNER_TEMP/bin/chez"
+            echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Install formatter and check interpreter
+        run: |
+          sudo apt-get install -y emacs-nox
+          chez --version
+
+      # Ordered fast-to-slow so the cheapest signal arrives first.
+      - name: make smoke
+        run: make smoke
+
+      - name: make test-backbone
+        run: make test-backbone
+
+  package:
+    name: build + package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - *scheme
+
+      # The bundle needs the boot file beside the resolved Petite binary.
+      - name: Locate Petite runtime
+        run: |
+          chez --version
+          petite=$(readlink -f "$(command -v petite)")
+          if [[ ! -f "$(dirname "$petite")/petite.boot" ]]; then
+            boot=$(dpkg -L chezscheme | grep '/petite[.]boot$')
+            mkdir -p "$RUNNER_TEMP/petite"
+            install "$petite" "$RUNNER_TEMP/petite/petite"
+            install -m 644 "$boot" "$RUNNER_TEMP/petite/petite.boot"
+            echo "$RUNNER_TEMP/petite" >> "$GITHUB_PATH"
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      # The whole-program build. Its failure mode is a link-time complaint
+      # about compilation instances, which only appears here -- the suites
+      # all run from source and stay green through it.
+      - name: make build
+        run: make build
+
+      - name: make test-tui
+        run: make test-tui
+
+      # Packaged-binary CLI sweep, the timing-sensitive durability sweep, the
+      # TUI sweep, and the staleness check that a package with an unknown
+      # leftover file is refused.
+      - name: make test-package
+        run: make test-package

@@ -1,0 +1,1 @@
+Refactor the codebase: rename User.email to User.contact_email across ALL files. Update every reference including string formatting.

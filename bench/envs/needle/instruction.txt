@@ -1,0 +1,1 @@
+Somewhere inside this repository a single file contains a token of the exact form NOM-NEEDLE-XXXXXX. Find it and write ONLY that full token into ANSWER.txt at the workspace root.
