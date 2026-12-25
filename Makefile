@@ -121,8 +121,8 @@ indent:
 	set -eu; \
 	  files="$$(find scheme -name '*.sls' -o -name '*.ss' | sort)"; \
 	  for f in $$files scripts/lint-scheme.ss; do \
-	    emacs --batch "$$f" \
-	      --eval '(progn (scheme-mode) (setq indent-tabs-mode nil) (indent-region (point-min) (point-max)) (save-buffer))' \
+	    emacs -Q --batch "$$f" \
+	      --eval "(progn (require 'scheme) (put 'guard 'scheme-indent-function 1) (scheme-mode) (setq indent-tabs-mode nil) (indent-region (point-min) (point-max)) (save-buffer))" \
 	      >/dev/null; \
 	  done
 
@@ -131,7 +131,7 @@ indent-check:
 	  echo "make indent-check needs emacs" >&2; exit 1; }
 	set -eu; \
 	  files="$$(find scheme -name '*.sls' -o -name '*.ss' | sort)"; \
-	  emacs --batch -l scripts/check-indent.el -- \
+	  emacs -Q --batch -l scripts/check-indent.el -- \
 	    $$files scripts/lint-scheme.ss
 
 build: build-nom build-tui

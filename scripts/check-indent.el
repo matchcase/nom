@@ -10,6 +10,10 @@
 ;; so one emacs process checks the whole tree and a clean run leaves the
 ;; working tree untouched.
 
+(require 'scheme)
+;; Emacs 31 added `guard' to scheme.el; pin it here so Emacs 30 and 31 agree.
+(put 'guard 'scheme-indent-function 1)
+
 (let ((paths (if (and (consp command-line-args-left)
                       (string= (car command-line-args-left) "--"))
                  (cdr command-line-args-left)
