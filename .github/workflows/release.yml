@@ -1,0 +1,76 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Package nom (x86_64-unknown-linux-gnu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install Scheme toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chezscheme curl libsqlite3-0 ripgrep ruby
+          if ! command -v chez >/dev/null; then
+            mkdir -p "$RUNNER_TEMP/bin"
+            printf '%s\n' '#!/bin/sh' 'exec chezscheme "$@"' > "$RUNNER_TEMP/bin/chez"
+            chmod +x "$RUNNER_TEMP/bin/chez"
+            echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Locate Petite runtime
+        run: |
+          petite=$(readlink -f "$(command -v petite)")
+          if [[ ! -f "$(dirname "$petite")/petite.boot" ]]; then
+            boot=$(dpkg -L chezscheme | grep '/petite[.]boot$')
+            mkdir -p "$RUNNER_TEMP/petite"
+            install "$petite" "$RUNNER_TEMP/petite/petite"
+            install -m 644 "$boot" "$RUNNER_TEMP/petite/petite.boot"
+            echo "$RUNNER_TEMP/petite" >> "$GITHUB_PATH"
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build and verify packaged bundle
+        run: |
+          make build
+          make test-package
+
+      - name: Archive release bundle
+        run: |
+          name="nom-${GITHUB_REF_NAME}-x86_64-unknown-linux-gnu"
+          mkdir "$name"
+          cp -a dist/nom/. "$name"/
+          cp README.md LICENSE "$name"/
+          tar czf "$name.tar.gz" "$name"
+          shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nom-x86_64-unknown-linux-gnu
+          path: nom-*.tar.gz*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: nom-*
+          merge-multiple: true
+      - run: shasum -a 256 -c nom-*.tar.gz.sha256
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: nom-*.tar.gz*
+          fail_on_unmatched_files: true
+          generate_release_notes: true
