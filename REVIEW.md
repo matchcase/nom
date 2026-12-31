@@ -33,7 +33,7 @@ review point for semantic ownership" is not, and is corrected here. `reduce`
 (`scheme/nom/reducer.sls:6101`) is a router with an `else` clause returning
 `(rejection 'unknown-input ...)`; `deliver` (`:6025`) is a second router, also
 with an `else`. Chez performs no exhaustiveness checking on either, so neither
-is exhaustive in any enforced sense — an unhandled command is a runtime
+is exhaustive in any enforced sense: an unhandled command is a runtime
 rejection, which is the right behaviour and is not what "exhaustive" claims.
 Nor are the dispatchers where semantic ownership lives. That is spread across
 154 top-level definitions in a 6,176-line file, the largest being `cancel-work`
@@ -47,7 +47,7 @@ part N3 was answering: only the reducer changes state, pure handlers return
 events and obligations, no handler drives work or invokes an adapter, and the
 driver only redelivers durable obligations. Those are enforced by the CPS
 contract and by `validate-projection`, not by file layout, and splitting the
-file would not strengthen them — which is why the split was declined. The
+file would not strengthen them, which is why the split was declined. The
 review point for semantic ownership is the invariant list in `THEORY.md`
 section 17, not a dispatcher.
 
@@ -138,7 +138,7 @@ shrinker, or reference model. A check count measures how many cases someone
 thought to write down. It does not measure whether the properties in 18.2 hold,
 and this evidence section should not be read as if it did. The crash-window,
 architecture, and provider-conformance suites are the strongest evidence here
-because they inject real faults and feed real bodies through production code —
+because they inject real faults and feed real bodies through production code,
 but they too test the cases their authors imagined.
 
 `make test`, `make release-smoke`, and `git diff --check` are the release gates

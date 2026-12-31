@@ -4,7 +4,7 @@ The DIY-car plan: smoke (does it run) -> small-town race (our envs,
 scored) -> rally (external open-model benchmarks). This file records the
 ladder's first two rungs with real numbers.
 
-## Rung 0 — ignition (`make smoke`)
+## Rung 0: ignition (`make smoke`)
 
 Five organ groups, offline, scripted: protocol arc, authority
 (granted/consumed), a refused response -> honest failure, a failed effect
@@ -22,14 +22,14 @@ Green before every commit -- and, since the review pass, in CI
 (`.github/workflows/ci.yml`), which is what makes that claim checkable by
 anyone but the person who typed it.
 
-## Rung 1 — small-town race, first results (2026-08-25)
+## Rung 1: small-town race, first results (2026-08-25)
 
 Every environment run end-to-end through `bench/run-env.sh`: seeded
 workspace, `nom drive` against a live provider, the environment's own
 check.py as mechanical verifier, independent checker cross-check, store
 verified by replay.
 
-### ox-alpha-free (via opencode zen gateway) — 9/9
+### ox-alpha-free (via opencode zen gateway): 9/9
 
 | environment           | wall  | store              | turns/notes                     |
 |-----------------------|-------|--------------------|---------------------------------|
@@ -51,7 +51,7 @@ a fanout row at 45-98s that no ox-alpha store backed: all three fanout
 stores were `deepseek-v4-flash`, the newest predating the sweep by a day. A
 review pass cut the table to 8/9 and recorded fanout as owed.
 
-It has since been raced. `fanout-ox` is a real ox-alpha-free run at 445s —
+It has since been raced. `fanout-ox` is a real ox-alpha-free run at 445s:
 652 events, `(model "ox-alpha-free")`, checker pass, store valid, four
 work-requests (a parent and three child cells) resolving through one join.
 The sweep is 9/9 again, and this time every row has a store.
@@ -59,7 +59,7 @@ The sweep is 9/9 again, and this time every row has a store.
 ## Re-race after the harness pass (2026-08-25, later)
 
 Five environments re-run through the hardened `bench/run-env.sh` and the
-PACKAGED binary rather than the source CLI — the whole-program build had
+PACKAGED binary rather than the source CLI: the whole-program build had
 been broken since August 3, so every earlier race paid ~1s of library
 loading per nom invocation instead of 38ms.
 
@@ -73,7 +73,7 @@ loading per nom invocation instead of 38ms.
 
 Every run emitted a machine-readable `VERDICT` row rather than being read
 off by eye, `verify-store`'s exit code was checked rather than swallowed,
-and every run recorded its own assessment — `assessed=yes`, the first time
+and every run recorded its own assessment: `assessed=yes`, the first time
 that path has ever executed. No fold fired in any of them: at the default
 window there is no fold pressure, which is why the forced-fold geometry
 below is a separate run and not a by-product of these.
@@ -82,7 +82,7 @@ below is a separate run and not a by-product of these.
 Same environment, same model, same default window, no folds either time.
 `drive_rc=0` and `store=valid`: nom drove the session to completion and the
 store replays: what differs is the work the model produced. Recorded as a
-model outcome, not a harness one — and as a reason the single-attempt
+model outcome, not a harness one, and as a reason the single-attempt
 `n=1` numbers in the table above it should not be read as capability
 measurements. pass@1 on one sample is a coin, not a score.
 
@@ -98,12 +98,12 @@ Store `datapipe-fold-p1`, 338 events, replay valid.
 
 Folds fired under real pressure and two activated, so the compaction path
 works end to end with the schema, the response decoder and the validator
-all reading the candidate bound — which is what this run existed to test,
+all reading the candidate bound, which is what this run existed to test,
 since the decoder was reading the tail reserve until this session.
 
 The task failed. `pipeline.py` was written; `report.json` was never
 produced, so the model wrote the program and never ran it. The obvious
-suspicion — that compaction ate the instruction — is wrong and was checked
+suspicion (that compaction ate the instruction) is wrong and was checked
 rather than assumed: the stimulus node is still the head of the compiled
 path after both activations, and the eight summary segments sit behind it.
 The instruction was in front of the model the whole time.
@@ -122,7 +122,7 @@ verified" then rested on reading the output rather than on the exit
 status; it no longer does, and the eight stores were re-verified for this
 correction.
 
-### deepseek-v4-flash — subset raced, 2/2 + earlier 4-env sweep
+### deepseek-v4-flash: subset raced, 2/2 + earlier 4-env sweep
 
 fizzbuzz 17s ($0.007), needle 14s. Prior smoke: 4 environments ~$0.15;
 fanout $0.069-$0.092 with delegation.
@@ -188,7 +188,7 @@ cost it one non-reductive rejection. Both models completed the task
 correctly despite fold pressure -- the protocol absorbs failed candidates
 gracefully on either provider.
 
-## Rung 2 — rally (not yet)
+## Rung 2: rally (not yet)
 
 External open-source-model benchmarks (SWE-bench-Lite-class or
 TerminalBench-class) once the consumer-car phase begins. Open weights

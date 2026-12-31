@@ -5,10 +5,10 @@ last: after world positions and promotion, "once the first two share one
 shape and the shape has survived contact". They do now, and the shape is
 one sentence: **anything a fork must vary has to be a durable position in a
 DAG**. Context is a node; a world is a tree oid; assumptions need a third.
-`PROTOTYPE.md` §3 narrows what that has to mean — "the ATMS framing was
+`PROTOTYPE.md` §3 narrows what that has to mean ("the ATMS framing was
 more specific than necessary ... the weakest sufficient addition is ONE
 reducer rule generalizing [cascade invalidation], not a label-computing
-engine" — and `entity-kind-horizon` says the missing thing out loud:
+engine") and `entity-kind-horizon` says the missing thing out loud:
 
 > A justification-carrying, retractable belief has no kind, so a
 > contradiction can only be appended to.
@@ -33,7 +33,7 @@ the same time, and whose retraction reaches what was built on it. A pin is
 the wrong shape for this. A pin is a constraint on the work, injected into
 every prompt in its scope; it says "obey this". An assumption says "suppose
 this", and two cells that suppose different things must be able to run at
-once — that is the entire reason assumptions are the third fork.
+once: that is the entire reason assumptions are the third fork.
 
 So the gap is not a label engine. It is a kind, a position, and one cascade
 rule. Everything else is deferred on purpose.
@@ -54,7 +54,7 @@ premises at once.
 
 **Is not a receipt.** A receipt records that something happened, and the
 log is correct to never doubt it. An assumption can be wrong, and the log
-must be able to say so — which is the one thing the horizon says no kind
+must be able to say so, which is the one thing the horizon says no kind
 can do.
 
 **Is not a `(fact ...)` event.** Facts in the reducer are replay and
@@ -77,7 +77,7 @@ environment this one extends, or `#f` for the empty root every session
 starts in. The position is a set, but its identity is an id, which is what
 lets a fork name it.
 
-`work-attempt` gains `environment` beside `lineage` and `world` — the triple
+`work-attempt` gains `environment` beside `lineage` and `world`; the triple
 `THREE-FORKS.md` §3 describes:
 
 | fork | what differs | position | the field |
@@ -92,10 +92,10 @@ never assumes anything runs in the root environment and nothing changes.
 
 **A fork may name one.** Three legal moves, and no others:
 
-1. **Inherit** — no argument, the caller's environment.
-2. **Name** — an environment id the session's log records, the same
-   authority rule a world follows: a position this session made.
-3. **Extend** — a child of the caller's environment that adds assumption
+1. **Inherit**: no argument, the caller's environment.
+2. **Name**: an environment id the session's log records, the same
+   authority rule a world follows (a position this session made).
+3. **Extend**: a child of the caller's environment that adds assumption
    ids the session already holds. The fork transition creates the
    environment; additions must be `held`, and duplicate or unknown ids are
    refused.
@@ -103,7 +103,7 @@ never assumes anything runs in the root environment and nothing changes.
 A fork may never *mint* an assumption: additions cite premises a principal
 already asserted. And it may not subtract. A fork that wants fewer premises
 must name an environment that lacks them, which exists only if the log
-records one — which is what retraction is for.
+records one, which is what retraction is for.
 
 ## 4. Retraction, and the one cascade rule
 
@@ -118,7 +118,7 @@ of `provenance-stale?` with the environment as the link:
 > A context node authored by a cell whose environment contains a retracted
 > assumption is stale.
 
-The link is a tagged field — the author's `work-attempt.environment` — for the
+The link is a tagged field (the author's `work-attempt.environment`) for the
 reason the existing cascade gives: free-form `provenance` citations
 cannot be trusted for kind dispatch, and attempt ids are bare digests.
 `drop-stale` already filters such nodes from every compiled path, so the
@@ -133,7 +133,7 @@ contains a retracted assumption has no consistent basis for new work.
 Compilation refuses it with `assumption-retracted`, naming the assumption
 and the environment, rather than quietly amnesing the nodes the cascade
 dropped. The state is legible; a principal forks onto a consistent
-environment or retracts nothing. The cell's history stands — retraction
+environment or retracts nothing. The cell's history stands: retraction
 governs the future, which is the only thing an append-only log can govern.
 
 **Labels defer.** There is no nogood propagation, no clause engine, no
@@ -170,7 +170,7 @@ read; nothing here forecloses it.
 - **No new horizon item is opened.** The entity-kind horizon's first class
   becomes expressible for beliefs: a premise can now be recorded and
   retracted. An arbitrary earlier *observation* still cannot be retracted,
-  and should not be — a receipt is a record of what happened. The horizon
+  and should not be: a receipt is a record of what happened. The horizon
   text should be edited to say that precisely, and the vocabulary
   cardinalities pin the movement (entity kinds 28 → 30; principal commands
   20 → 22).
@@ -194,8 +194,8 @@ read; nothing here forecloses it.
 ## 8. Deferred, named so it is not silently dropped
 
 - **Per-node justification.** A node's justification is its cell's whole
-  environment. A finer grain — this node depended on assumption A and not B
-  — would make retraction surgical; it is not needed to make retraction
+  environment. A finer grain (this node depended on assumption A and not B)
+  would make retraction surgical; it is not needed to make retraction
   sound, and it is not built.
 - **A fold summary's provenance.** A summary node is authored by a fold
   generation, not a cell, so the cascade does not taint it even when it

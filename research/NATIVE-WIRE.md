@@ -6,7 +6,7 @@
 live-broken on thinking models ("insufficient tool messages following
 tool_calls message"). The parked diagnosis suspected segment ordering.
 Instrumented replay proved something stranger: the segment list was
-correct and constant — declared `[user, assistant, tool-result]` — while
+correct and constant (declared `[user, assistant, tool-result]`), while
 the renderer's `map` visited it as `[tool-result, user, assistant]`,
 within one compile, on one thread.
 
@@ -23,7 +23,7 @@ split was an artifact of visit-order nondeterminism, not of two wires.
 Pairing is now structural rather than traversal-dependent:
 
 1. `plan-native-wire` walks the segment sequence once with explicit
-   named-let recursion — guaranteed order — pairing each projected
+   named-let recursion (guaranteed order) pairing each projected
    assistant turn with its following tool results, one provider call id
    per result, and records each decision under the segment id.
 2. `context-message` became a pure renderer consulting the plan. What
@@ -33,7 +33,7 @@ Control turns (`nom_answer`, `nom_question`, `nom_delegate`) plan as
 fences explicitly: they are consumed by the reducer, so no role-tool
 message would ever answer them.
 
-Offline: provider/http 48 checks — native turn replay, pass-back trace,
+Offline: provider/http 48 checks; native turn replay, pass-back trace,
 and role-tool adjacency asserted against the captured follow-up.
 
 ## Live evidence (2026-08-24)
@@ -46,8 +46,8 @@ each one would have 400'd and the task would have died.
 
 One request in this run was refused **by design**: the model emitted a
 parallel mixed turn (`read_file` + `nom_delegate` in one response).
-Control turns own their whole turn — a delegation has no meaning as one
-member of a batch — so decode refuses and the correction path retries.
+Control turns own their whole turn (a delegation has no meaning as one
+member of a batch), so decode refuses and the correction path retries.
 DeepSeek billed the refused response (~$0.031), which nom records as an
 unsettled reservation with reason `unknown-provider-charge`. That is
 honest accounting of a real external cost, not a leak.
@@ -56,7 +56,7 @@ honest accounting of a real external cost, not a leak.
 run also exposed two harness defects, both fixed here:
 
 - `bench/run-env.sh` passed the session id to `nom ledger`, whose
-  optional second argument is an integer task index — every bench run
+  optional second argument is an integer task index: every bench run
   since the ledger command gained that argument reported costs through a
   swallowed "expected integer" error.
 - `fixcalc` never had an independent checker; `run-env.sh`'s cross-check

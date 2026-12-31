@@ -1,6 +1,6 @@
 ---
 name: scheme-quality
-description: Idiomatic Chez Scheme/R6RS rules for writing and reviewing Scheme code — match over car/cdr, evaluation-order hazards (map is unordered in Chez), quasiquote pitfalls, arity discipline, guard/condition safety, trace-based debugging per CSUG ch3. Use when writing, editing, reviewing, or debugging ANY .sls/.ss Scheme file.
+description: Idiomatic Chez Scheme/R6RS rules for writing and reviewing Scheme code (match over car/cdr, evaluation-order hazards since map is unordered in Chez, quasiquote pitfalls, arity discipline, guard/condition safety, and trace-based debugging per CSUG ch3). Use when writing, editing, reviewing, or debugging ANY .sls/.ss Scheme file.
 ---
 
 # Scheme Quality (Chez / R6RS)
@@ -15,13 +15,13 @@ Durable values are tagged lists (`(tag field ...)`). Match them ONCE where
 they enter your function, bind named fields, and work on those names.
 
 ```scheme
-;; GOOD: house macro (nom base) — enforces tag AND exact length
+;; GOOD: house macro (nom base), enforces tag AND exact length
 (match-tagged-list segment
   [(context-segment id kind reference author trust roles provenance)
    (do-thing id kind reference)]
   [else #f])
 
-;; BAD: positional access deep in computation — one inserted field shifts
+;; BAD: positional access deep in computation; one inserted field shifts
 ;; every index silently
 (list-ref segment 2)
 (caddr segment)
@@ -33,10 +33,10 @@ Notes:
   throwaway names (`ignored-id`).
 - The vendored `(matchable)` library IS available for plain `match` with
   patterns like `[() ...]`, `[(first . rest) ...]`. Pattern variables are
-  PLAIN IDENTIFIERS — never write quasiquote unquotes in patterns:
+  PLAIN IDENTIFIERS; never write quasiquote unquotes in patterns:
   `[(,req . ,_)]` is WRONG and matches nothing (real incident: an entire
   test file's assertions dead because of this).
-- A match with `[else #t]` after exhaustive list patterns is DEAD — delete
+- A match with `[else #t]` after exhaustive list patterns is DEAD; delete
   it or make it crash; silently reporting success on malformed data hides
   bugs.
 
@@ -60,7 +60,7 @@ Rules:
 
 - Better: eliminate traversal-order dependence entirely. Compute a PLAN
   (pure function of the ordered input) in one explicit pass, then render
-  from the plan. Stateful pairing through a renderer is forbidden — it
+  from the plan. Stateful pairing through a renderer is forbidden; it
   shipped offline-green/live-broken once already.
 - "Group commit": when pairing produces partial results, either commit ALL
   members of a group or NONE. Half-committed groups recreate exactly the
@@ -78,7 +78,7 @@ Rules:
 - Prefer building data with `list`/`cons` outside templates when any piece
   is itself a list-valued expression.
 
-## 4. Arity discipline — check signatures before calling
+## 4. Arity discipline: check signatures before calling
 
 - Similar procedures with different conventions are the trap:
   `make-json-object` takes ONE argument (a members list);
@@ -86,7 +86,7 @@ Rules:
   "incorrect number of arguments" at runtime inside guards that then blame
   something else. Grep the definition first.
 - `fprintf`/`printf`/`format`: count directives vs arguments EXACTLY,
-  including `~n`. Mismatches warn at compile and drop output at runtime —
+  including `~n`. Mismatches warn at compile and drop output at runtime;
   silent loss during debugging is worse than a crash (recurring incident).
 
 ## 5. Conditions: total accessors only
@@ -95,7 +95,7 @@ Inside a `guard` clause you know nothing about the condition's type.
 
 ```scheme
 ;; BAD: condition-irritants RAISES on conditions without an &irritants
-;; component — your handler becomes a new crash site
+;; component; your handler becomes a new crash site
 (fprintf (current-error-port) "~s" (condition-irritants c))
 
 ;; GOOD: condition-datum / condition-message are safe here
@@ -117,7 +117,7 @@ Check membership BEFORE dereferencing: `(cdr (assq x table))` explodes as
 "`#f` is not a pair" for unknown keys unless membership is ensured first.
 Bind the lookup once and reuse it. Shape guards must pin MINIMUM structure
 before any `cadr`-family access: require `(pair? (cdr spec))` before
-`(cadr spec)` — one missing arity check turned a friendly declaration error
+`(cadr spec)`; one missing arity check turned a friendly declaration error
 into a raw crash (two reproduced incidents).
 
 ## 7. Degrade, don't poison
@@ -140,7 +140,7 @@ than one fenced turn.
 - Accumulator-passing named lets beat mutable boxes for walks; reach for
   `set!` only for genuinely long-lived state, and prefer records/hashtable
   for it.
-- Dead bindings (`(let ([outcome #f]) ...)`) are review flags — delete.
+- Dead bindings (`(let ([outcome #f]) ...)`) are review flags; delete.
 
 ## 9. Resources and cleanup
 
@@ -167,19 +167,19 @@ than one fenced turn.
   `(mkdir x)` between defines is an immediate expansion error. If a body
   needs action-then-bind, switch to `let*`.
 
-## 10. Debugging workflow (CSUG ch. 3 — https://www.scheme.com/csug7/debug.html)
+## 10. Debugging workflow (CSUG ch. 3, https://www.scheme.com/csug7/debug.html)
 
 Reach for Chez's built-in instrumentation BEFORE fprintf scaffolding:
 
 - `(trace proc)` / `(trace-define name (args) body)` /
   `(trace-let name ([v init]) body)` print calls and returns with
-  tail-call-aware indentation — this would have exposed the map-order bug
+  tail-call-aware indentation; this would have exposed the map-order bug
   in minutes instead of hours.
 - After an uncaught error, `(debug)` reenters the saved continuation;
   `(inspect obj)` examines anything including continuations; commands `?`,
   `s` (show frames+source), `e expr` evaluate in frame context.
 - Debug scaffolding must be env-gated (`(getenv "NOM_DEBUG")`) AND removed
-  before commit — leftover box-tag counters and chatter prints are debt
+  before commit; leftover box-tag counters and chatter prints are debt
   (recurring incident).
 - `printf` diagnostics lie under concurrency: labels read from shared
   counters interleave across threads. Tag with per-invocation identity
@@ -188,7 +188,7 @@ Reach for Chez's built-in instrumentation BEFORE fprintf scaffolding:
 ## 11. Tests must be able to fail CI
 
 - House assertion style ENDS IN ERROR, never print-and-count:
-  `(error 'suite label actual 'expected expected)` — an uncaught error exits
+  `(error 'suite label actual 'expected expected)`; an uncaught error exits
   nonzero and stops make. A harness that prints FAILED but exits 0 ships
   red-invisible regressions (real incident).
 - Drive loops fail LOUDLY with blockers as irritant on timeout; never fall
@@ -209,7 +209,7 @@ Reach for Chez's built-in instrumentation BEFORE fprintf scaffolding:
 - Census-bearing text (command lists, vocabulary horizons) must be DERIVED
   or tripwired: enumerate from dispatch into a bound list, interpolate the
   count, and pin the cardinality in vocabulary-tests. Hand-copied censuses
-  rot within weeks — one shipped naming four nonexistent commands.
+  rot within weeks; one shipped naming four nonexistent commands.
 - A two-element vocabulary cannot honestly carry a "(3)" class marker;
   parameterize audits by expected class count instead of padding prose.
 

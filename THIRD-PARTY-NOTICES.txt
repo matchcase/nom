@@ -6,7 +6,7 @@ This binary archive bundles the Petite Chez Scheme runtime (`petite` and
 and the compiled Rust TUI (`nom-tui`). Applicable upstream licenses and
 attribution notices follow.
 
-1. Chez Scheme (Apache License 2.0) — LICENSE
+1. Chez Scheme (Apache License 2.0) - LICENSE
 ---------------------------------------------
 Apache License
                            Version 2.0, January 2004
@@ -210,7 +210,7 @@ Apache License
    See the License for the specific language governing permissions and
    limitations under the License.
 
-2. Chez Scheme — NOTICE
+2. Chez Scheme - NOTICE
 -----------------------
 Chez Scheme Version 10.0.0
 Copyright 1984-2024 Cisco Systems, Inc.
@@ -246,7 +246,7 @@ Builds of this product incorporate separately copyrighted code from:
 * the LZ4 compression library, developed by Yann Collet and
   contributors.
 
-3. scheme/matchable.sls — Federico Beffa (ISC) & Alex Shinn (Public Domain)
+3. scheme/matchable.sls - Federico Beffa (ISC) & Alex Shinn (Public Domain)
 ---------------------------------------------------------------------------
 ;;; Chez-Scheme Wrappers for Alex Shinn's Match (Wright Compatible)
 ;;; 
@@ -375,7 +375,7 @@ Rust crate dependencies (from Cargo.lock):
 Verbatim third-party license & NOTICE texts (ISC / BSD / Unicode / NOTICE):
 ===========================================================================
 
---- foldhash 0.2.0 (Zlib) — LICENSE ---
+--- foldhash 0.2.0 (Zlib) - LICENSE ---
 Copyright (c) 2024 Orson Peters
 
 This software is provided 'as-is', without any express or implied warranty. In
@@ -396,7 +396,7 @@ the following restrictions:
 
 3. This notice may not be removed or altered from any source distribution.
 
---- ryu 1.0.23 (Apache-2.0 OR BSL-1.0) — LICENSE-APACHE ---
+--- ryu 1.0.23 (Apache-2.0 OR BSL-1.0) - LICENSE-APACHE ---
 Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -574,7 +574,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
 END OF TERMS AND CONDITIONS
 
---- ryu 1.0.23 (Apache-2.0 OR BSL-1.0) — LICENSE-BOOST ---
+--- ryu 1.0.23 (Apache-2.0 OR BSL-1.0) - LICENSE-BOOST ---
 Boost Software License - Version 1.0 - August 17th, 2003
 
 Permission is hereby granted, free of charge, to any person or organization
@@ -599,7 +599,7 @@ FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
 ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
---- unicode-ident 1.0.24 ((MIT OR Apache-2.0) AND Unicode-3.0) — LICENSE-APACHE ---
+--- unicode-ident 1.0.24 ((MIT OR Apache-2.0) AND Unicode-3.0) - LICENSE-APACHE ---
 Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -777,7 +777,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
 END OF TERMS AND CONDITIONS
 
---- unicode-ident 1.0.24 ((MIT OR Apache-2.0) AND Unicode-3.0) — LICENSE-MIT ---
+--- unicode-ident 1.0.24 ((MIT OR Apache-2.0) AND Unicode-3.0) - LICENSE-MIT ---
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the
@@ -802,7 +802,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
---- unicode-ident 1.0.24 ((MIT OR Apache-2.0) AND Unicode-3.0) — LICENSE-UNICODE ---
+--- unicode-ident 1.0.24 ((MIT OR Apache-2.0) AND Unicode-3.0) - LICENSE-UNICODE ---
 UNICODE LICENSE V3
 
 COPYRIGHT AND PERMISSION NOTICE

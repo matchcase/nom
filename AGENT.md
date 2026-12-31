@@ -24,9 +24,9 @@ Both halves matter. Weakness alone selects the empty model.
 That is the whole definition. Everything in §2 is derived from it, not added to
 it.
 
-Two clauses are doing the work. *Interleaves* — action and observation
+Two clauses are doing the work. *Interleaves*: action and observation
 alternate, so the computation is not a single evaluation. *Neither controls nor
-fully observes* — the world is external and partial, so the agent's only route
+fully observes*: the world is external and partial, so the agent's only route
 to knowledge about it is to act and see what comes back.
 
 ## 2. What follows necessarily
@@ -50,7 +50,7 @@ back so far. There is no other source. Knowledge is therefore a function of
 history, and any question about what the agent knows is a question about its
 past.
 
-*Forces:* a durable record of what was asked and what returned — and the record,
+*Forces:* a durable record of what was asked and what returned, and the record,
 not a summary of it, is the ground truth.
 
 ### 2.3 Fallibility
@@ -59,7 +59,7 @@ An agent acts before it knows the outcome; that is what acting under partial
 observation means. So some actions will be mistakes, and this is not a defect to
 be engineered out but a consequence of the definition.
 
-*Forces:* revision must be expressible — the ability to return to an earlier
+*Forces:* revision must be expressible: the ability to return to an earlier
 state of the computation and proceed differently. An architecture in which the
 only response to a mistake is to start over does not host agents; it hosts
 attempts.
@@ -80,8 +80,8 @@ implement 2.3 without lying.
 
 ### 2.5 Boundedness
 
-Acting takes time, and the world moves meanwhile. Whatever else is finite —
-money, attention, patience, context — duration alone guarantees the agent cannot
+Acting takes time, and the world moves meanwhile. Whatever else is finite
+(money, attention, patience, context), duration alone guarantees the agent cannot
 do everything it might.
 
 *Forces:* choosing what to do next is part of being an agent, not a scheduling
@@ -90,7 +90,7 @@ made that choice on the agent's behalf.
 
 ### 2.6 Non-closure
 
-Some questions the agent cannot answer from its own resources — that is the
+Some questions the agent cannot answer from its own resources; that is the
 force of *does not fully observe*. It must be able to put a question to
 something outside itself and wait.
 
@@ -112,8 +112,8 @@ The model is only useful if it excludes things. It does.
   what maximising weakness selects if nothing constrains it. It fails 2.1, 2.4,
   and 2.6: it has no notion of suspending on an external answer, no notion of an
   action that cannot be replayed, and no notion of deferring to something it
-  does not implement. It can *simulate* all three, which is precisely the point
-  — so can a Turing machine, and that is why unconstrained weakness is
+  does not implement. It can *simulate* all three, which is precisely the point:
+  so can a Turing machine, and that is why unconstrained weakness is
   degenerate.
 - **A fixed control loop over a model and a tool set.** Fails 2.3 and 2.5: the
   order of work is decided in advance and there is no way back.
@@ -138,7 +138,7 @@ of them is a place where a stronger model would date badly.
 ## 5. Tests of the model's weakness
 
 The model is too strong if any of these is not an agent under it. These are not
-requirements to build — they are probes for hidden specificity.
+requirements to build; they are probes for hidden specificity.
 
 1. An agent that is a population, where the "computation" is a swarm and no
    member is distinguished.
@@ -151,7 +151,7 @@ requirements to build — they are probes for hidden specificity.
    its world is nothing like inference.
 
 All six pass. If a future case does not, the model was too strong and this
-document is what changes — not the case.
+document is what changes, not the case.
 
 ## 6. How this is used
 
@@ -160,7 +160,7 @@ proposal must satisfy:
 
 > **An architecture is admissible only if every computation satisfying §1–§2 is
 > expressible on it without modifying its core. Among admissible architectures,
-> prefer the weakest — the one asserting least about what an agent is.**
+> prefer the weakest, the one asserting least about what an agent is.**
 
 That ordering is the whole method, and both halves are load-bearing. Weakness
 without admissibility selects the empty model (§3). Admissibility without
@@ -169,7 +169,7 @@ weakness selects whatever we happen to be building this year.
 The direction matters too: **it is far easier to specialise a weak model into a
 strong implementation than to generalise a strong one.** Every commitment made
 early is paid for at every later step, and the ones made for convenience are the
-expensive kind — they are invisible, because they look like facts about agents
+expensive kind: they are invisible, because they look like facts about agents
 rather than choices about architecture.
 
 ## 7. Falsifying this document

@@ -1,4 +1,4 @@
-# Design: SOTA agent harness — organs, mechanisms, build order
+# Design: SOTA agent harness - organs, mechanisms, build order
 
 Plan of record for reaching a harness that competes on the axes the theory
 says matter. Supersedes PROTOTYPE.md as the active work plan; that document
@@ -18,7 +18,7 @@ authorization consumption then effect preparation. Provider calls flow
 through provider-prepared (reducer.sls:1196) then route/adapter identity
 check then reservation then dispatch. The provider path never consults
 the policy rule table, never runs refinement validation on its compiled
-request, and never produces a typed rejection — it either prepares or
+request, and never produces a typed rejection: it either prepares or
 crashes at the adapter boundary.
 
 **What unifying gains.** A human oracle response must pass the same
@@ -281,7 +281,7 @@ through it). Phase 2a is independent of everything above.
 ## Review notes (self, post-write)
 
 1. **Oracle substitutability test** (`oracle-substitutability-tests.ss`)
-   exists but needs debugging — the model oracle callback has a setup
+   exists but needs debugging: the model oracle callback has a setup
    issue preventing work-request creation. The fixture and human oracles
    work. This test proves A2 structurally once fixed.
 

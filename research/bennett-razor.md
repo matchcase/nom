@@ -28,7 +28,7 @@ and
     M_α = { l ∈ L_v : Z_{S_α} ∩ Z_l = D_α }
 
 **This is the constraint, and it is an equality, not a containment.** A model
-must permit *exactly* the correct decisions on the observed situations — no
+must permit *exactly* the correct decisions on the observed situations: no
 more and no less. Weakness is then maximised *within* `M_α`.
 
 **Definition 4 (probability).** "We assume a uniform distribution over `Γ_v`."
@@ -61,7 +61,7 @@ the weakest model was 110–500% of MDL's; extent 103–156%.
 
 ## Three things nom's documents get subtly wrong or omit
 
-### 1. The empty hypothesis is not a bug in the argument — Bennett names it
+### 1. The empty hypothesis is not a bug in the argument: Bennett names it
 
 `ARCHITECTURE.md` argues that unconstrained weakness "selects the empty
 hypothesis (a bare evaluator and a disk)" and therefore needs an admissibility
@@ -75,14 +75,14 @@ predict, so why make assertions that might contradict the environment?)."
 So the degeneracy is a **correct** consequence *of having observed nothing*. The
 constraint that rules it out is not external: it is `M_α`'s equality condition
 in Definition 3. `h = ∅` has `Z_∅ = L_v`, so `Z_{S_α} ∩ Z_∅ = Z_{S_α}`, which
-equals `D_α` only when every decision is correct — i.e. only for a task that
+equals `D_α` only when every decision is correct, i.e. only for a task that
 demands nothing.
 
 **Consequence for nom:** admissibility is not a bolt-on to the razor, it *is*
 the razor's `M_α`. "The weakest harness that still models the observed task"
 already excludes the bare evaluator, provided the observed task is stated with
 enough situations to be non-trivial. The real risk is not degeneracy; it is
-**writing down too few situations** — an `S_α` so thin that the empty harness is
+**writing down too few situations**: an `S_α` so thin that the empty harness is
 genuinely admissible. AGENT.md's six properties are best read as *situations*,
 not as a separate constraint layer.
 
@@ -95,7 +95,7 @@ not as a separate constraint layer.
 
 **Consequence for nom:** line counts, module counts and grep counts are *not*
 evidence about weakness. Deleting the fold subsystem is not justified by "it is
-2,000 lines"; it is justified by *what it forbids* — a fold-bearing harness
+2,000 lines"; it is justified by *what it forbids*: a fold-bearing harness
 cannot express a route whose prompt is a retrieval, a recency window, or a human
 transcript, because the compaction pre-pass owns the lineage. `ARCHITECTURE.md`
 already separates "small" from "weak"; the BONE-cluster argument in `CRITIQUE.md`
@@ -105,7 +105,7 @@ labelled correctly.
 
 ### 3. The Apperception lesson has a second half that nom has never recorded
 
-nom's docs quote the first half — the engine generalises because a tailored
+nom's docs quote the first half: the engine generalises because a tailored
 vocabulary makes only universally quantified (hence weak) formulae expressible.
 The sentence immediately after is the one that matters for a harness:
 
@@ -116,7 +116,7 @@ The sentence immediately after is the one that matters for a harness:
 
 **Consequence for nom:** every vocabulary choice silently deletes a region of
 task space, and *the deletion is invisible from inside the vocabulary*. A tool
-schema that cannot express "ask a human" does not handle that case badly — the
+schema that cannot express "ask a human" does not handle that case badly; the
 case does not exist. `known-selections` is a vocabulary: a task whose right
 prompt is not full-history / recent / retrieval / summarized is not badly served,
 it is unrepresentable.

@@ -5,7 +5,7 @@ given, traces why it was adopted, and asks what structure it hides.
 
 The method is Euclid's fifth postulate. It was assumed because the proofs
 wanted it and because it looked self-evident. Dropping it did not break
-geometry — it revealed that Euclidean space was one model among many, and the
+geometry: it revealed that Euclidean space was one model among many, and the
 others turned out to be the ones physics needed. Every assumption below was
 adopted for tractability. `turn-call-limit`'s own comment says so outright:
 *"the quantity it feeds has to be solvable for the segment limit, and two
@@ -28,7 +28,7 @@ git-state digest preconditions.
 **Why adopted:** it is the work we wanted done.
 
 **What it blocks:** nothing structural, and this is the good news of the
-exercise. The core — store, reducer, context, policy, budget — never mentions a
+exercise. The core (store, reducer, context, policy, budget) never mentions a
 file. The domain assumption is concentrated in two modules and is genuinely a
 leaf. It is not load-bearing and is not the interesting assumption.
 
@@ -45,16 +45,16 @@ The rest of this document is about assumptions that are *not* leaves.
 `route-turn-limit`, `output-limit`, `protocol-closed`, closure certificates,
 the fold split geometry, token accounting, `usage-token-ceiling`.
 
-**Why adopted:** the Chat Completions shape — an alternating message list, a
-turn that ends, a token budget — was taken as the shape of *interaction* rather
+**Why adopted:** the Chat Completions shape (an alternating message list, a
+turn that ends, a token budget) was taken as the shape of *interaction* rather
 than as one provider's wire format.
 
 **What it blocks:** oracles that are humans. Oracles that are programs, caches,
 or other nom instances. Oracles that stream without turn boundaries. Oracles
 consulted concurrently and compared.
 
-**The cost already paid:** every defect found this week — BONE-16 through
-BONE-21, six of six — is in machinery that exists only because a turn is a
+**The cost already paid:** every defect found this week (BONE-16 through
+BONE-21, six of six) is in machinery that exists only because a turn is a
 distinguished thing with a worst-case byte width. That subsystem is not
 protecting the work. It is reconciling nom to a wire format.
 
@@ -67,7 +67,7 @@ Turn structure is a property of *one adapter*, not of nom.
 
 **Where it lives:** `provider.sls`, 2,397 lines, against `tools.sls` at 894.
 
-**Why adopted:** the model felt categorically different from a tool — it is
+**Why adopted:** the model felt categorically different from a tool; it is
 what *decides*, and tools are what it decides to do.
 
 **What it blocks:** this is the sharpest structural finding here. nom already
@@ -79,7 +79,7 @@ failure mode, and an outcome worth recording.
 Because the provider is special instead of being an effect, it does not inherit
 machinery that already exists: approval gating, caching by request digest,
 budget reservation on the same path as everything else, retry under a uniform
-policy, and — most of all — **substitutability**. If the oracle were an effect,
+policy, and (most of all) **substitutability**. If the oracle were an effect,
 answering a model call with a human, a cache, a fixture, or a different model
 would be an adapter choice rather than a subsystem.
 
@@ -98,7 +98,7 @@ implementation is a list that grows, and the natural response to unbounded
 growth is compaction.
 
 **What it blocks:** everything the fold was built to solve. If the prompt is a
-*projection* — a function of the frame and the store, computed per invocation —
+*projection* (a function of the frame and the store, computed per invocation)
 then there is no accumulated object to compact. There is a selection function,
 and it is a parameter. Summarize-and-append is one such function. Retrieval is
 another. Full history is another. Recency-plus-pins is another.
@@ -120,7 +120,7 @@ query.
 protocol prompt says "nom's **single session identity**."
 
 **Why adopted:** a session bundles four things that each seemed to need an
-owner — identity, budget, lifetime, and history — and bundling them made each
+owner (identity, budget, lifetime, and history) and bundling them made each
 one easy to find.
 
 **What it blocks:** the four are independent. A computation could outlive the
@@ -139,7 +139,7 @@ entities, related by reference rather than by containment.
 
 ## A5. That history is linear
 
-**Where it lives:** `state-context-head state lineage` — one head per lineage,
+**Where it lives:** `state-context-head state lineage`; one head per lineage,
 one lineage per session. `context-path` walks a chain.
 
 **Why adopted:** a chat transcript is a list, and the loop that produces it
@@ -147,7 +147,7 @@ appends.
 
 **What it blocks:** the entire reason to have first-class continuations. A
 continuation does not have *a* successor; the point of making it a value is
-that it may have many. Branch, speculate, compare, merge, abandon — all of them
+that it may have many. Branch, speculate, compare, merge, abandon: all of them
 require the head to be plural, and all of them are currently inexpressible.
 
 nom stores continuations and never invokes one twice. The event log's
@@ -158,19 +158,19 @@ choosing among them.
 
 ---
 
-## A6. That re-invocation is safe — unexamined, and it is not
+## A6. That re-invocation is safe: unexamined, and it is not
 
 This one is a discovery of the exercise rather than a restatement, and it is the
 most important entry here.
 
 A5 says frames should be re-invocable. But effects are **irreversible**. Writing
-a file, running a command, pushing a commit — re-invoking a frame that contains
+a file, running a command, pushing a commit: re-invoking a frame that contains
 one does not re-decide it, it re-does it. First-class control and irreversible
 effects are in direct tension, and nom has never had to confront it because it
 never re-invokes anything.
 
 Taking continuations seriously therefore *forces* a question nom has not asked:
-what makes a branch isolated? Three answers exist — effects that are pure and
+what makes a branch isolated? Three answers exist: effects that are pure and
 replayable, effects that are compensable, or branches that get their own world.
 
 And nom already has the third. **It is a git repository.** A branch of the
@@ -197,7 +197,7 @@ answer." Terminal states throughout the reducer.
 
 **What it blocks:** standing computations. Monitors. Watchers. Anything whose
 value is its ongoing behavior rather than its return value. Also anything whose
-result is consumed by another computation rather than by a person — the word
+result is consumed by another computation rather than by a person: the word
 *user-facing* is doing real narrowing here.
 
 **Weaker structure:** a frame yields a value to *its caller*. Whether the caller
@@ -254,7 +254,7 @@ a soundness contract asks for, nom is unusually good at it, and every claim in
 never presented itself as a choice.
 
 **What it blocks:** Bennett's Definition 3 says
-`M_α = {l ∈ L_v : Z_{S_α} ∩ Z_l = D_α}`. Membership requires `D_α` — the set of
+`M_α = {l ∈ L_v : Z_{S_α} ∩ Z_l = D_α}`. Membership requires `D_α`: the set of
 *correct* decisions. Not one nom check asks whether a decision **completed a
 task**. So nom has never computed `D_α`, has never computed `M_α`, and every
 claim it has made about weakness has been a claim about an unpopulated
@@ -263,7 +263,7 @@ job of `S_α` informally, in prose, without a decision procedure.
 
 Three things previously filed as separate problems have this one cause:
 
-- **`TODO.md` §2 has never been done.** "Benchmark capability axes — cost/task,
+- **`TODO.md` §2 has never been done.** "Benchmark capability axes: cost/task,
   wall-clock/task, end-to-end success" has sat undone for the life of the
   project. Not neglect: "success" is `D_α`, and `D_α` is not expressible here.
 - **The BONE cluster was found by reading arithmetic, not by running.**
@@ -279,14 +279,14 @@ is a defect cluster; **this is a missing hemisphere.** nom can certify that it
 does what it says and cannot state what it is for.
 
 **Weaker structure:** the trajectory is an object. A run projects to an
-evaluable artifact `τ` — the same store, read as an outcome rather than as a
-state — and outcomes are recorded against it as *evidence*, never as authority.
+evaluable artifact `τ` (the same store, read as an outcome rather than as a
+state), and outcomes are recorded against it as *evidence*, never as authority.
 That single change permits verification, benchmarking, progress tracking, harness
 search and human review, and forbids none of them; a harness with a search loop
 and no evaluable trajectory permits nothing.
 
 nom's `τ` is better than the field's. LLM-as-a-Verifier scores a transcript and
-must infer its three coding criteria — specification, output, errors — from
+must infer its three coding criteria (specification, output, errors) from
 prose. In nom's log they are already structural: the frame, route and stimulus
 artifact; the terminal artifact and its kind; receipts, refusals, `driver-error`
 and budget events. Meta-Harness's own explanation for beating scalar-reward
@@ -298,8 +298,8 @@ a strictly better substrate and is currently unexposed.
 Building the projection found the claim above **one entity too strong**, and
 the correction is worth more than the original.
 
-`verification` is an entity kind — states `pending running passed failed
-cancelled`, fields `request work contract evidence reason` — and it is exactly
+`verification` is an entity kind (states `pending running passed failed
+cancelled`, fields `request work contract evidence reason`), and it is exactly
 `D_α` for the request it names. It has been in `domain.sls` the whole time. So
 nom *can* state whether a decision completed a task; the claim that `D_α` is
 inexpressible was wrong.
@@ -311,8 +311,8 @@ What is true is narrower and still damning:
    correct and unread.
 2. **It is caller-supplied and narrow, and its absence is recorded as a
    pass.** A verification answers the question its contract asked and no
-   other. A session run without a contract does not yield *no verdict* — as
-   this item first claimed — it yields `passed`. `make-default-verifier`
+   other. A session run without a contract does not yield *no verdict* (as
+   this item first claimed) it yields `passed`. `make-default-verifier`
    answers `(verification-contract none)` with `(passed <artifact>
    explicitly-disabled)`, so the entity rests in `passed` and only the reason
    distinguishes it. See A10.1 below; this is the sharper form of the whole
@@ -323,17 +323,17 @@ What is true is narrower and still damning:
    boolean does not add up to one on its own. `(nom ledger)` now does this.
    Two of the three are available: cost/task is real, via the per-request
    attribution a reservation already carries. **Wall-clock/task is not, and
-   cannot be** — `event` has a sequence and no timestamp, which is exactly why
+   cannot be**: `event` has a sequence and no timestamp, which is exactly why
    replay is deterministic. What exists is `usage.latency-ms`, the time each
    provider call took, so the ledger reports *provider* time and names it
    that: it excludes every interval spent waiting on an approval, a question,
    a running effect, or an operator. Reporting that sum as wall-clock would be
    the projection lying in the direction a reader most wants.
 4. **No suite treats it as a measure.** `runtime-tests` runs a contract to
-   check that the *contract machinery* works — a conformance claim about
+   check that the *contract machinery* works: a conformance claim about
    verification, not a claim about the work.
 
-### A10.1 — absence of evidence is stored in the evidence field
+### A10.1: absence of evidence is stored in the evidence field
 
 Found while building the aggregate, and it is the sharpest version of A10
 because it is not an omission. It is a positive, wrong entry.
@@ -352,20 +352,20 @@ closes `completed`.
 
 The runtime is not wrong to do this. A request with no contract *should*
 complete rather than fail, and there is no third resting state for "closed
-without being checked" — the vocabulary has `pending running passed failed
+without being checked": the vocabulary has `pending running passed failed
 cancelled` and none of them means *not attempted*. Given that vocabulary,
 `passed` is the least bad answer available at that seam.
 
 But it means **every uncontracted request in every store nom has ever written
-rests in `passed`**. Anything reading `entity-state` — a dashboard, a
-benchmark, a selector, a future scheduler ranking routes by success — reports
+rests in `passed`**. Anything reading `entity-state` (a dashboard, a
+benchmark, a selector, a future scheduler ranking routes by success) reports
 a perfect record over a population that was never checked. The number is not
 merely uninformative; it is maximally confident and entirely unsupported, and
 it moves in the wrong direction when contracts are *removed*.
 
 This is Bennett's failure mode exactly, and it is worth naming as such. `M_α =
 {l : Z_{S_α} ∩ Z_l = D_α}` is an **equality**. Reading `passed` off an
-uncontracted request asserts membership in `D_α` on no evidence — a maximally
+uncontracted request asserts membership in `D_α` on no evidence: a maximally
 *specific* claim from an empty observation, which is the error the razor
 exists to forbid. "Explanations should be no more specific than necessary";
 `unjudged` is the weaker and correct reading, and it is available for free
@@ -385,12 +385,12 @@ field is safe to aggregate *only* through a reader that knows about
 revisiting if a state meaning "closed unchecked" is ever added.
 
 So the razor was running open-loop not because `D_α` was unstatable, but
-because it was **stated, unprojected, unaggregated, and unused** — and,
+because it was **stated, unprojected, unaggregated, and unused**, and,
 where it was read at all, read as a pass it had not earned. That is a
 better diagnosis: the missing hemisphere is not a vocabulary gap to be filled
 with new machinery, it is a fact already recorded that nothing ever read. The
-weakest repair is therefore even weaker than first thought — read what is
-already there — and items 1–3 above are what remains.
+weakest repair is therefore even weaker than first thought (read what is
+already there) and items 1–3 above are what remains.
 
 See `research/SYNTHESIS.md` §2–§3.
 
@@ -403,15 +403,15 @@ Strip A1 through A10 and what remains is small:
 > **nom is a durable store of suspended computations, over which a strategy
 > schedules invocations of oracles, whose outcomes extend the store.**
 
-- *Suspended computation* — a continuation, first-class and addressable.
+- *Suspended computation*: a continuation, first-class and addressable.
   Durability is what makes it re-invocable; that is what determinism buys, and
   the only reason to pay for it.
-- *Oracle* — anything mapping a request to an outcome. A model, a human, a
+- *Oracle*: anything mapping a request to an outcome. A model, a human, a
   program, a cache, another nom.
-- *Strategy* — the higher-order argument. Depth-first with no backtracking is
+- *Strategy*: the higher-order argument. Depth-first with no backtracking is
   the agent loop every other harness hardcodes. Breadth-first is speculation.
   Best-first is search. Same machine.
-- *Store* — the event log, and the only thing that must be trusted.
+- *Store*: the event log, and the only thing that must be trusted.
 
 Session, turn, context, fold, lineage, prompt, route, budget, message, and
 answer are all policy over that. None is a primitive. Each is currently
@@ -420,33 +420,33 @@ structure.
 **"Agent" does not appear.** That is the point of the exercise. nom is not a
 coding agent that could be generalized; it is a general evaluator that has been
 narrowed until only one agent fits. The narrowing is what produced every defect
-found this week, and removing it is not a feature — it is a deletion.
+found this week, and removing it is not a feature: it is a deletion.
 
 ---
 
 ## What this changes about the plan
 
-The previous starting point — collapse the main line and delegate cells into one
-frame notion — survives, but it is A5 and it is no longer first.
+The previous starting point (collapse the main line and delegate cells into one
+frame notion) survives, but it is A5 and it is no longer first.
 
 Ordered by what unblocks the most:
 
-0. **A10 — the trajectory is an object.** New, and first. It is the weakest
+0. **A10: the trajectory is an object.** New, and first. It is the weakest
    change available (a projection that forbids nothing) and it is the one that
    gives every later item a way to tell whether it helped. Until it lands, the
    ordering below is an ordering of guesses.
-1. **A2 — the oracle is an effect.** Largest deletion, unlocks
+1. **A2: the oracle is an effect.** Largest deletion, unlocks
    substitutability, and every later item assumes it. Confirmed from outside:
    Cordis/DeepSeek Harness ships exactly this, with the agent loop itself as a
    component (`research/cordis-deepseek-harness.md`).
-2. **A5 — plural heads.** Makes stored continuations mean something.
-3. **A6 — isolation for re-invocation.** Required by 2, and already available
+2. **A5: plural heads.** Makes stored continuations mean something.
+3. **A6: isolation for re-invocation.** Required by 2, and already available
    in git.
-4. **A3 — the prompt is a projection.** Deletes the fold subsystem rather than
+4. **A3: the prompt is a projection.** Deletes the fold subsystem rather than
    fixing it a seventh time. Independently identified as the highest-leverage
    component in a harness by Meta-Harness, which searches over exactly this seam
    (`research/meta-harness.md`).
-5. **A4, A7, A8, A9 — unbundle session, caller, oracle, client.**
+5. **A4, A7, A8, A9: unbundle session, caller, oracle, client.**
 
 A1 dissolves as a consequence of 1 and 4 rather than being addressed.
 

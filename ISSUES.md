@@ -59,7 +59,7 @@ becomes `DONE` only when the repair has executable evidence in the suite.
 | BONE-14 | High | DONE | Nothing bounds context growth inside one request, and the fold structurally cannot fire there, so a read-heavy request dies at compile with no answer |
 | BONE-15 | High | DONE | A refused fold is a driver error, so an optimisation running beside the work halts the drive with ready obligations waiting |
 | BONE-16 | High | DONE | An in-request fold loses the race against its own request: the tail grows past the rebase bound while the summary generates, so the fold is superseded and never lands |
-| BONE-17 | High | DONE | A refused fold is re-submitted under an input id the store has already bound, so one rejection wedges folding for the rest of the session — silently, because BONE-15's skip swallows it |
+| BONE-17 | High | DONE | A refused fold is re-submitted under an input id the store has already bound, so one rejection wedges folding for the rest of the session, silently, because BONE-15's skip swallows it |
 | BONE-18 | High | DONE | `max-source-bytes` and `max-rebase-bytes` are in direct tension across a sparse set of closed nodes, so a history can have no legal split point at all and the fold is refused the instant it is requested |
 | BONE-19 | High | DONE | The same tension exists between `max-source-nodes` and `max-rebase-nodes`, where it cannot be solved at all, so a history of many small nodes has no legal split however small its bytes |
 | BONE-20 | Medium | DONE | `max-covered-pins` is the same tension in the pin dimension, where narrowing cannot relieve it: a global pin is covered by every source, so past the cap folding is off for the life of the session |
@@ -79,7 +79,7 @@ becomes `DONE` only when the repair has executable evidence in the suite.
 | TUI-17 | High | DONE | Every submission outcome is reported to the operator as success |
 | TUI-18 | Medium | DONE | `drive`/`recover` mutate outside the in-doubt protocol; `tick` never settles |
 
-## SEC-1 — `.git/` is an ordinary workspace path (Critical)
+## SEC-1: `.git/` is an ordinary workspace path (Critical)
 
 `workspace-path?` (`scheme/nom/policy.sls:667`) rejects `..`, absolute paths,
 `\`, `:`, and NUL, but treats `.git/config` and `.gitattributes` as ordinary
@@ -111,7 +111,7 @@ and every configuration source is now either neutralized or unwritable, so a
 `scheme/policy-tests.ss`; `git-directory-read-rejected`,
 `git-directory-write-rejected` in `scheme/platform-tests.ss`.
 
-## SEC-2 — process-group escape defeats timeout and cancellation (High)
+## SEC-2: process-group escape defeats timeout and cancellation (High)
 
 Cancellation and timeout are `kill(-pid, ...)` on the spawned process group
 (`scheme/nom/platform.sls:1590`). A child that calls `setsid(2)` leaves that
@@ -136,7 +136,7 @@ now non-blocking and are drained on the waiting thread, interleaved with
 `waitpid`, so end-of-file is no longer something the adapter waits on: the
 deadline bounds the drain, and a descendant still holding the pipes when it
 passes is abandoned. Abandonment is safe precisely because there is no longer a
-second thread that the cleanup path could close a descriptor underneath — the
+second thread that the cleanup path could close a descriptor underneath: the
 hazard that made this half a separate change.
 
 The escape can therefore no longer decide how long the workspace lease and
@@ -153,9 +153,9 @@ incidental: a single-threaded reader that writes the whole payload before it
 starts reading deadlocks against any child that fills a pipe buffer before
 consuming its input. Evidence: `stdin-payload-reaches-the-child` and
 `large-output-is-not-truncated-by-the-feeder`, which write a payload to a child
-that first emits 200 KB — roughly three pipe buffers — and only then reads.
+that first emits 200 KB (roughly three pipe buffers) and only then reads.
 
-## SEC-3 — approvals are blind (High)
+## SEC-3: approvals are blind (High)
 
 `client-pending` (`scheme/nom/client.sls:583`) emits
 `(approval scope proposal execution-digest expires-at decided-by decision reason)`
@@ -163,7 +163,7 @@ and the proposal projection (`scheme/nom/client.sls:326`) omits `args` and
 `execution-binding` entirely. The TUI label is therefore
 `format!("{} · {}", ...)` over `entity[0]` and `entity[3]`
 (`src/ui.rs:223`), rendering as `approval · waiting` with no path, argv,
-content, or diff — in the TUI and in `nom pending` alike. The execution digest
+content, or diff, in the TUI and in `nom pending` alike. The execution digest
 underneath is exact; the human decision it gates is uninformed, which is what
 makes SEC-1 practical.
 
@@ -181,12 +181,12 @@ containment, and every argument before pressing `g`. Evidence:
 assertions in `parses_versioned_snapshot` in `src/model.rs`; the projection
 version assertion in `scripts/test-cli.sh`.
 
-## SEC-4 — auto-approved reads reach secrets (High)
+## SEC-4: auto-approved reads reach secrets (High)
 
 `read-file` and `list-files` are `auto` (`scheme/nom/policy.sls:92`) and
 `workspace-path?` has no dotfile policy, so `.env`, `.npmrc`,
-`.aws/credentials`, and `.git/config` — which routinely carries
-`url.https://user:TOKEN@host` rewrites — are readable with no approval,
+`.aws/credentials`, and `.git/config` (which routinely carries
+`url.https://user:TOKEN@host` rewrites) are readable with no approval,
 published as artifacts, and folded into the next provider prompt.
 `list-workspace-entries` hides `.git` (`scheme/nom/platform.sls:873`) but
 `read-file` does not need the listing.
@@ -217,7 +217,7 @@ nothing. `git-status` is such a tool and is `auto`, so its output still names
 dotfiles that a direct listing would escalate. That gap is SEC-14; it discloses
 names, not content.
 
-## SEC-5 — executable bit preserved on overwrite (Medium)
+## SEC-5: executable bit preserved on overwrite (Medium)
 
 `target-file-mode` (`scheme/nom/tools.sls:441`) returns the existing mode, so an
 approved write to `scripts/build.sh` or an existing `.git/hooks/pre-commit`
@@ -243,7 +243,7 @@ Evidence in `scheme/platform-tests.ss`: `executable-bit-preserved`,
 `preserved-mode-is-canonical`, `non-executable-write-is-not-made-executable`
 (a `#o600` target becomes `#o644`), and `new-file-is-not-executable`.
 
-## SEC-6 — `program?` is cosmetic and the receipt footprint is false (Medium)
+## SEC-6: `program?` is cosmetic and the receipt footprint is false (Medium)
 
 `program?` (`scheme/nom/policy.sls:736`) forbids `/` but admits `sh`, `bash`,
 `env`, `python3`, and `perl`; `env` alone restores absolute paths and arbitrary
@@ -261,7 +261,7 @@ one approved `run-process` can shadow `git` for every later auto-approved
 a `git` dropped in `$HOME/.local/bin` printed `HIJACKED` for a `run-argv "git"`
 through nom's own adapter. The per-user directories now come last, so a
 shadowing copy loses to the real binary while a tool that only exists per-user
-— the reason those entries are there — still resolves. Evidence:
+(the reason those entries are there) still resolves. Evidence:
 `shadowing-git-is-not-executed` and `the-real-git-ran-instead` in
 `scheme/platform-tests.ss`, confirmed to fail against the previous order. This
 narrows rather than closes: on a host where `/usr/local/bin` or
@@ -279,7 +279,7 @@ where the adapter cannot enforce them. Evidence:
 `enforced-read-footprint-is-a-guarantee`,
 `opaque-read-footprint-says-it-is-unenforced`,
 `opaque-write-footprint-says-it-is-unenforced`, and
-`the-unenforced-marker-is-not-a-path` in `scheme/policy-tests.ss` — the last
+`the-unenforced-marker-is-not-a-path` in `scheme/policy-tests.ss`; the last
 because the marker shares a list with the paths the dotfile escalation reads.
 
 *`program?` is cosmetic, and an allowlist would not fix it.* Restricting the
@@ -290,7 +290,7 @@ not `sh` buys nothing, since `make` runs a shell. It is renamed
 `approval` rule as the boundary that actually holds. No behaviour change, and
 none is claimed.
 
-## SEC-7 — context segment framing is forgeable (Medium)
+## SEC-7: context segment framing is forgeable (Medium)
 
 `segment-content` (`scheme/nom/provider.sls:557`) concatenates
 `(canonical-string metadata)`, a newline, and the artifact text with no
@@ -332,7 +332,7 @@ a line in *those* bytes whatever the framing is. The attack lives one layer
 down, in the decoded text the model reads. The test now decodes the request and
 applies the invariant to the message strings, and in that form it fails against
 the unfenced framing with two unfenced headers where there must be none.
-## SEC-8 — unbounded reported usage (Medium)
+## SEC-8: unbounded reported usage (Medium)
 
 `json-read` accepts arbitrarily large exact integers, `optional-usage-integer`
 (`scheme/nom/provider.sls:1639`) applies no ceiling, and `route-usage-cost`
@@ -348,7 +348,7 @@ between two defensible answers.
 reserved amount, but it also disables a protection the suite states on purpose:
 `known-overrun-exhausts-budget` in `scheme/reducer-tests.ss` asserts that a
 provider reporting a real overrun exhausts the budget. That is correct when the
-provider is honest — the money is actually gone, and continuing to spend past
+provider is honest: the money is actually gone, and continuing to spend past
 the ceiling is worse than stopping. The reservation bounds the *bytes sent*
 (`route-reservation` is called with `artifact-ref-length`), not tokens, so
 provider-side templating can legitimately push the token count above it. An
@@ -359,7 +359,7 @@ the machine: `architecture-tests.ss` failed with `fold did not terminate`,
 because a refused `provider-terminal` leaves the attempt `started` with nothing
 able to complete it. The same would happen in production to any provider that
 counts tokens differently from the limit it was given. The bound is also weaker
-than it looks — `output-limit` is a limit the provider is *asked* to honour,
+than it looks: `output-limit` is a limit the provider is *asked* to honour,
 not one this side can verify.
 
 *Probably right, but needs a number.* Bound at ingestion instead:
@@ -378,7 +378,7 @@ around 10^7. A ceiling anywhere in that range decides whether that scenario is
 "an expensive request" or "a broken report", and that is a judgement about how
 much to trust a paid endpoint, not a fact about the code.
 
-**DONE.** The operator chose 10^9 — two orders of magnitude above the largest
+**DONE.** The operator chose 10^9; two orders of magnitude above the largest
 context windows in use, which leaves room for a provider that counts
 differently or templates the request, and eleven below the point where the
 arithmetic gets interesting. `usage-token-ceiling` in `scheme/nom/provider.sls`
@@ -390,18 +390,18 @@ anomaly is durable.
 `known-overrun-exhausts-budget` did *not* need rewriting, and the reason is the
 layering rather than luck. The ceiling sits at the trust boundary, where a
 remote report enters; the reducer settles what it is told by a local adapter it
-does trust. So the reducer's statement — a believed overrun exhausts the budget
-— is unchanged and still tested, while the adapter no longer believes an
+does trust. So the reducer's statement (a believed overrun exhausts the budget)
+is unchanged and still tested, while the adapter no longer believes an
 impossible number.
 
 Evidence in `scheme/provider-conformance-tests.ss`: an `absurd-usage` response
 reporting 10^12 prompt tokens joins the existing unknown-charge cases, and the
 shared assertions were strengthened with `-budget-survives`, which pins the
-property SEC-8 is actually about — an undeterminable charge must not be able to
+property SEC-8 is actually about; an undeterminable charge must not be able to
 end the session, since exhaustion is permanent. Confirmed to fail without the
 ceiling (`absurd-usage-unsettled` settled the charge instead of holding it).
 
-## SEC-9 — transport posture is implicit (Low)
+## SEC-9: transport posture is implicit (Low)
 
 `scheme/nom/http.sls:274` never sets `CURLOPT_SSL_VERIFYPEER`,
 `CURLOPT_SSL_VERIFYHOST`, or `CURLOPT_FOLLOWLOCATION`. Today's behavior is
@@ -428,7 +428,7 @@ requires the request to succeed regardless. Confirmed to fail with the pin
 removed. The fixture server accepted exactly five connections; the new request
 needed a sixth, and a short count starved the cancellation test of a server
 rather than failing it on its own terms, so the count now carries its reason.
-## SEC-10 — `env -i` claim accuracy (Low)
+## SEC-10: `env -i` claim accuracy (Low)
 
 `scheme/nom/platform.sls:1149` calls `env -i` the credential boundary. The child
 runs as the same uid, so `/proc/<nom-pid>/environ` still yields `NOM_API_KEY`.
@@ -441,7 +441,7 @@ output, logs and crash dumps, and it is not a containment boundary, because the
 child runs as the same uid and can read `/proc/<nom-pid>/environ`. It carries an
 explicit instruction not to strengthen the claim again without an OS-level
 sandbox behind it.
-## SEC-11 — hardlinks read through containment (Low)
+## SEC-11: hardlinks read through containment (Low)
 
 A hardlink inside the workspace to a file outside it is read verbatim by
 `read-workspace-file`; `openat` with `O_NOFOLLOW` cannot detect it. Requires the
@@ -470,7 +470,7 @@ the link-count test costs nothing; or `run-process` becoming automatic under
 some policy, which would remove the "already authorised" argument entirely and
 make this worth paying for.
 
-## SEC-12 — `target-file-mode` re-resolves a path string (Low)
+## SEC-12: `target-file-mode` re-resolves a path string (Low)
 
 `write-file!` (`scheme/nom/tools.sls:459`) computes a `realpath`-based absolute
 target and stats it for the mode, while the write itself is fd-relative with
@@ -481,7 +481,7 @@ files, so the mode of a different file may be applied.
 mode is read fd-relatively through the authorizing parent descriptor, and the
 `stat(1)` subprocess is gone from the write path entirely.
 
-## SEC-13 — invalid UTF-8 silently repaired (Low)
+## SEC-13: invalid UTF-8 silently repaired (Low)
 
 `utf8->string` in `json-read-bytes` substitutes U+FFFD rather than rejecting.
 The artifact digest is taken after re-encoding, so the binding stays honest; a
@@ -494,7 +494,7 @@ lead byte, overlong form, truncated sequence and surrogate encoding are all
 rejected, with `valid-multibyte-utf8-still-decodes` as the control that the
 rejection is not simply refusing everything. Confirmed to fail against
 `utf8->string`.
-## SEC-14 — dotfile escalation does not reach opaque footprints (Medium)
+## SEC-14: dotfile escalation does not reach opaque footprints (Medium)
 
 Found by the independent review pass over the SEC-4 repair, not by the original
 review agents.
@@ -521,7 +521,7 @@ What is actually true is narrower and still worth recording: **`git-status` is
 `auto` and its output enumerates dotfile paths**, so `.env`, `.aws/credentials`,
 and `.ssh/id_ed25519` are named in an automatic receipt even though SEC-4 now
 requires approval to list `.ssh` directly. That is an inconsistency in what the
-escalation is worth — name disclosure, not content disclosure, and names the
+escalation is worth: name disclosure, not content disclosure, and names the
 agent can obtain from any build file or lockfile besides.
 
 The general point survives the correction: `decision-for/footprint` can only
@@ -542,7 +542,7 @@ Medium-severity hole.
 Revisit if `git-status` ever returns content rather than paths, which is what
 the original report mistakenly believed it already did.
 
-## TUI-1 — selection index drifts under refresh (Critical)
+## TUI-1: selection index drifts under refresh (Critical)
 
 `pending_selected` is a bare `usize` (`src/app.rs:126`) and `clamp_selections`
 (`src/app.rs:523`) clamps without re-anchoring to the previously selected entity
@@ -571,7 +571,7 @@ Not covered by the frame guard: `-` (unreact) still drops a reaction chosen
 positionally. That is a relationship annotation rather than an authorization,
 so it is tracked as its own low-severity item rather than gated here.
 
-## TUI-2 — stale projection stays armed (High)
+## TUI-2: stale projection stays armed (High)
 
 On refresh failure only `status` changes (`src/app.rs:176`); the snapshot is
 retained and rendered identically to a live one, with decision keys armed.
@@ -615,7 +615,7 @@ encoding outright.
 Not fixed, and a separate defect that happens to share this entry: `respond` has
 no content binding. It is not the "armed decisions" defect this issue is named
 for.
-## TUI-3 — blocking transport freezes the UI (High)
+## TUI-3: blocking transport freezes the UI (High)
 
 `read_service_line` (`src/harness.rs:111`) uses blocking `fill_buf` with no
 deadline, called synchronously from the render loop. `serve-runtime`
@@ -669,13 +669,13 @@ Residual, recorded rather than fixed: when a submission is refused and the
 operator has already typed into a fresh composer, the refused text is not
 restored -- the status says so rather than clobbering live typing.
 
-## TUI-4 — canonical form divergence (High)
+## TUI-4: canonical form divergence (High)
 
 `read-canonical` (`scheme/nom/base.sls:176`) requires exact string equality with
 `canonical-string`. `lexpr` writes zero-padded `\x00;` where Chez writes minimal
 `\x0;`, writes `\x0B;`/`\x0C;` where Chez writes `\v`/`\f`, and leaves U+0085
-and U+2028 raw where Chez escapes them. A `send` containing U+2028 — which
-passes the composer filter and occurs in pasted text — is rejected as
+and U+2028 raw where Chez escapes them. A `send` containing U+2028 (which
+passes the composer filter and occurs in pasted text) is rejected as
 `input is not in canonical form`. The Rust encoder never meets `read-canonical`
 in any test.
 
@@ -695,7 +695,7 @@ service rather than round-tripping in Rust, because a Rust-only round trip
 agrees with itself whatever it emits. Confirmed to fail against `lexpr`, with
 the backbone answering `input is not in canonical form`.
 
-## TUI-5 — composer text destroyed on refusal (Medium)
+## TUI-5: composer text destroyed on refusal (Medium)
 
 `src/app.rs:433` takes the composer before dispatch and `src/app.rs:482` never
 restores it, so any refusal discards the typed prompt. The composer is a fixed
@@ -718,7 +718,7 @@ requires the text back. Confirmed to fail without the restoration. Note that
 The composer's fixed six rows with no scroll offset is not fixed and not
 claimed: it is a separate rendering limitation from the data loss this issue is
 named for.
-## TUI-6 — one transport error is permanent (High)
+## TUI-6: one transport error is permanent (High)
 
 `src/harness.rs:327` constructs the `Service` only when it is `None` and never
 resets it on any failure path, so after the child dies every later request
@@ -740,7 +740,7 @@ the following request to succeed. Confirmed to fail against the unrepaired path
 (the retirement disabled: the second request returns `Broken` against the same
 dead child).
 
-## TUI-7 — `init` writes outside the lease (Medium)
+## TUI-7: `init` writes outside the lease (Medium)
 
 `mutating-cli-commands` (`scheme/nom-cli.ss:932`) omits `init`, and only that
 list is wrapped in `with-exclusive-file-lease` (`scheme/nom-cli.ss:977`), while
@@ -764,7 +764,7 @@ succeed once the holder exits. The lease fails fast rather than waiting, so a
 refusal is the observable, not a delay. Confirmed to fail with the clause
 removed.
 
-## TUI-8 — abnormal exit leaves the terminal broken (Medium)
+## TUI-8: abnormal exit leaves the terminal broken (Medium)
 
 Restoration lives only in `TerminalGuard::drop` (`src/main.rs:110`) with no
 panic hook and no signal handling, so SIGTERM, SIGHUP, and SIGQUIT leave raw
@@ -789,7 +789,7 @@ roughly 80,000 cons cells. TUI-9 brought the client's read bound down from
 that, so the practical exposure is closed -- but the recursion is still
 unbounded in principle and the mitigation is a bound elsewhere rather than a fix
 here. Recorded as mitigated, not repaired.
-## TUI-9 — bounds disagree across the boundary (Medium)
+## TUI-9: bounds disagree across the boundary (Medium)
 
 `SERVICE_LINE_MAXIMUM` is 64 MiB (`src/harness.rs:12`) against a 1 MiB
 `canonical-byte-limit`. Nothing bounds what the client writes. `lexpr`'s reader
@@ -812,7 +812,7 @@ reply.
 of 1024 is **not** fixed. It is a limit inside the dependency, not a constant
 here, and reaching it needs a legal datum nested past 128 that the backbone
 actually emits; no projection does today.
-## TUI-10 — retries defeat idempotency (Medium)
+## TUI-10: retries defeat idempotency (Medium)
 
 `store-submit!` deduplicates on `input-id` (`scheme/nom/store.sls:773`), but
 `App::next_id` (`src/app.rs:514`) mints a fresh id per attempt, so a retry after
@@ -825,7 +825,7 @@ survives a failed attempt, so a retry is a retry rather than a second intent.
 Persistence across restart remains absent and was not required for the defect
 as reported: the exposure is a lost reply within a session.
 
-## TUI-11 — cached driver state rendered as truth (Low)
+## TUI-11: cached driver state rendered as truth (Low)
 
 `start_drive` (`src/harness.rs:311`) sets the local flag before the request and
 `src/ui.rs:44` paints the driving indicator from that cache, corrected only by a
@@ -839,7 +839,7 @@ assumption honestly rather than about revisiting it. Evidence:
 `driving_is_unconfirmed_until_a_snapshot_lands` (`tests/service.rs`, real
 backbone) and `driving_state_distinguishes_assumed_from_confirmed`
 (`src/app.rs`).
-## TUI-12 — client-derived scope and positional field (Medium)
+## TUI-12: client-derived scope and positional field (Medium)
 
 `src/app.rs:297` sends a `root_scope` the client chose in `parse_status`
 (`src/model.rs:293`) as the first parentless scope, where `send` and `steer`
@@ -860,7 +860,7 @@ text presents the key as acting on the session root.
 
 Evidence: `cancel_refuses_an_ambiguous_root_scope`, confirmed to fail without
 the check.
-## TUI-13 — per-frame cost (Low)
+## TUI-13: per-frame cost (Low)
 
 `src/ui.rs:91` and `src/ui.rs:177` rewrap every message and entry on every draw
 regardless of viewport, and `src/harness.rs:205` re-serializes the parsed
@@ -873,7 +873,7 @@ it to a string to parse a second time. Evidence:
 three items wrapped) and `parses_an_already_decoded_snapshot_value`. Behaviour
 preservation rests on the pre-existing
 `two_pane_render_keeps_relationship_and_work_visible`.
-## TUI-14 — parsed but unrendered fields (Low)
+## TUI-14: parsed but unrendered fields (Low)
 
 `Snapshot::budget_summary` and `Snapshot::blockers` (`src/model.rs:52`) are
 populated and never referenced in `src/ui.rs`, so a client for a cost-metering
@@ -881,7 +881,7 @@ harness displays neither cost nor blockers.
 
 **DONE.** Both are painted in the header. Evidence:
 `cost_and_blockers_are_painted`.
-## TUI-15 — `u16` truncation (Low)
+## TUI-15: `u16` truncation (Low)
 
 `src/ui.rs:289` truncates an unbounded row count to `u16`, panicking in debug
 and wrapping in release at roughly 65,500 wrapped composer rows.
@@ -891,7 +891,7 @@ Reproducing the panic needs roughly 65,536 layout constraints in a single split,
 which exhausts allocation before it panics, and the panic is debug-only; a test
 that cannot reach the defect is not evidence, so none is claimed here. This is
 the one repair in the batch resting on inspection rather than a failing test.
-## TUI-16 — grapheme clusters split (Low)
+## TUI-16: grapheme clusters split (Low)
 
 `src/ui.rs:305` and `src/ui.rs:403` force zero-width combining marks to width 1,
 and `Composer::backspace` (`src/app.rs:93`) deletes one `char`, so combining
@@ -908,7 +908,7 @@ mark off its base. Evidence: `backspace_removes_a_whole_combining_sequence` and
 confirmed against the char-based code. `unicode-segmentation` was already
 resolved at 1.13.3 through ratatui and is now a direct dependency at that same
 version, so nothing new entered the tree.
-## TUI-17 — every submission outcome is reported as success (High)
+## TUI-17: every submission outcome is reported as success (High)
 
 Found while building the TEST-1 harness; not in any of the four reviews.
 
@@ -932,7 +932,7 @@ the `Applied::Duplicate` assertion in `resubmitting_an_input_id_applies_it_once`
 (`tests/service.rs`); both failed against the pre-repair reading, which reported
 the conflict as success.
 
-## TUI-18 — `drive` and `recover` sit outside the in-doubt protocol (Medium)
+## TUI-18: `drive` and `recover` sit outside the in-doubt protocol (Medium)
 
 Found by the independent review pass over the TUI-10/TUI-17 repair.
 
@@ -945,8 +945,8 @@ exchange. Three request paths skip all of it.
    `Broken` exchange it rolls the local `driving` flag back and reports a
    string, so the client believes it is idle while the backbone may be driving.
    The divergence itself is TUI-11; what is new here is that no settlement is
-   even attempted. `drive` is at least self-idempotent — the recovery is
-   `needs-recovery?`-conditioned and the flag is a set, not an increment — so a
+   even attempted. `drive` is at least self-idempotent (the recovery is
+   `needs-recovery?`-conditioned and the flag is a set, not an increment), so a
    retry is safe. It is the reporting that is wrong, not the state.
 2. `Harness::recover` is not idempotent in the same way. `runtime-recover!`
    loops submitting `(recover)` under a head-derived id until the result is
@@ -980,7 +980,7 @@ Evidence in `tests/service.rs`: `a_lost_drive_reply_leaves_the_driver_assumed_ru
 and `an_in_doubt_input_is_settled_without_a_keypress`, both confirmed to fail
 against the previous rollback and the previous `tick`.
 
-## TEST-1 — the Rust client sends no mutating request in any test (High)
+## TEST-1: the Rust client sends no mutating request in any test (High)
 
 `cargo test` is nine unit tests with no `tests/` directory. The `Service` layer,
 every `Harness` method except `command_result`, all key handling, and the
@@ -1032,8 +1032,8 @@ Recorded so that repairs do not regress them.
 
 From the claim-versus-implementation audit of `THEORY.md`, `CONTRACT.md`,
 `PROVIDER_CONFORMANCE.md`, `README.md`, and `REVIEW.md`. The auditor's overall
-verdict: the theory holds for the half of the system it models — durable state,
-one-shot continuations, crash taxonomy, cryptographic authority binding — and
+verdict: the theory holds for the half of the system it models (durable state,
+one-shot continuations, crash taxonomy, cryptographic authority binding) and
 does not hold for the half it never models, the human in the authorization loop
 and the semantic content of a fold. The characteristic failure is precision
 inflation: a mechanism that exists in a simpler form described in the vocabulary
@@ -1041,8 +1041,8 @@ of the form it does not have.
 
 Every finding below is now resolved, and all twelve were resolved the same way:
 by correcting the document rather than by building the mechanism its wording
-implied. That is the right disposition for precision inflation — the code was
-not wrong, the description was — but it means the resolutions are prose and the
+implied. That is the right disposition for precision inflation (the code was
+not wrong, the description was), but it means the resolutions are prose and the
 gaps they now name are real. Four are worth carrying forward as work rather
 than as documentation: a retrieval path from a work unit back to raw evidence
 (THEORY-3, which also unblocks 18.11's quality gate), a partition test over
@@ -1050,7 +1050,7 @@ than as documentation: a retrieval path from a work unit back to raw evidence
 condition (THEORY-6), and a policy revision that re-decides unconsumed
 authorizations (THEORY-12).
 
-### THEORY-1 — the authorization path is defined without a human (High)
+### THEORY-1: the authorization path is defined without a human (High)
 
 `CONTRACT.md:21` claims no built-in effect executes "without an inspectable
 authorization path", and THEORY.md section 11 spends its length on the binding
@@ -1058,30 +1058,30 @@ and none on who inspects it. The sharper form of SEC-3: the one thing a human
 could see was `raw-artifact`, the model's own untrusted JSON tool call, in a
 different pane correlated by proposal id, while the runtime's authoritative
 typed interpretation was never projected. The human was asked to approve a
-digest and offered the untrusted preimage as the only readable evidence — the
+digest and offered the untrusted preimage as the only readable evidence: the
 exact inversion the architecture exists to prevent, reproduced one layer up.
 SEC-3's repair closes the mechanism; the theory still has no principle from
 which SEC-1's `.git` guard follows, because section 11.2's `Footprint` is a list
 of paths with no notion of paths that are themselves executable authority.
 
 **DONE.** Documentation repair, in three places. Section 11.2 now states the
-principle the `.git` guard is an instance of — a write is an execution proposal
+principle the `.git` guard is an instance of (a write is an execution proposal
 whenever the bytes written are read as a program by any effect the runtime can
 later take, and such a write must be judged against the authority of the effect
-it arms — and then says plainly that `nom` enumerates this class rather than
+it arms), and then says plainly that `nom` enumerates this class rather than
 inferring it, names build files and `.envrc` as the same class caught only by
 the dotfile escalation, and records that the classifier which would close it
 does not exist. New section 11.9 specifies the human link: the operator decides
 on the runtime's validated interpretation, never the model's account of it,
 with the four properties that projection must have and an explicit statement
 that `nom` models no approval fatigue, no per-turn approval limit, and no
-"approve this pattern" — the mechanism guarantees the person saw the
+"approve this pattern"; the mechanism guarantees the person saw the
 authoritative value, not that they read it. Section 11.10's non-guarantee list
 gains both. `CONTRACT.md:21` now defines "inspectable authorization path" to
 include its reader, since an approval rendered from the raw proposal satisfies
 the letter of the phrase and inverts its purpose.
 
-### THEORY-2 — the prefix hash does not cover a prefix (High)
+### THEORY-2: the prefix hash does not cover a prefix (High)
 
 `THEORY.md:1384` claims `serialized_prefix_hash` "covers the exact provider
 request prefix"; `README.md:14` repeats it. `serialize-request`
@@ -1094,12 +1094,12 @@ zero bytes, and the only real shared prefix is `G || M`. Correctness does not
 depend on this and invariant 17.5 is honest that internal provider cache
 behavior is unprovable; the word "exact" is what fails.
 
-### THEORY-3 — fold equivalence is asserted structurally (High)
+### THEORY-3: fold equivalence is asserted structurally (High)
 
 Section 10.3 is candid that an LLM summary cannot prove equivalence and rests
 the claim on provenance, pinned constraints, validation, and raw-history
-retrieval. Provenance and pins are real. Validation is entirely structural —
-digest, path exactness, protocol closure, covered pins, rebase bounds — and
+retrieval. Provenance and pins are real. Validation is entirely structural
+(digest, path exactness, protocol closure, covered pins, rebase bounds), and
 nothing inspects the summary's content. Raw-history retrieval, named at
 `THEORY.md:1780`, does not exist: there is no such tool and no artifact-by-digest
 read in the CLI, so nothing downstream of a fold can check a summary against its
@@ -1115,19 +1115,19 @@ selector has an explicit `gigafold?` branch with its own anchor rule
 four supports and says what each covers: provenance and pins are load-bearing
 and put anything a pin protects outside the reach of summary error; validation
 is structural and would pass a candidate that faithfully describes a different
-conversation; raw-history retrieval does not exist — the evidence is durable
+conversation; raw-history retrieval does not exist (the evidence is durable
 but no tool reaches it, no `default-rules` tool reads an artifact by digest,
-and an operator's `nom events`/`nom context` stop at the reference — so the
+and an operator's `nom events`/`nom context` stop at the reference), so the
 honest claim is that a fold's coverage is verifiable and its content is not.
 The recursive case gets the error argument it lacked: nothing bounds semantic
 drift across levels and nothing measures it. Section 10.10 marks which of its
 five mitigations are implemented and notes that only mechanical field
 validation can fail a candidate. Section 18.11 is labelled unimplemented and
-records that it is blocked on a mechanism — compiling a raw-history baseline
-for an already-folded lineage — rather than merely unwritten. Section 10.4
+records that it is blocked on a mechanism (compiling a raw-history baseline
+for an already-folded lineage), rather than merely unwritten. Section 10.4
 states the `gigafold?` selection rule instead of implying selection is uniform.
 
-### THEORY-4 — THEORY.md denies a state the implementation has (Medium)
+### THEORY-4: THEORY.md denies a state the implementation has (Medium)
 
 `THEORY.md:1720` states "there is no replayable unjudged candidate state".
 `fold-request` has states `(requested generating candidate activated rejected
@@ -1143,7 +1143,7 @@ own lifecycle, `FoldCandidateReady` commits before the validation obligation so
 an interrupted fold resumes judgement rather than regenerating the summary, and
 the unjudged candidate carries no meaning the reducer has not yet checked.
 
-### THEORY-5 — RelevantProtocolView and its missing test (Medium)
+### THEORY-5: RelevantProtocolView and its missing test (Medium)
 
 `THEORY.md:1190` describes "deterministic transitive closure over ownership,
 causality, await targets, and conflict-relevant footprints under a versioned
@@ -1156,9 +1156,9 @@ coverage; no such test exists, and `protocol-entity?` fails open, so an entity
 kind missing from `protocol-kinds` vanishes from the projection silently.
 
 **DONE.** Documentation repair. Section 8.1 now describes the selection rule
-that exists — active protocol entities whose resolved scope matches by string
+that exists (active protocol entities whose resolved scope matches by string
 equality, with `entity-scope` resolving a verification through its request and
-a workflow continuation through its attempt — and states why the difference is
+a workflow continuation through its attempt) and states why the difference is
 safe in the direction that matters: scope equality is coarser than the closure,
 so it can only over-include, and what it costs is prompt size rather than
 correctness. The closure is named as the thing to build when concurrent scopes
@@ -1170,21 +1170,21 @@ the schema table, the other ten named) and how each omission fails: absent from
 accumulates visibly. The partition test that would close the dangerous
 direction is specified.
 
-### THEORY-6 — `pending-tools` is control flow in a field (Medium)
+### THEORY-6: `pending-tools` is control flow in a field (Medium)
 
 `work-attempt` carries a durable mutable `pending-tools` field
 (`scheme/nom/domain.sls:150`) holding not-yet-opened tool calls; only the first
 becomes a proposal and await, the rest are drained later
-(`scheme/nom/reducer.sls:3312`). This is the shape sections 1.3 and 7.2 forbid —
-"what happens next" as an entity field rather than a typed record with a stable
-id — and it contradicts `CONTRACT.md:176` and invariant 17.4, which claims the
+(`scheme/nom/reducer.sls:3312`). This is the shape sections 1.3 and 7.2 forbid
+("what happens next" as an entity field rather than a typed record with a stable
+id), and it contradicts `CONTRACT.md:176` and invariant 17.4, which claims the
 active protocol projection includes every not-yet-closed proposal. The design is
 defensible; its cross-cutting invariant is enforced by seven scattered
 assignments with no structural guarantee for the eighth.
 
 **DONE.** Documentation repair. Section 7.2 now names the queue as a deliberate
-exception to section 1.3, gives the reason it exists — providers return several
-tool calls per turn and only one await may be open — and states the cost
+exception to section 1.3, gives the reason it exists (providers return several
+tool calls per turn and only one await may be open) and states the cost
 precisely: it is absent from the active-protocol projection, absent from
 `CONTRACT.md`'s record list, and its invariant is maintained by nine assignment
 sites, seven clearing it on a terminal path, where a tenth terminal path that
@@ -1195,7 +1195,7 @@ buy, and names the repair: make it a record so it gets a closure condition and
 calls. Invariant 17.4 and `CONTRACT.md` section 5 now state the exception
 rather than contradicting it.
 
-### THEORY-7 — N3's dispatcher defense does not hold (Medium)
+### THEORY-7: N3's dispatcher defense does not hold (Medium)
 
 `reduce` (`scheme/nom/reducer.sls:6101`) is a 40-line router with an `else`
 clause and `deliver` is a second one, also with an `else`; Chez performs no
@@ -1203,8 +1203,8 @@ exhaustiveness checking, so neither is exhaustive in any enforced sense.
 Semantic ownership lives in 154 top-level definitions whose largest are
 `cancel-work` at 315 lines, `apply-grant` at 240, and `finish-work` at 216.
 THEORY-6 is the concrete refutation: a cross-cutting durable-state invariant had
-to be replicated by hand at seven sites. N3's criterion — a module boundary must
-narrow authority — is fair; the conclusion that one file is therefore the review
+to be replicated by hand at seven sites. N3's criterion (a module boundary must
+narrow authority) is fair; the conclusion that one file is therefore the review
 point is a different and unsupported claim.
 
 **DONE.** Documentation repair. `REVIEW.md` keeps N3's disposition and its
@@ -1213,15 +1213,15 @@ records that both routers carry an `else`, that Chez enforces no
 exhaustiveness, and that semantic ownership is spread over 154 top-level
 definitions in 6,176 lines with `cancel-work` at 315, `apply-grant` at 240,
 `finish-work` at 216, and `start-children` and `provider-prepared` at 215. It
-cites THEORY-6 as the refutation — the queue invariant needed nine hand-written
-sites because no dispatcher owns it — and then states what actually carries the
+cites THEORY-6 as the refutation (the queue invariant needed nine hand-written
+sites because no dispatcher owns it), and then states what actually carries the
 authority argument and is enforced: only the reducer mutates, handlers return
 events and obligations, no handler drives work or calls an adapter, the driver
 only redelivers. Those hold by CPS contract and `validate-projection` rather
 than by file layout, which is the real reason the split was declined. The
 review point for semantic ownership is named as section 17's invariant list.
 
-### THEORY-8 — the falsifying test strategies do not exist (Medium)
+### THEORY-8: the falsifying test strategies do not exist (Medium)
 
 Section 18.2 names 35 property tests and section 18.3 specifies a model-based
 reference machine driving randomized commands and crashes. Neither exists: every
@@ -1233,24 +1233,24 @@ REVIEW.md's evidence section lists check counts and never mentions that 18.2 and
 18.3 are unimplemented.
 
 **DONE.** Documentation repair. Both sections are labelled unimplemented.
-Section 18.2 states why the gap is not cosmetic — a scripted test can only fail
+Section 18.2 states why the gap is not cosmetic (a scripted test can only fail
 on the case its author imagined, so the list is a specification of intent and
-the suite is a set of regression anchors under it — while crediting the
+the suite is a set of regression anchors under it), while crediting the
 scripted coverage that is genuinely strong (real fault injection at committed
 boundaries, structural assertions over the whole reducer, raw bodies through
 the production interpreter) and naming what is missing as search. Section 18.3
 records the design constraint that makes it the harder of the two: a reference
 machine that duplicates the reducer tests only transcription, so the tractable
-version models a projection — entity counts by kind and state, the
+version models a projection (entity counts by kind and state, the
 one-waiting-await rule, obligation readiness, the reserved/settled/unsettled
-budget partition — and that is specified as the shape to build. `REVIEW.md`'s
+budget partition), and that is specified as the shape to build. `REVIEW.md`'s
 evidence section now carries current counts (they had drifted: 19 policy → 37,
 20 platform → 36, 33 runtime → 46, 9 Rust → 34, and others) and says plainly
 that a check count measures how many cases someone thought to write down and
 not whether 18.2's properties hold. 18.2/18.3 join the list of things outside
 local conformance.
 
-### THEORY-9 — division's reliability cost is unmodeled (Medium)
+### THEORY-9: division's reliability cost is unmodeled (Medium)
 
 `evaluate-join` (`scheme/nom/reducer.sls:4319`) releases only when every child
 is terminal and fails the parent outright on any child failure, so division is
@@ -1261,18 +1261,18 @@ when it is a cost-versus-reliability tradeoff whose reliability side is
 monotonically worse and unmeasured.
 
 **DONE.** Documentation repair. Section 13 now states the all-or-nothing join
-and its consequence — roughly `p^n` for an `n`-way split, `n` independent
-chances to lose the parent and everything spent on its siblings — and says the
+and its consequence (roughly `p^n` for an `n`-way split, `n` independent
+chances to lose the parent and everything spent on its siblings) and says the
 admission test has no term for it. It does not invent a model: `p` is not
 knowable in advance, which is the same reason routing is static. What it adds
 is that the measurements already recorded (verification outcome, terminal
 reason, reserved-versus-settled exposure) suffice to estimate joint success
 rate per child count after the fact, that the maximum-ratio check bounds the
 cost of a split rather than justifying one, and that the all-or-nothing join is
-a choice — a partial-success join trades the reliability cliff for a harder
-synthesis contract — rather than a consequence of the design.
+a choice (a partial-success join trades the reliability cliff for a harder
+synthesis contract), rather than a consequence of the design.
 
-### THEORY-10 — the token bound is over bytes sent (Medium)
+### THEORY-10: the token bound is over bytes sent (Medium)
 
 `THEORY.md:1226` calls exact UTF-8 byte length "a conservative
 tokenizer-independent token upper bound". It bounds tokens over the bytes `nom`
@@ -1284,13 +1284,13 @@ bytes sent, leaning on the fact that overruns are detected rather than assumed
 away.
 
 **DONE.** Documentation repair. Section 8.1 now states why byte length bounds
-tokens at all — a byte-level BPE base vocabulary makes one byte the floor, so
-no tokenizer emits more than one token per input byte — and then names *two*
+tokens at all (a byte-level BPE base vocabulary makes one byte the floor, so
+no tokenizer emits more than one token per input byte), and then names *two*
 layers between the measure and the billed request, not one. The finding names
 the provider's chat template; checking the code found the earlier gap as well.
 The sum is over `canonical-bytes` of the local tail, pins, protocol view, and
-tool bundle plus node and artifact lengths — that is, over the canonical Scheme
-encoding — while the adapter sends JSON, so the object structure, key names,
+tool bundle plus node and artifact lengths (that is, over the canonical Scheme
+encoding), while the adapter sends JSON, so the object structure, key names,
 and string escaping are already outside the count before the provider's
 template adds its role delimiters and re-rendered tools. The section now calls
 it a capacity measure over compiled content rather than an upper bound on
@@ -1301,7 +1301,7 @@ rather than arithmetic: pessimistic reservation with the rounding slack,
 budget reaccounting and a recorded next action, and settlement against reported
 usage.
 
-### THEORY-11 — "verified" is an operator exit code (Medium)
+### THEORY-11: "verified" is an operator exit code (Medium)
 
 `verification-command` (`scheme/nom/runtime.sls:162`) returns `#f` for
 `(verification-contract tests)`, deliberately and with a sound comment about
@@ -1316,7 +1316,7 @@ contract as the settings that work, records that `tests` always fails with
 `unsupported-verification-contract` and why, and states plainly that "verified
 work" means the operator-supplied command exited zero.
 
-### THEORY-12 — no revocation story (Medium)
+### THEORY-12: no revocation story (Medium)
 
 Generation pinning is implemented and tested, and section 5 states its
 consequence plainly. The unaddressed pressure: a user who sees the model
@@ -1326,17 +1326,17 @@ remedy is cancellation. For a system whose safety story is that policy
 authorizes every effect, the absence of any emergency-revocation discussion is
 an omission rather than a detail.
 
-**DONE.** Documentation repair. Section 5 now states the consequence directly —
+**DONE.** Documentation repair. Section 5 now states the consequence directly;
 tightening policy revokes nothing in flight; an awaiting proposal keeps the old
 decision, a granted authorization stays spendable, a prepared effect keeps its
-old binding — and then inventories what does exist, which is all under
+old binding, and then inventories what does exist, which is all under
 cancellation rather than policy: scope cancellation revokes waiting approvals
 and unconsumed authorizations and aborts prepared effects before start, and
 approvals expire on their own five-minute default deadline. It names the one
 case with no story at all, a started effect, whose only outcomes remain
-observed, in-doubt, and reconciled. The conclusion is stated as guidance — the
+observed, in-doubt, and reconciled. The conclusion is stated as guidance (the
 emergency control is cancellation, not policy, and the two differ because
-cancellation terminates the work along with its authority — and the missing
+cancellation terminates the work along with its authority), and the missing
 mechanism is described with its cost: re-deciding every unconsumed
 authorization against the new generation would break the pinning property that
 makes replay exact, so it must be an explicit event superseding a pinned
@@ -1344,9 +1344,9 @@ decision, not a silent re-evaluation.
 
 ### Theory claims confirmed sound
 
-- The crash taxonomy — `Prepared`, `Started`, `Observed` or `InDoubt`,
+- The crash taxonomy (`Prepared`, `Started`, `Observed` or `InDoubt`,
   `ProviderLost`, never auto-redispatch, `Reconciled` reachable only from
-  `InDoubt` — is implemented, tested at crash windows, and accurately described.
+  `InDoubt`) is implemented, tested at crash windows, and accurately described.
   The refusal to guess is maintained even where it costs liveness.
 - Protocol closure is *stronger* than the prose: an ownership-scoped certificate
   embedded in the immutable node and validated against the owning request's
@@ -1358,7 +1358,7 @@ decision, not a silent re-evaluation.
   bounded rebase that supersedes without rewriting; CAS on the observed head.
 - Cells genuinely are not relabeled subagents: no manager holds a private plan,
   the join is data, and conservation and generation pinning are both tested.
-- Trust ordering holds — the compiler cannot emit a lineage segment in the
+- Trust ordering holds: the compiler cannot emit a lineage segment in the
   `system` role.
 - Replay does not inherit hashtable order; entity iteration goes through a
   sorted canonical table (`scheme/nom/domain.sls:568`).
@@ -1370,7 +1370,7 @@ decision, not a silent re-evaluation.
 From the core state-machine review of `reducer.sls`, `store.sls`, `runtime.sls`,
 `sqlite.sls`, `domain.sls`, and `base.sls`.
 
-### BONE-1 — the canonical reader runs before the canonical bounds (High)
+### BONE-1: the canonical reader runs before the canonical bounds (High)
 
 `read-canonical` (`scheme/nom/base.sls:153`) bounds the encoded string to 1 MiB,
 then calls `(read port)`, and only afterwards applies the node, depth, and
@@ -1406,7 +1406,7 @@ re-serialization check is unchanged and still decides canonical form.
 
 Evidence: `canonical-exponent-rejected-promptly` in `scheme/base-tests.ss`
 asserts elapsed time, because eventually producing the right answer is what
-the defect already did — the repaired path rejects `#e1e999999999` in 2.2 us,
+the defect already did; the repaired path rejects `#e1e999999999` in 2.2 us,
 while the same input against the pre-repair library was still running when a
 25 s external timeout killed it. `canonical-write-grammar-round-trip` decodes
 `canonical-string` output for every ASCII scalar, the escape-bearing symbols,
@@ -1415,7 +1415,7 @@ assert the narrowed grammar. Decode throughput is unchanged (20,000 decodes
 of a representative 293-byte event: 173 ms before, 176 ms after; the
 re-serialization check dominates both).
 
-### BONE-2 — a rejected bind leaks its statement and keeps the fence (High)
+### BONE-2: a rejected bind leaks its statement and keeps the fence (High)
 
 `sqlite-execute!` and `sqlite-query` placed `bind-all!` in the **before** thunk
 of `dynamic-wind`. A raise there never enters the dynamic extent, so the after
@@ -1439,7 +1439,7 @@ fence, provokes an out-of-range bind, closes, and then requires a second handle
 to take a write transaction. Confirmed to fail with `database is locked` against
 the unrepaired code and to pass after it.
 
-### BONE-3 — idempotency trusts the client's input id (High)
+### BONE-3: idempotency trusts the client's input id (High)
 
 `nom_inputs` (`scheme/nom/store.sls:62`) is keyed `PRIMARY KEY(session_id,
 input_id)` with no unique constraint on `input_digest`, and the digest is only
@@ -1451,7 +1451,7 @@ derives message, request, work, continuation, and provider ids from the input
 id, so the duplicate-domain-identifier check (`scheme/nom/reducer.sls:709`) is
 keyed on the value the retry regenerates. Demonstrated end to end: identical
 user text under two input ids produced two user messages, two work requests, two
-work attempts, two provider attempts, and `verify` reported the history valid —
+work attempts, two provider attempts, and `verify` reported the history valid;
 correctly, since it is well formed.
 
 The exposure is not uniform. `send`, `respond`, and `steer` mint fresh
@@ -1493,7 +1493,7 @@ length unchanged), `reusing_an_input_id_for_different_content_is_refused`,
 `input-status-absent`, and `reused-input-id-does-not-move-the-head` in
 `scheme/runtime-tests.ss`.
 
-### BONE-4 — a duplicate rejection counts as progress (Medium)
+### BONE-4: a duplicate rejection counts as progress (Medium)
 
 `submission-step` (`scheme/nom/runtime.sls:390`) classifies both `accepted` and
 `duplicate` as progress. `commit-rejection!` durably records rejections under
@@ -1560,13 +1560,13 @@ The related trap is closed rather than left alone. `allowed-obligation-kinds`
 appear in neither `drive-obligation!` nor `deliver`'s dispatch; both are
 removed, and the list carries the rule it is now checked against. Nothing
 constructed either kind, so no store can hold one and nothing observable
-changes — but an allowed-and-undispatched kind is the worse failure of the two.
+changes, but an allowed-and-undispatched kind is the worse failure of the two.
 A rejected kind is a rejection; an allowed one is created durably, cannot be
 consumed by any handler, and blocks the driver on `unimplemented-obligation`
 permanently. This list is the only place that can refuse it, and refusing at
 creation is the only point where refusing is cheap.
 
-### BONE-5 — verification detects corruption, not rewriting (Medium)
+### BONE-5: verification detects corruption, not rewriting (Medium)
 
 `store-verify!` is a real re-derivation: it replays batches, compares canonical
 state, recomputes every input digest, compares the outbox projection against the
@@ -1612,7 +1612,7 @@ truncation across `nom_events`, `nom_batches`, `nom_inputs`, `nom_outbox` and
 artifact integrity check failed on a reference the truncation orphaned. That is
 luck, not a guarantee, and it should not be mistaken for the property.
 
-### BONE-6 — assorted (Low to Medium)
+### BONE-6: assorted (Low to Medium)
 
 `reduce`'s blanket guard (`scheme/nom/reducer.sls:6110`) turns every condition
 from any handler into `(rejected invalid-input ...)`, so an internal invariant
@@ -1669,14 +1669,14 @@ them: confirmed as described. The ordering is publish-then-reference, so a crash
 between them leaves an unreferenced artifact row and never a reference to a
 missing artifact. Left alone deliberately.
 
-### BONE-7 — the service reads a request line unbounded (High)
+### BONE-7: the service reads a request line unbounded (High)
 
 Found on 2026-07-31, after the ledger was otherwise closed, by asking what the
 `nom serve` side of the line protocol enforces. TUI-9 bounded the client's read
 and write; nothing had looked at the server's.
 
 `service-reader` called `(get-line input)`. `read-canonical` does bound its
-input — a mebibyte, checked twice, before and after encoding — but it is handed
+input (a mebibyte, checked twice, before and after encoding), but it is handed
 a string that already exists, so the bound only ever applied to input that was
 going to terminate anyway. A client that sends bytes and no newline is never
 refused, because nothing has decided anything about the line yet.
@@ -1685,7 +1685,7 @@ Measured rather than argued: 100 MB with no newline in it took `nom serve` from
 its baseline to **3.0 GB resident**, roughly thirty times the bytes sent, and
 still climbing when the probe stopped. The multiplier is Chez accumulating
 decoded characters. What dies at the end of that is the process holding the
-exclusive write lease, killed by the OOM killer — the same abrupt death the
+exclusive write lease, killed by the OOM killer: the same abrupt death the
 durability sweep exists to survive, arrived at from the inside and reachable by
 one client that stops writing newlines. A buggy client or a truncated pipe gets
 there without trying.
@@ -1696,14 +1696,14 @@ before allocating it. An overlong line answers
 `(response #f error "request line exceeds the protocol byte bound")` and the
 reader drains to the next newline rather than closing: an overlong line is the
 same kind of protocol violation as an unparseable one, which already answers
-with an error and carries on, and draining allocates nothing — a client that
+with an error and carries on, and draining allocates nothing; a client that
 never sends a newline now gets a busy reader instead of a growing one.
 
 Re-measured after the change: 500 MB with no newline held at 255 MB resident
 and flat, and the service answered the next well-formed request normally.
 
 Evidence in `scripts/test-tui.sh`: two mebibytes with no newline, the bound
-message, then a `snapshot` that must still be answered — confirmed to fail
+message, then a `snapshot` that must still be answered; confirmed to fail
 against the unbounded reader, which answers with `read-canonical`'s message
 instead, having already allocated the line.
 
@@ -1712,19 +1712,19 @@ was now capped; how many lines could be waiting was not, so a client that
 pipelines faster than the loop dispatches still grew the process by up to a line
 bound per request. `service-enqueue!` now waits at 64 rather than refusing:
 stopping the reader lets the pipe fill and the writer block, which loses nothing
-and adds no error the client would have to understand. It cannot deadlock — the
+and adds no error the client would have to understand. It cannot deadlock: the
 main loop pops before doing anything else on every iteration and never needs a
 new request to make progress, so a full queue is always one that is about to
 drain. Measured with 300 pipelined requests: all 300 answered, 35 MB resident.
 
-### BONE-8 — a filename that is not UTF-8 defeats the git-state digest (High)
+### BONE-8: a filename that is not UTF-8 defeats the git-state digest (High)
 
 Found on 2026-07-31 by running the tool adapters against a deliberately hostile
 workspace, one of the three boundaries `TODO.md` recorded as never having had an
 adversarial pass.
 
 A filename is bytes, and nothing requires those bytes to be valid UTF-8.
-`utf8->string` does not refuse an invalid sequence — it substitutes U+FFFD — so
+`utf8->string` does not refuse an invalid sequence (it substitutes U+FFFD), so
 two distinct paths can decode to one string. `nul-separated-paths` decoded
 `git ls-files -z` output that way, and the decoded name went straight back to
 `git hash-object --stdin-paths`.
@@ -1732,7 +1732,7 @@ two distinct paths can decode to one string. `nul-separated-paths` decoded
 Measured. A workspace holding both `bad\xff` and a genuine `bad<fffd>` hashed
 the second file twice and never observed the first. `git-state-digest` returned
 `6390c3cf94a1…` before and after `bad\xff` was rewritten from `AAA` to
-`TOTALLY DIFFERENT CONTENT` — byte-identical across a change to the tree. That
+`TOTALLY DIFFERENT CONTENT`: byte-identical across a change to the tree. That
 digest is what `apply-patch` consumes as `base_tree`, an exact statement that
 the tree is the one the model saw, so the precondition could be satisfied by a
 tree that had changed underneath it.
@@ -1749,14 +1749,14 @@ Making such a workspace *work* would mean carrying paths as bytes through
 `run-git`'s input; that is an enhancement, not this fix.
 
 Evidence in `scheme/tools-tests.ss`, immediately after the existing
-`git-state-binds-untracked-content` check whose guarantee this defeated —
+`git-state-binds-untracked-content` check whose guarantee this defeated:
 confirmed to fail against the unrepaired decode, where the digest computes
 instead of refusing.
 
-### BONE-9 — the listing names a file that cannot be addressed (Medium)
+### BONE-9: the listing names a file that cannot be addressed (Medium)
 
 The same lossy decode on the way out. `list-files` reported `bad\xff` as
-`bad<fffd>`, a path that resolves to nothing — or, where a genuine `bad<fffd>`
+`bad<fffd>`, a path that resolves to nothing, or, where a genuine `bad<fffd>`
 also exists, resolves to the wrong file and reports *that* file's kind. A
 directory whose name did not decode was reported as `other` and silently not
 recursed into, hiding its whole subtree.
@@ -1766,7 +1766,7 @@ Scheme string, and encoding one back produces different bytes. There is no
 argument to `read_file` that reaches the file.
 
 **DONE.** The entry is reported as `unrepresentable`, carries the real bytes as
-hex, and is built with a `:` so `workspace-path?` refuses it — the model cannot
+hex, and is built with a `:` so `workspace-path?` refuses it: the model cannot
 echo it back and get a proposal that validates. Directory entries are now
 carried as raw bytes and decoded once at the point that has to decide.
 
@@ -1774,10 +1774,10 @@ The rest of the hostile-workspace sweep found nothing: a FIFO, a dangling
 symlink, a mode-000 file and a symlinked directory component are each refused,
 the FIFO by `O_NONBLOCK` plus a regular-file check on the already-open
 descriptor rather than on a re-resolved path. A newline-bearing filename is
-reported verbatim and is harmless — `write` escapes it, so it cannot break the
+reported verbatim and is harmless: `write` escapes it, so it cannot break the
 newline-delimited service protocol.
 
-### BONE-10 — a JSON number is converted before it is bounded (High)
+### BONE-10: a JSON number is converted before it is bounded (High)
 
 Found by asking what the provider HTTP boundary enforces against a hostile
 server. The parser's depth (256) and node (10000) bounds count decoded values,
@@ -1790,19 +1790,19 @@ and 65 s for 1M.
 
 Reachable through the production byte-to-domain path, not a synthetic one. A
 well-formed OpenAI response whose `prompt_tokens` carried 500k digits is a
-~500 KB body — far inside the 16 MiB default `NOM_PROVIDER_RESPONSE_MAX` —
+~500 KB body (far inside the 16 MiB default `NOM_PROVIDER_RESPONSE_MAX`)
 and `json-read-bytes` spent **16 s** on it. `optional-usage-integer` then
 discarded the value as out of range, so the entire cost bought nothing. At the
 full response bound that extrapolates to hours of pegged CPU inside the process
 holding the exclusive write lease, in a region with no cancellation check.
 
-**DONE.** The encoded spelling is bounded at 4096 characters before conversion —
+**DONE.** The encoded spelling is bounded at 4096 characters before conversion:
 the same limit, for the same reason, as the canonical parser's
 `canonical-integer-digit-limit`, which BONE-1 introduced against this exact
 shape. The 500 KB body now fails in 3 ms. The worst case still admitted, a full
 16 MiB body of maximum-length numbers, measures 5.3 s.
 
-### BONE-11 — the binary-artifact guards could never fire (Medium)
+### BONE-11: the binary-artifact guards could never fire (Medium)
 
 `artifact-text` and `artifact-preview` each wrap a decode in a guard whose
 handler produces a compact summary: `[binary artifact sha256=… bytes=…]` and the
@@ -1810,20 +1810,20 @@ client's `(binary …)` form. Neither handler could ever run, because
 `utf8->string` substitutes U+FFFD instead of raising, so the decode always
 "succeeded".
 
-The effect is that a binary artifact — a `read-file` on a PNG, say — was decoded
+The effect is that a binary artifact (a `read-file` on a PNG, say) was decoded
 into replacement characters and inlined into the prompt at one character per
 byte, where the design intended a few dozen characters. That is billed context
 spent on nothing, and the client rendered the same mush.
 
 **DONE.** `utf8->text` in `(nom base)` decodes through a transcoder with
 `error-handling-mode raise`, and both sites use it. `(nom json)` already built
-the same transcoder for the same reason — SEC-13 — and does not import
+the same transcoder for the same reason (SEC-13) and does not import
 `(nom base)`, so the two stay separate. Evidence in
 `scheme/provider-cache-tests.ss` pins a PNG header into a compiled prompt and
 requires the placeholder in the request body; confirmed to fail against
 `utf8->string`.
 
-### BONE-12 — contention is diagnosed twice, differently (Low)
+### BONE-12: contention is diagnosed twice, differently (Low)
 
 Found during the live DeepSeek session by running `nom status` in a second
 terminal while a drive was running, which is the first thing an operator does.
@@ -1845,7 +1845,7 @@ irritant layout it reads. The pre-existing `exclusive-session-writer` check
 accepted any condition at all, which is why the leak survived it; the new check
 pins the message.
 
-### BONE-13 — a tool result is estimated at its envelope (High)
+### BONE-13: a tool result is estimated at its envelope (High)
 
 Found on 2026-08-01 by the first session in which nom was pointed at its own
 source. See BONE-14 for the run.
@@ -1863,8 +1863,8 @@ Every reader of the field is a bound:
   path total against the fold trigger. Short numbers say there is nothing worth
   folding.
 - `bounded-prefix` caps a fold source at `source-bytes`. Short numbers mean a
-  source that measures 10 KB can be ten times that once rendered, so a fold —
-  if one ever fired — could itself compile past the window. **This half was not
+  source that measures 10 KB can be ten times that once rendered, so a fold
+  (if one ever fired) could itself compile past the window. **This half was not
   repaired by the first fix and an earlier revision of this entry wrongly said
   it was.** `bounded-prefix` reads `node-byte-estimate`, a *second* size measure
   that returned the cited artifact's length and never consulted
@@ -1875,13 +1875,13 @@ Measured from the live store: fourteen context nodes summing **10,750 bytes**
 of estimate produced a request that compiled to **171,855 bytes** against a
 119,808-byte usable window. `validate-provider-capacity!` caps the static half
 at the fold trigger (59,904), so at least 111,951 of those bytes came from
-nodes accounted at 10,750 — a tenfold under-report, and much worse per node.
+nodes accounted at 10,750; a tenfold under-report, and much worse per node.
 
 **DONE**, in two passes. `make-tool-node` now takes the receipt's output
 artifact and adds its length. `reducer-tests.ss` puts a 4,096-byte output behind
 a 12-byte envelope and pins the estimate at 4,108; against the unrepaired
 reducer the same check reports 12. Counting the link over-counts a file read
-twice, since the renderer emits a placeholder the second time — the safe
+twice, since the renderer emits a placeholder the second time: the safe
 direction for a bound.
 
 `node-byte-estimate` was found in the second pass, while checking whether a
@@ -1893,13 +1893,13 @@ the unrepaired version admits all three.
 That repair exposed a wedge underneath it. `bounded-prefix` stops at the first
 node that would exceed the source bound, so once the bound is honest, a source
 bound smaller than one segment means a single full-size tool result at the head
-of the candidates yields an *empty* prefix — and the fold reports nothing
+of the candidates yields an *empty* prefix, and the fold reports nothing
 foldable, permanently, however long the history grows. The shipped defaults were
 exactly this shape: `NOM_FOLD_SOURCE_BYTES` was 48,000 against a segment limit
 of 65,536. `validate-provider-capacity!` now refuses a route configured that
 way, and the default is 96,000.
 
-### BONE-14 — context growth inside one request is unbounded and unrecoverable (High)
+### BONE-14: context growth inside one request is unbounded and unrecoverable (High)
 
 Found on 2026-08-01. The task was an ordinary one: audit the `scheme/` tree for
 a named bug class and write the findings to a file. Sixteen drive steps, three
@@ -1913,13 +1913,13 @@ provider calls, seventy tool calls, and then the work cell finished `failed`:
              (171855 119808)))))))
 
 No `audit.md` was written. `nom status` records the failure; the `chat`
-projection shows the user's question and nothing else — no answer, no
+projection shows the user's question and nothing else: no answer, no
 indication that anything went wrong. $0.04 spent for silence.
 
 Three things compose into this:
 
 1. **Per-segment bounds do not compose into a cumulative one.**
-   `route-segment-limit` caps a single tool result at `min(65536, trigger)` —
+   `route-segment-limit` caps a single tool result at `min(65536, trigger)`:
    59,904 bytes under the defaults. Nothing caps how many such results one
    request may accumulate. Two maximal ones exceed the whole usable window.
 
@@ -1929,7 +1929,7 @@ Three things compose into this:
    depends on would not be sound under replay. So no node produced during a
    request is ever foldable. Confirmed in the log: zero `protocol-closed #t`
    nodes across 281 events. `compile-pressure` correctly detected the pressure
-   — it measures real serialized bytes — and `select-fold-source` then returned
+   (it measures real serialized bytes) and `select-fold-source` then returned
    `(fold-unavailable no-protocol-closed-source)` every time.
 
 3. **The backstop is fatal.** The window check in `compile-provider-request!`
@@ -1948,14 +1948,14 @@ trigger by `validate-provider-capacity!`; the turn the model is about to write,
 bounded by the output limit; and the one segment that can still arrive after
 the last check passed, bounded by the segment limit. A route too small to hold
 a request of its own maximum shape reports zero, meaning no enforceable
-ceiling — test routes are built that way and real ones are not, because the
+ceiling: test routes are built that way and real ones are not, because the
 65536 cap on the segment limit binds long before it.
 
 A tool-bearing response against a full path becomes a corrective turn rather
 than a tool call. That is deliberately *not* a proposal-level refusal: handing
 the model an ordinary tool result leaves it free to propose another, and
 nothing in that loop reduces the context that caused the refusal, so the cell
-spins until its budget is gone. This was observed, not reasoned about — the
+spins until its budget is gone. This was observed, not reasoned about: the
 first version of the repair refused proposals, and the architecture suite
 stopped terminating. Through the corrective path the model is told once per
 turn out of a supply of four, and the cell ends with
@@ -1981,9 +1981,9 @@ prefix cache from the front, and it is the same silent-repair failure that
 so the fold can run mid-request breaks the property that makes replay sound;
 and correcting the *compile* overrun rather than preventing it cannot work,
 because a correction recompiles the same oversized context and so never reaches
-the model — the correction has to happen while the request can still be sent.
+the model; the correction has to happen while the request can still be sent.
 
-### BONE-15 — a refused fold stops the drive (High)
+### BONE-15: a refused fold stops the drive (High)
 
 Found on 2026-08-01 by the first live run of an in-request fold. The fold was
 selected, the request extended its own source while the request was being
@@ -1991,7 +1991,7 @@ submitted, and `request-fold` came back
 `(rejected fold-source-stale (invalid rebase-bound-exceeded))`.
 `submission-step` classifies a rejected submission as a driver error,
 `step-progress?` says an error is not progress, and
-`runtime-drive-until-blocked!` stops — **with a ready `validate-proposal`
+`runtime-drive-until-blocked!` stops: **with a ready `validate-proposal`
 obligation still waiting**. The session halted because an optimisation running
 beside it was refused.
 
@@ -2005,10 +2005,10 @@ this is not the spin `submission-step` was written to catch, and a
 deterministically rejected source is held off by `next-fold-attempt` rather
 than re-requested immediately.
 
-### BONE-16 — an in-request fold loses the race against its own request (High)
+### BONE-16: an in-request fold loses the race against its own request (High)
 
 Opened 2026-08-01, immediately after BONE-15 was fixed and the same audit was
-run again. The drive now completes cleanly — 31 steps, idle, no driver error —
+run again. The drive now completes cleanly (31 steps, idle, no driver error),
 and the work still ends `(context-exhausted 149418 122176)`. One fold was
 requested from an 11-node source and ended `superseded`, reason
 `rebase-bound-exceeded`.
@@ -2025,14 +2025,14 @@ rather than settling it. Between requests there are no descendants at all,
 which is why the mechanism looked sound for as long as it only ran there.
 
 **DONE.** A lineage stops growing while its own fold generates, and only that
-lineage. `select-ready` now computes `folding-lineages` — folds in `generating`
-whose provider attempt is still `started` — and holds back the two obligation
+lineage. `select-ready` now computes `folding-lineages` (folds in `generating`
+whose provider attempt is still `started`) and holds back the two obligation
 kinds that would extend the history being compacted: `effect-dispatch` on the
 session lineage, and `compile-provider-request` for a held lineage other than
 the fold's own turn. Nothing is cancelled and nothing is lost: turns and effects
 already in flight still land and are still rebased, and a held obligation is
 taken on the step after the summary arrives. Requiring the provider to be
-unobserved is what makes the hold safe — a settled provider has a completion
+unobserved is what makes the hold safe: a settled provider has a completion
 queued and a crashed one is answered by `spawn-operation!`'s failure path, so
 the hold is always owed a completion and cannot outlive the fold.
 
@@ -2052,7 +2052,7 @@ Recorded so it is not mistaken for a tuning problem: the architecture suite's
 existing in-request fold scenario passes and cannot catch this. Its callback
 adapter is synchronous, so nothing is ever appended while a summary generates
 and the race does not exist in-process. That is the same shape as the defect
-this session opened with — a mechanism verified in isolation and unreachable,
+this session opened with: a mechanism verified in isolation and unreachable,
 or here unfalsifiable, in the composition that matters. The two new scenarios
 therefore use a provider that *holds its round trip open* and reports whether
 anything landed behind it. Both halves are separately load-bearing: break the
@@ -2061,7 +2061,7 @@ dispatch hold and `no-tool-result-lands-while-a-summary-is-written` fails
 `a-cell-does-not-spend-its-corrections-waiting-for-a-fold` fails (`failed` vs
 `completed`).
 
-### BONE-17 — a refused fold wedges folding for the rest of the session (High)
+### BONE-17: a refused fold wedges folding for the rest of the session (High)
 
 Found on 2026-08-01 while building the BONE-16 regression scenarios, by
 instrumenting the fold submission path. `schedule-fold!` submitted the fold
@@ -2069,14 +2069,14 @@ request under `(driver-id runtime 'request-fold fold-id)`. That id is stable
 across attempts, but the payload is not: besides the source it carries the
 causal frontier and the clock, and both move. `store-submit!` binds an input id
 to a hash of its payload, so a second submission under the same id is
-`idempotency-conflict` — permanently. And because a refused fold leaves no
+`idempotency-conflict`; permanently. And because a refused fold leaves no
 entity behind, the next step re-derives the same source and re-submits under the
 same bound id, forever.
 
 Nothing surfaced. BONE-15's fix is precisely to skip a refused fold so the drive
 keeps advancing, so the rejection was swallowed every step. The visible symptom
 was a session that folded once, was refused, and then ran to `context-exhausted`
-with the fold trigger long past — which is exactly what the last live audit
+with the fold trigger long past, which is exactly what the last live audit
 did, and what was read at the time as BONE-16 alone.
 
 **DONE.** The id now covers what the payload carries:
@@ -2089,22 +2089,22 @@ the payload disagree with a fixed id.
 
 **Covered** (`77ee889`), after a period recorded here as not covered. Breaking
 the fix used to leave every suite green, because the defect needs a clock that
-moves — under the constant clock the rest of the suite runs on, the re-submitted
+moves (under the constant clock the rest of the suite runs on, the re-submitted
 payload is byte-identical and the store answers `duplicate` rather than
-`idempotency-conflict` — and an input id known before the drive reaches it.
+`idempotency-conflict`), and an input id known before the drive reaches it.
 
 Three sessions supply both. An oracle folds and the id is read off the event
 that created the fold. A control runs the same script in its own store and must
 fold under that same id, since `driver-id` derives from the session id rather
 than the database; that check is what makes the third run evidence rather than
 coincidence. The third occupies the id with a submission the reducer rejects
-honestly — the head is unchanged, and nothing on the submission path reads the
-clock, so every step up to the first fold is the step the oracle took — and then
+honestly (the head is unchanged, and nothing on the submission path reads the
+clock, so every step up to the first fold is the step the oracle took), and then
 must still fold, under a fresh id. Reverting the id to `(driver-id runtime
 'request-fold fold-id)` fails `an-occupied-id-does-not-wedge-folding-for-the-
 session` with 0 folds for 1.
 
-### BONE-18 — a history can have no legal fold split point (High)
+### BONE-18: a history can have no legal fold split point (High)
 
 Found on 2026-08-01 by the live audit re-run (`auto13`) that was meant to be
 end-to-end evidence for BONE-16. It is not that evidence. **No fold was
@@ -2112,7 +2112,7 @@ requested at all**, and the cell burned all four corrections on
 `(context-exhausted 177488 122176)` before answering with an empty message and
 no `audit.md`.
 
-The fold was discovered every step — pressure present, route present, trigger
+The fold was discovered every step: pressure present, route present, trigger
 122,176, no active fold, and `select-fold-source` returning a source. The
 submission was refused on the spot:
 
@@ -2124,12 +2124,12 @@ FOLDSTEP (driver-error request-fold rejected
 ```
 
 `latest=#f` matters: this is the *first* attempt, so it is not BONE-17 and not
-a retry. And it is not BONE-16 either — the tail was already over the bound
+a retry. And it is not BONE-16 either: the tail was already over the bound
 before the fold was ever requested, so holding it still during generation
 cannot help.
 
 The cause is arithmetic, and it is visible in the node list. Fifteen nodes,
-177,520 estimated bytes, of which only three are protocol-closed — at index 4
+177,520 estimated bytes, of which only three are protocol-closed: at index 4
 (11,574 cumulative), index 12 (177,488), and the terminal verification node.
 A fold must split at a closed node, `max-source-bytes` bounds what is left of
 the split, and `max-rebase-bytes` bounds what is right of it. Both defaults are
@@ -2155,15 +2155,15 @@ be right for both.
 **DONE.** The bounds were the wrong shape, not the wrong size.
 
 The third item of the original sketch is **done** (`7c6a01f`): the refusal is no
-longer silent. `runtime-blockers` recomputes selection and validation — both are
-pure functions of state — and a drive that stalls under fold pressure now prints
+longer silent. `runtime-blockers` recomputes selection and validation (both are
+pure functions of state), and a drive that stalls under fold pressure now prints
 the route, how far past its trigger it is, the path size, and either the reason
 no source could be selected or the reason the one selected was refused, with the
 source and tail measured against the two bounds. Nothing about this needed
 instrumenting; the report a stalled drive already emits simply was not asked.
 
 The first item of the sketch is **wrong**, and checking it is what corrected it.
-`max-rebase-bytes` is not a work bound — it is the right-hand half of the
+`max-rebase-bytes` is not a work bound; it is the right-hand half of the
 configuration-time proof that the post-fold context fits the window
 (`post-fold-envelope` in `validate-provider-capacity!` is
 `candidate + rebase-bytes + 256·rebase-nodes + 2048`, since BONE-19 removed
@@ -2187,8 +2187,8 @@ to contain one exactly when it is at least a whole turn wide:
 > **`S + R ≥ ceiling + 2T`**.
 
 At the shipped window this is `96,000 + 96,000 = 192,000` against
-`122,176 + 2T`. `T` is unbounded today — nothing caps how many tool calls one
-turn may make — but even at one call per turn `T = 65,536 + 8,192 = 73,728` and
+`122,176 + 2T`. `T` is unbounded today (nothing caps how many tool calls one
+turn may make), but even at one call per turn `T = 65,536 + 8,192 = 73,728` and
 the requirement is `269,632`. **The shipped route misses it by more than the
 whole of `max-source-bytes`.** `auto13` is not bad luck; the configuration was
 never foldable in general, and it happened to work until a turn landed in the
@@ -2197,7 +2197,7 @@ wrong place.
 #### The repair
 
 **DONE** (`b6ca75e`). `route-segment-limit` was the fold trigger capped at
-64 KB — one tool result could be half the usable context, which is what made a
+64 KB: one tool result could be half the usable context, which is what made a
 turn wider than both fold bounds put together. It is now *solved* from the
 inequality rather than guessed. Substituting the allowance
 (`usable − trigger − output − segment`, itself a function of the quantity being
@@ -2213,7 +2213,7 @@ now checks it rather than trusting it: a route whose fold bounds are too small
 for its window is refused at startup instead of folding for a while and then
 stopping.
 
-A turn is bounded in calls as well — `route-turn-call-limit`, fixed at two,
+A turn is bounded in calls as well: `route-turn-call-limit`, fixed at two,
 because the segment budget divides by `2n − 1` and the cost of raising it is
 paid in how much of a file one call may return. The excess is dropped at decode
 time and the recorded assistant turn is projected to the calls that were
@@ -2234,7 +2234,7 @@ turn's reach is unchanged.
 
 Test routes were resized to hold their *previous* segment limits, so their
 scenarios are otherwise untouched. The two 32,768-byte-window families move to
-131,072 with a 1/8 fold ratio — at that scale it is the only way to keep a
+131,072 with a 1/8 fold ratio; at that scale it is the only way to keep a
 15,872-byte segment, because a 32 KB window cannot carry a 16 KB segment and
 still fold.
 
@@ -2243,7 +2243,7 @@ bound fails `a-turn-takes-only-the-calls-its-route-can-fold` (3 vs 2), and
 mis-solving the segment limit makes the capacity check refuse `route:fold` at
 startup with `fold bounds admit a history with no legal split`.
 
-### BONE-19 — the fold's node bounds partition what they cannot measure (High)
+### BONE-19: the fold's node bounds partition what they cannot measure (High)
 
 Found on 2026-08-01 by the live audit re-run (`auto14`) that was meant to be
 end-to-end evidence for BONE-18. It is not that evidence either, though it does
@@ -2259,7 +2259,7 @@ refusal below both byte bounds sit at less than half their limit, where in
                (rebase 41    (limit 16))))
 ```
 
-83 drive steps, no `audit.md`, one unsettled reservation, $1.06 spent — three
+83 drive steps, no `audit.md`, one unsettled reservation, $1.06 spent: three
 times `auto13`, because the byte repair let the session keep running instead of
 dying at the ceiling. The new fold diagnostic shipped with BONE-18 named the
 cause in one line; that is what it was for.
@@ -2278,8 +2278,8 @@ against 16.
 The byte inequality was made total by *solving* `route-segment-limit` from it,
 which works because bytes per turn are bounded by the route: a turn is at most
 `calls` results of at most `segment` bytes. There is no equivalent for nodes.
-Nothing bounds how many nodes a turn emits — a node is a message or a result,
-not a quantity of anything — and no function of a byte budget yields a node
+Nothing bounds how many nodes a turn emits (a node is a message or a result,
+not a quantity of anything) and no function of a byte budget yields a node
 count, because nodes may be arbitrarily small. A node bound can therefore be
 raised but never justified, and every value of it has a history that defeats it.
 
@@ -2294,7 +2294,7 @@ exist.
 #### What the counts were actually load-bearing for
 
 One thing, and it had nothing to do with folding: `validate-provider-capacity!`
-charged per-node serialization framing — role, author, provenance — at 256 bytes
+charged per-node serialization framing (role, author, provenance) at 256 bytes
 times the node bound, inside `source-envelope` and `post-fold-envelope`. With no
 node bound that term has no factor. It is now charged against the byte budget
 instead, at an eighth of it, which is the same 256 bytes at a 2 KB average node
@@ -2322,7 +2322,7 @@ Still owed: a live re-run. `auto14` refuted `auto13`'s repair the way `auto13`
 refuted BONE-16's, and there is no reason to believe this one is different until
 a session folds end to end.
 
-### BONE-20 — the pin bound is the node bound where narrowing cannot help (Medium)
+### BONE-20: the pin bound is the node bound where narrowing cannot help (Medium)
 
 Found by review rather than by a live run, which is the first of this family
 that was. BONE-19 asked what else in the fold path is a count standing in for
@@ -2352,7 +2352,7 @@ BONE-18 diagnostic work paying for itself on a defect written before it.
 #### Why deleting it loses nothing
 
 The count was standing in for the bytes those pins add to a prompt, and those
-bytes are already bounded — earlier, and against the real window rather than a
+bytes are already bounded; earlier, and against the real window rather than a
 guess. `runtime-submit!` intercepts `pin` (with `initialize` and
 `revise-configuration`), applies it to a candidate state, and runs
 `validate-provider-capacity!` on that state before the input becomes durable:
@@ -2364,7 +2364,7 @@ guess. `runtime-submit!` intercepts `pin` (with `initialize` and
 ```
 
 Pins are nonfoldable static context, so they are charged against the fold
-trigger itself — the strictest bound in the file. An unaffordable pin is
+trigger itself: the strictest bound in the file. An unaffordable pin is
 refused at the moment someone pins it, when they can still choose a smaller
 one, rather than silently disabling compaction later. And covered pins are a
 *subset* of the pins that check measures, so deleting the count leaves their
@@ -2377,8 +2377,8 @@ inputs, none of them pins.
 
 #### The repair
 
-**DONE** (`6b205c1`). `fold-limits` is three fields — source, candidate, rebase
-— and `NOM_FOLD_COVERED_PINS` is gone.
+**DONE** (`6b205c1`). `fold-limits` is three fields (source, candidate, rebase)
+and `NOM_FOLD_COVERED_PINS` is gone.
 
 The count had no test anywhere, so the suite was green before the deletion and
 green after it, exactly as with BONE-19's rebase cap.
@@ -2388,7 +2388,7 @@ reinstating the cap fails it with `covered-pin-bound`. The byte half was already
 covered by `oversized-nonfoldable-pin-rejected` and `rejected-pin-not-durable`,
 which is what made the deletion safe to make.
 
-### BONE-21 — a source bound that holds a segment but cannot reach a split point (Medium)
+### BONE-21: a source bound that holds a segment but cannot reach a split point (Medium)
 
 Also found by review, in the check BONE-18 added. `validate-provider-capacity!`
 required `max-source-bytes` to be at least `route-segment-limit`, reasoning that
@@ -2397,11 +2397,11 @@ and nothing foldable however long the history grows.
 
 Right worry, wrong unit. The prefix is only useful as far as its last
 protocol-closed node, and closed nodes are one whole **turn** apart, not one
-segment — `route-turn-limit` is `calls * segment + output`, several times a
+segment: `route-turn-limit` is `calls * segment + output`, several times a
 segment. Between the two units is a band of routes that admit every node they
 are offered and still stop short of the first node the fold could cut at. The
 symptom is `no-protocol-closed-source` on every fold for the life of the
-session, with every byte bound sitting well inside its limit — BONE-19's
+session, with every byte bound sitting well inside its limit: BONE-19's
 signature with a different cause.
 
 The split-window check does not cover it, and cannot. It proves a closed node
@@ -2409,7 +2409,7 @@ falls in `[path - rebase, source]` once the path is long enough for that window
 to be a turn wide; the case here is the window `[0, source]`, a path shorter
 than the rebase bound, where reaching the first closed node is the entire
 requirement. Worse, `route-segment-limit` is *solved* from the window, so the
-window holds with equality for any bounds at all — it constrains
+window holds with equality for any bounds at all: it constrains
 `source + rebase` and never the source alone. Two independent conditions that
 look like one.
 
@@ -2426,8 +2426,8 @@ short of it.
 segment floor, and the message says what it is about:
 `fold source bound cannot reach the first split point`.
 
-Shipped defaults reach it with room — 150000 of source against a 128340-byte
-turn — and the margin is what an output limit spends: the source bound covers
+Shipped defaults reach it with room (150000 of source against a 128340-byte
+turn), and the margin is what an output limit spends: the source bound covers
 the turn for any output limit up to 122600 bytes. No test route needed resizing,
 so the stronger floor rejects only misconfigurations.
 
@@ -2485,4 +2485,4 @@ never which. The whole startup proof BONE-18 rests on was resting on that.
   runs, so the publish in that path cannot invert.
 - **The cross-process single-writer fence works.** A second `open-store` is
   rejected in about 1 ms while the first holds the file and succeeds immediately
-  after the holder dies — except under BONE-2, now repaired.
+  after the holder dies, except under BONE-2, now repaired.

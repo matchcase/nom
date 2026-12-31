@@ -6,7 +6,7 @@ step. They explicitly do **not** want more implementation until they have felt
 the tool. Read `TODO.md` for parked engineering work; read this for how to run
 the walkthrough.
 
-## Working setup — already done, do not redo
+## Working setup: already done, do not redo
 
 A live DeepSeek-backed session exists at `/tmp/nom-test`. One command opens it:
 
@@ -73,7 +73,7 @@ In the composer: `Ctrl-J` inserts a newline, `Ctrl-T` cycles the work kind
 (coding / research / verification).
 
 The header shows a spinner and an elapsed-seconds counter whenever a request is
-in flight — that indicator is new and unproven, so ask whether it appears.
+in flight; that indicator is new and unproven, so ask whether it appears.
 
 ## How to run the walkthrough
 
@@ -88,7 +88,7 @@ rather than pre-announcing every key. Suggested order, already started:
 4. Answer an approval or question if one appears.
 5. `v` to verify the store, `q` to quit, reopen and confirm it resumes.
 
-## UX findings from the human so far — the real output of this session
+## UX findings from the human so far: the real output of this session
 
 1. **Setup is overwhelming.** Their words: `nom(-tui)` alone should be enough to
    get started. **Half fixed** (`0fdb1f8`): DB now defaults to `./nom.sqlite3`,
@@ -98,7 +98,7 @@ rather than pre-announcing every key. Suggested order, already started:
    `NOM_PROVIDER_MODE=scripted` the five price variables guard nothing, since
    nothing is ever billed.
 2. **The UI shows s-expressions.** Raw canonical s-exps leak into the panes.
-   Flagged and deferred — "critique for later" — but it is on the list. Find
+   Flagged and deferred ("critique for later"), but it is on the list. Find
    exactly where they surface before proposing a fix.
 3. **A failed startup printed the full usage text.** **Fixed** (`ea4d473`).
    Every error from `run()` was reported as `nom-tui: {error}\n\n{usage()}`, so
@@ -113,13 +113,13 @@ The human ran `/tmp/nom-test/nom`, it failed, and the usage wall meant neither
 they nor I learned why. With finding 3 fixed, a repeat should print one legible
 line. If it recurs, ask for that line and check:
 
-- `session is held by another nom writer` — a leftover `nom-tui` or `nom serve`
+- `session is held by another nom writer`: a leftover `nom-tui` or `nom serve`
   still holds the POSIX write lease. `pgrep -af 'nom-tui|nom.so|petite'`, then
   kill it. I left exactly this stray process earlier, so it recurs.
-- `The cursor position could not be read within a normal duration` — what I hit
+- `The cursor position could not be read within a normal duration`: what I hit
   reproducing under `script -qec`, a crossterm probe (`ESC[6n`) with nothing to
   answer it. Probably a pty artifact, but live in an unusual terminal.
-- `path does not exist or cannot be resolved` — no store at that path. A patch
+- `path does not exist or cannot be resolved`: no store at that path. A patch
   replacing this with an actionable message was written and **declined by the
   human**; do not re-apply it without asking what the objection was.
 
@@ -136,7 +136,7 @@ Reproducing the TUI needs a pty:
   TUI-3 landed; `make test` covers all of it.
 - Temporary files go in the session scratchpad, never the repo. `/tmp/nom-test`
   is a deliberate exception the human asked for by name.
-- Never use `cp` here — it has twice killed the shell (exit 144). Use
+- Never use `cp` here: it has twice killed the shell (exit 144). Use
   `python3 -c "import shutil; shutil.copyfile(src, dst)"`.
 - `/code-review ultra` is user-triggered and billed; an assistant cannot launch
   it.

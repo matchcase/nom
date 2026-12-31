@@ -12,7 +12,7 @@ takes work is that, unlike context nodes, those worlds are not in the log yet.
 
 ## 1. nom has world *fingerprints*, not world positions
 
-This is the fact the design turns on, and it is easy to get wrong — I got it
+This is the fact the design turns on, and it is easy to get wrong: I got it
 wrong first, and the correction is the reason this section exists.
 
 `apply-patch` is authorized against `(git-tree ,(git-state-digest workspace))`,
@@ -20,7 +20,7 @@ and `git-state` looks exhaustive: `HEAD^{tree}`, `status --porcelain`, the
 cached diff, the worktree diff, and the untracked content state, all bounded at
 16 MiB. It reads like a complete description of the world.
 
-It is not. Every part is reduced to a `sha256-hex` before it is returned — the
+It is not. Every part is reduced to a `sha256-hex` before it is returned: the
 tree oid included. What `git-state` yields is a **fingerprint**: enough to
 prove the world has not moved since a proposal was made, and not enough to
 rebuild it, or even to name the tree it saw. `git-state-digest` then hashes the
@@ -58,7 +58,7 @@ reaping it.
 (world TREE-OID INDEX-DIFF-REF WORKTREE-DIFF-REF UNTRACKED-REF)
 ```
 
-— HEAD's tree plus the two diffs and the untracked state, kept as artifacts in
+That is, HEAD's tree plus the two diffs and the untracked state, kept as artifacts in
 nom's own store rather than hashed away. It was built and committed before the
 flaw was found: **it cannot rebuild a world.** `git diff` does not report
 untracked files, and `untracked-content-state` runs `hash-object` *without*
@@ -75,16 +75,16 @@ the replacement threw away the same thing in a different place.
 database, and the retaining ref lands in their ref namespace. That is a side
 effect on somebody's repository and it is not free. It stays inside the line
 drawn here: objects and a private ref namespace, never a commit and never a
-branch — nothing nom writes appears in their history, in `git log`, or on any
+branch; nothing nom writes appears in their history, in `git log`, or on any
 branch they use. Where the earlier version put the bytes in nom's own store,
 this puts them in git's, which is the price of the untracked half.
 
 **And what it loses.** `add -A` collapses staged and unstaged into one tree, so
 a world remembers what the files say and not what was staged. The
 index/worktree distinction survives only in `git-state-digest`, which is where
-it is load-bearing — a precondition must notice either moving.
+it is load-bearing: a precondition must notice either moving.
 
-## 3. Who may name one — the authority answer
+## 3. Who may name one: the authority answer
 
 **A world position is legal iff a receipt in this session's log names it as an
 `after`, or it is the world the session was initialised at.**
@@ -95,7 +95,7 @@ Two reasons this is the right rule and not a conservative one.
 replay is not replay. It cannot shell out to git to ask whether a commit-ish
 exists, so a rule of the form "any valid tree oid" is unenforceable where it
 matters and would have to be checked at execution time, after the command was
-already accepted. "Appears as an `after` in this log" is a lookup — the same
+already accepted. "Appears as an `after` in this log" is a lookup: the same
 kind of lookup `fork-context` does against `state-entity`.
 
 **It is the only rule that keeps mounting inside the effect discipline.**
@@ -110,12 +110,12 @@ stops mounting from being a hole in the model.
 
 The consequence worth stating plainly: **you cannot fork onto an arbitrary
 branch of your own repository.** That is a real limitation and it is the right
-one — choosing the tree nom works from is `initialize`'s job, where it is
+one: choosing the tree nom works from is `initialize`'s job, where it is
 reviewed once and recorded as a session fact, not a per-fork argument.
 
 ## 4. What inherits, and what does not
 
-- **Budget, scope, cancellation, verification** — all as `FORK-AUTHORITY.md`
+- **Budget, scope, cancellation, verification**: all as `FORK-AUTHORITY.md`
   §1, §3, §4. A world changes where effects land, not who may pay for them or
   how long they may run.
 - **Containment does not inherit; it moves.** Every tool resolves against one
@@ -126,8 +126,8 @@ reviewed once and recorded as a session fact, not a per-fork argument.
   would pass every test in a single-world session and confine nothing in a
   forked one.
 - **Disk does not inherit, because nothing bounds it.** A context fork costs a
-  row. A world fork costs a checkout. The session budget is money — `reserved +
-  settled + unsettled` against a `session-ceiling` in micros — and there is no
+  row. A world fork costs a checkout. The session budget is money (`reserved +
+  settled + unsettled` against a `session-ceiling` in micros), and there is no
   ceiling of any kind on bytes. Worlds need a mount bound before they need
   anything else, and it belongs with the world, not with the budget: a
   `session-ceiling` denominated in dollars cannot express "at most eight
@@ -137,7 +137,7 @@ reviewed once and recorded as a session fact, not a per-fork argument.
 
 Moving the session's world to one branch's result is a merge, merges fail, and
 a failed merge is a decision. A decision by a principal is a command, and a new
-command is a new authority path — the command-algebra horizon says so in as
+command is a new authority path: the command-algebra horizon says so in as
 many words. It is step 2, and nothing in step 1 should quietly imply an answer
 to it.
 
@@ -150,9 +150,9 @@ rather than both holding the same stale precondition on one.
 
 1. **Receipts record a world, not only a fingerprint.** `git-state` yields its
    observation; the tree oid and the diffs are kept as artifacts; the receipt
-   gains a `world`. This is worth doing on its own merits — a receipt that can
+   gains a `world`. This is worth doing on its own merits (a receipt that can
    reconstruct the world it produced is better forensics whether or not
-   anything ever forks — and it is what makes rule §3 checkable at all.
+   anything ever forks), and it is what makes rule §3 checkable at all.
 2. **A mount bound**, before any second world can exist. *(Done, with the
    mount it bounds: `world-mount!` materialises a position at `ROOT/NAME` as a
    git workspace of the source -- a gitdir inside the mount with the source's
@@ -164,7 +164,7 @@ rather than both holding the same stale precondition on one.
    releases one, without which the bound is a cap nothing can recover from
    rather than a bound. A mount name must be a single directory component:
    every path is `ROOT/NAME`, and a name carrying a separator would put a
-   checkout — and later an `rm -rf` — outside the root the caller
+   checkout (and later an `rm -rf`) outside the root the caller
    nominated.)*
 3. **`work-attempt` gains a world**, and containment moves to it. *(Done. The
    field defaults to #f -- the session's workspace -- because that is what
@@ -179,7 +179,7 @@ rather than both holding the same stale precondition on one.
    is released as a drive step, one per step, so the bound is a bound rather
    than a cap the ninth cell in a session runs into.)*
 4. **`fork` may name one**, validated by §3. *(Done. `(fork-context NODE
-   WORLD ...)`, where #f is the session's workspace — what a fork over
+   WORLD ...)`, where #f is the session's workspace; what a fork over
    conversation wants and what every fork got before worlds existed.
    `session-produced-world?` is the check, and it is a lookup over receipts
    rather than a git call for the reason §3 gives: a reducer must be pure or

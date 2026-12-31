@@ -36,7 +36,7 @@ any order, any number of times.
 `speculate.sls` was the opposite, and it is worth being blunt about it: **it
 was the harness nom was built to replace, living inside nom.** It captured a
 real Chez continuation, mounted a git worktree in a `dynamic-wind`
-before-thunk, and re-invoked the continuation to remount — genuinely elegant,
+before-thunk, and re-invoked the continuation to remount: genuinely elegant,
 tested, and gone the instant the process dies. Its variants were thunks. Its
 worlds were mounts. Neither was a fact. Nothing in the harness core called it;
 only its own three test files did.
@@ -56,7 +56,7 @@ The rule the context fork follows, stated so the other two can follow it:
 Frames already obey it. The other two can:
 
 - **A world is a position in the commit DAG.** Git supplies exactly what a
-  lineage supplies — a content-addressed, immutable, forkable position with
+  lineage supplies: a content-addressed, immutable, forkable position with
   parent pointers. A commit hash *is* a world. A worktree is not a world; it is
   a **mount** of one, the way a rendered prompt is not a context but a
   projection of one. The prototype's winder already took a `base-ref`, so the
@@ -70,7 +70,7 @@ Frames already obey it. The other two can:
 Three DAGs. Three positions. One mechanism.
 
 A cell's frame is one field today (`lineage`). Under this reading it is a
-**triple** — (context position, world position, assumption position) — and a
+**triple** (context position, world position, assumption position), and a
 fork is naming a different triple. The three verbs collapse into one verb with
 three arguments, defaulting to "same as the caller's".
 
@@ -81,7 +81,7 @@ primitive", and that was the sentence this section retracts.
 
 `dynamic-wind` is what **materialises** a position and tears it down: mount
 this commit at this path, unmount it on the way out. That is real and worth
-keeping — the after-thunk-on-every-exit guarantee is exactly right for a mount,
+keeping: the after-thunk-on-every-exit guarantee is exactly right for a mount,
 and the `keep-mounted?` flag that survives a promotion jump is a genuinely
 sharp piece of work. But it belongs to *execution*, beneath the fork, in the
 same layer as the process runner. It is not the thing that makes a second
@@ -102,7 +102,7 @@ precondition on `write-file` is a precondition *in that world*. This is the
 half `FORK-AUTHORITY.md` §5 already identified as missing: two cells forked
 from one point hold the same stale digest, so the second write is correctly
 refused and uselessly refused. Under world positions they are writing to
-different worlds and both proceed — which is the point, and which is also a
+different worlds and both proceed, which is the point, and which is also a
 new way to be wrong, because two worlds that both succeed must eventually be
 reconciled or one discarded.
 
@@ -116,7 +116,7 @@ needs its own authority path.
 **The ATMS leg is the least ready.** A context DAG and a commit DAG both exist
 and are already content-addressed. A justification DAG does not exist here at
 all, and adding one before the world leg is done would be building the third
-mechanism before the second is honest — precisely what the sentence at the top
+mechanism before the second is honest, precisely what the sentence at the top
 of this file warns against.
 
 ## 6. The order
@@ -131,7 +131,7 @@ of this file warns against.
    survived contact.
 
 Nothing here should be built until step 1's authority questions are answered
-the way the fork's were — and the sharpest one is already visible: *a world is
+the way the fork's were, and the sharpest one is already visible: *a world is
 a place effects happen, so who may name one?* A principal who can fork into an
 arbitrary commit can run auto-approved tools against a tree the session never
 reviewed.

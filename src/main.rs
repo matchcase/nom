@@ -33,7 +33,7 @@ const DEFAULT_DATABASE: &str = "nom.sqlite3";
 const DEFAULT_SESSION: &str = "session:main";
 
 fn usage() -> &'static str {
-    "nom-tui — two-pane client for nom
+    "nom-tui - two-pane client for nom
 
 Usage:
   nom-tui [OPTIONS] [DB [SESSION]]

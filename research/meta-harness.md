@@ -1,20 +1,20 @@
 # Meta-Harness: End-to-End Optimization of Model Harnesses (arXiv:2603.28052)
 
-Lee, Nair, Zhang, Lee, Khattab, Finn — Stanford IRIS Lab + MIT, March 2026.
+Lee, Nair, Zhang, Lee, Khattab, Finn: Stanford IRIS Lab + MIT, March 2026.
 Code: `github.com/stanford-iris-lab/meta-harness`.
 
 ## The formalism
 
 A **harness** is "the code that determines what to store, retrieve, and present
-to the model" — a stateful program wrapping a fixed LLM. The objective:
+to the model": a stateful program wrapping a fixed LLM. The objective:
 
     H* = argmax_H  E_{x ~ 𝒳, τ ~ p_M(H,x)} [ r(τ, x) ]
 
-- `H` — harness (stateful program)
-- `M` — *fixed* language model
-- `𝒳` — task distribution
-- `τ` — rollout trajectory
-- `r(τ,x)` — task reward
+- `H`: harness (stateful program)
+- `M`: *fixed* language model
+- `𝒳`: task distribution
+- `τ`: rollout trajectory
+- `r(τ,x)`: task reward
 
 The harness constructs prompts, receives responses, updates internal state.
 
@@ -46,7 +46,7 @@ with its own BM25 retrieval, dedup rule and reranking criterion.
 
 - **6× performance gap** on the same benchmark from changing the harness alone.
 - Text classification: **48.6%** at 11.4K context tokens vs. ACE's 40.9% at
-  50.8K — **+7.7 points on 4× fewer tokens**. Reaches OpenEvolve/TTT-Discover
+  50.8K; **+7.7 points on 4× fewer tokens**. Reaches OpenEvolve/TTT-Discover
   final accuracy in 0.1× the evaluations.
 - OOD (9 unseen datasets): 73.1% vs. ACE 70.2%, best on 6/9.
 - Math (IMO-level, 200 problems): a single harness searched using only
@@ -60,7 +60,7 @@ with its own BM25 retrieval, dedup rule and reranking criterion.
 **1. It names nom's A3 selection function as the highest-leverage object in the
 system, and independently.** "What to store, retrieve, and present" is exactly
 `compile-context-spec`'s selection parameter. The components Meta-Harness
-searches over — *context selection rules, retrieval routing, memory curation* —
+searches over (*context selection rules, retrieval routing, memory curation*)
 are the components nom made into `known-selections` and the route `selection`
 field in A3 steps 2–3. nom arrived there from Bennett; they arrived there from
 gradient-free search. That is convergent evidence, not corroboration by
@@ -74,7 +74,7 @@ cheaper.
 
 **3. It supplies the missing half of nom's design: `r(τ,x)`.** nom's route
 `selection` field is a *point*; Meta-Harness is a *search over that space*. nom
-cannot search — not because it lacks a search loop, but because it has **no
+cannot search, not because it lacks a search loop, but because it has **no
 evaluable objective over a trajectory**. Every nom measurement is a
 *conformance* check (replay determinism, byte identity, capacity bounds), which
 answers "did the harness do what it said" and never "was the outcome good".
@@ -92,7 +92,7 @@ paper's own explanation for why it beats scalar-reward search is that the
 proposer reads *raw traces*. nom's event log is a strictly better version of
 that filesystem: byte-deterministic, replayable, receipted, causally ordered.
 This is nom's structural advantage over Meta-Harness's own substrate, and it is
-currently unexposed — there is no way to hand a nom session's trajectory to
+currently unexposed: there is no way to hand a nom session's trajectory to
 anything as an evaluable object.
 
 ## Open questions this leaves

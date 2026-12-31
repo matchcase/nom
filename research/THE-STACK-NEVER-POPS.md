@@ -4,11 +4,11 @@ A design report, not a work queue.
 
 ## The measurement
 
-`bench/run/fanout-ox.sqlite3` — the delegation environment, live on
+`bench/run/fanout-ox.sqlite3`: the delegation environment, live on
 ox-alpha-free, 652 events. Four cells: one parent, three children spawned
 by `nom_delegate` and collected through one join.
 
-Every context node in that store — all 32 — lives on `lineage:main`, and
+Every context node in that store (all 32) lives on `lineage:main`, and
 every one of them is in the parent's compiled path. Broken down by the cell
 whose provider attempt authored it:
 
@@ -19,7 +19,7 @@ whose provider attempt authored it:
 | child B | 5 | 10,832 |
 | child C | 3 | 6,553 |
 
-**31,377 of 36,566 bytes — 86% — of the parent's context is child
+**31,377 of 36,566 bytes (86%) of the parent's context is child
 transcript.** Three sub-computations ran, returned, and left their entire
 working history in the caller's context. What a call would have kept is
 three results.
@@ -31,7 +31,7 @@ joins, and nothing pops: the child's frame is spliced into the parent's
 lineage instead of collapsing to its return value.
 
 So context growth in nom is not, today, a stack-depth problem being solved
-by a stack. It is a flat append being managed by compaction — which is why
+by a stack. It is a flat append being managed by compaction, which is why
 the fold subsystem exists at the size it does: a `fold-request` entity with
 seven states, ~80KB of context.sls, a retry class, a covered-pin digest, a
 schema/decoder/validator triple that has to agree on which byte bound it
@@ -98,8 +98,8 @@ The move is a deletion, not a feature.
    lineage is the one thing it shares, and sharing it is what welds the
    frame open.
 2. **Make join a return.** The parent's context gains the join result. The
-   child's transcript stays in the store — it is durable, replayable,
-   inspectable, and that is the point of an event log — but it is not in
+   child's transcript stays in the store (it is durable, replayable,
+   inspectable, and that is the point of an event log), but it is not in
    the compiled prompt, because the call returned.
 3. ~~Then measure the fold subsystem again.~~ Done; see below. On this evidence it should
    lose most of its reason to fire on any well-structured task, and what
@@ -110,7 +110,7 @@ The move is a deletion, not a feature.
 The order matters. Improving the fold before doing this is optimising the
 compensator.
 
-## The measurement, after — RETRACTED
+## The measurement, after: RETRACTED
 
 Everything this section originally reported was measured on children that
 could not see their own work, and the conclusion drawn from it was wrong.
@@ -123,7 +123,7 @@ caller's. From its second turn onward it never saw its own tool results.
 The numbers, restated with what they actually meant:
 
 - A child's frame grew to 304,273 bytes across 27 nodes while every request
-  it sent stayed at ~7,950 bytes with an identical prefix digest — the same
+  it sent stayed at ~7,950 bytes with an identical prefix digest: the same
   prompt, eight times. It read a 60 KB file eight times and was shown the
   result zero times.
 - On the live run, child input tokens were flat across ten turns against
@@ -135,9 +135,9 @@ The numbers, restated with what they actually meant:
 - The reported "4.5× as much total work" was three children looping, and
   none of that volume entered a request.
 
-And the explanation offered for the failed run — *"the child rediscovers
+And the explanation offered for the failed run (*"the child rediscovers
 the caller's findings at the caller's expense … the fix is a prompt, not
-machinery"* — is retracted outright, not amended. The children were
+machinery"*) is retracted outright, not amended. The children were
 amnesiac. Two of three spent their whole budget re-issuing tool calls whose
 results they could not see. The `nom_delegate` description was rewritten on
 that wrong diagnosis; it now describes behaviour the harness did not have
@@ -146,11 +146,11 @@ until the read sites were fixed.
 Found by two independent review passes, which agreed. What neither the four
 frame checks nor the four fold checks could see: all eight were about node
 *placement*, and placement was never the broken half. The check that would
-have caught it on day one is one line — a running cell's provider attempt
-must be anchored to a node in its own frame — and it is now in
+have caught it on day one is one line (a running cell's provider attempt
+must be anchored to a node in its own frame), and it is now in
 accumulate-tests, break-tested against the exact shipped state.
 
-## The measurement, redone — offline, because the live one cannot be had
+## The measurement, redone: offline, because the live one cannot be had
 
 The live benchmark could not supply this. `fanout` has now failed five
 consecutive times on ox-alpha-free: four before delegating at all, and once
@@ -168,7 +168,7 @@ Before the read sites were fixed the same series was
     6,335 → 7,950 → 7,951 → 7,950 → 7,950 → ...
 
 flat, with an identical prefix digest, while the frame grew to 304 KB. The
-first request is the same in both — an empty frame plus the delegation
+first request is the same in both: an empty frame plus the delegation
 prompt, which was always correct. Every request after it now carries the
 frame, growing more than tenfold as the child works.
 
@@ -185,8 +185,8 @@ environment the model can actually complete.
 
 This was found while acting on a parity map that ranked work by "what would
 actually block nom on a real repository". That ranking is the error. The
-project's rule is explicit — never rank design work by expected usefulness,
-because chasing usefulness is how a system accretes specificity — and the
+project's rule is explicit (never rank design work by expected usefulness,
+because chasing usefulness is how a system accretes specificity), and the
 whole map inherited it. A rival's feature list is the strongest possible
 form of that gravity: it is a ranking by someone else's foreseen uses.
 

@@ -25,7 +25,7 @@ The final effect is:
 requirement. It means every built-in effect is reachable only through a chain
 whose every link is durable and typed, *and* that where a link is a human
 decision, the person is shown the runtime's own validated interpretation of the
-proposal — tool, schema, normalized arguments, declared effects, containment —
+proposal (tool, schema, normalized arguments, declared effects, containment)
 rather than the model's untrusted account of it. An approval prompt rendered
 from the raw proposal satisfies the letter of "inspectable" and inverts its
 purpose. `THEORY.md` section 11.9 states this obligation and its limits.
@@ -358,8 +358,8 @@ Before dispatch the runtime durably stores:
 - exact provider adapter implementation/deployment/configuration identity.
 
 `ProviderStarted` consumes the dispatch obligation before transport launch.
-Every terminal state atomically settles known exposure—or moves unknown loss to
-unsettled exposure—and creates exactly one `ApplyProviderNext`.
+Every terminal state atomically settles known exposure (or moves unknown loss to
+unsettled exposure) and creates exactly one `ApplyProviderNext`.
 
 That continuation is total:
 
@@ -581,6 +581,6 @@ Only concerns that do not alter backbone semantics remain outside this pass:
   verified.
 
 These are replaceable clients, evidence-driven optimizations, or explicitly
-unsupported authority claims—not missing layers in the core architecture.
+unsupported authority claims, not missing layers in the core architecture.
 The repository now includes one such Ratatui client; it remains outside the
 headless backbone's trusted semantic boundary.

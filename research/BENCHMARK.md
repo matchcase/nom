@@ -15,10 +15,10 @@ exportable artifacts. This file chooses the first smoke deliberately.
 | opencode | open TUI parity with Claude Code | community benchmarks; no published per-task cost | recovery under kill; receipts |
 | Cline / Hermes Agent | editor-loop / turn-budgeted loops | pass@1 on coding suites | same gaps |
 | Cordis / DeepSeek Harness | plugin composability ("everything is a component") | four years of production chatbots, no public task bench | verifiable task outcomes entirely |
-| **Prime Intellect** | **environments as distributable artifacts**: Environments Hub (2,500+), `verifiers` library, prime-rl | **deterministic verifiers over rollouts — reward functions "correct by construction," scored mechanically, no learned judge** | durability across process death; inference-time authority; money |
+| **Prime Intellect** | **environments as distributable artifacts**: Environments Hub (2,500+), `verifiers` library, prime-rl | **deterministic verifiers over rollouts: reward functions "correct by construction," scored mechanically, no learned judge** | durability across process death; inference-time authority; money |
 
 Prime Intellect is the important neighbor, and not because it competes
-directly — it does not build agent harnesses at all. It builds the *scoring
+directly: it does not build agent harnesses at all. It builds the *scoring
 substrate*: an environment is a task dataset plus tools plus reward
 functions, shipped as a versioned package, and every rollout is scored by a
 deterministic verifier rather than a model's opinion. That is exactly the
@@ -37,13 +37,13 @@ by nom's own verification contracts, run against a real provider, with one
 crash-resume demonstration.**
 
 Each environment is a seeded workspace plus an instruction plus an argv
-contract whose exit code is D_α — authored by the environment, never by the
+contract whose exit code is D_α: authored by the environment, never by the
 model, which is the PI pattern and SEC-3's lesson in benchmark form.
 Reported per environment: verdict (`passed`/`failed` from the verification
 entity, `unjudged` impossible here), drive steps, tokens, reserved-vs-
 settled micros, wall clock. Reported once per run: store verification after
 every drive, and a SIGKILL-mid-task restart that must recover and complete
-honestly — the axis TODO §2 calls the differentiator and none of the field
+honestly; the axis TODO §2 calls the differentiator and none of the field
 publishes.
 
 What is deliberately excluded: SWE-bench theater (weeks of scaffolding to
@@ -62,5 +62,5 @@ with real money on the wire before the prototype organs stack higher.
 3. Crash demo: start `needle`, SIGKILL during the first provider call,
    reopen, `nom drive` to completion, `nom verify-store`, require the
    contract to still pass.
-4. Everything lands in `research/BENCHMARK-SMOKE.md` — pass or fail,
+4. Everything lands in `research/BENCHMARK-SMOKE.md`: pass or fail,
    numbers verbatim, no rounding in our favor.

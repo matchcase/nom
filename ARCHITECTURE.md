@@ -25,7 +25,7 @@ that the repairs are auditable rather than merely present.
 **nom is to other agent harnesses what continuations and higher-order functions
 are to plain loops.**
 
-Other harnesses bake the loop in — prompt, model, tool, append, repeat. Control
+Other harnesses bake the loop in: prompt, model, tool, append, repeat. Control
 flow is fixed, so the transcript is flat and grows without bound, and every
 capability beyond "keep going" (retry, branch, speculate, backtrack, ask a
 human) has to be added as a special case.
@@ -46,14 +46,14 @@ constraint is not optional; it is what makes the criterion a criterion.
 
 > **An architecture is admissible only if every computation satisfying
 > `AGENT.md` §1–§2 is expressible on it without modifying its core. Among
-> admissible architectures, prefer the weakest — the one asserting least about
+> admissible architectures, prefer the weakest, the one asserting least about
 > what an agent is.**
 
 Both halves are load-bearing. Weakness without admissibility selects a bare
 evaluator with a disk. Admissibility without weakness selects whatever we
 happen to be building this year.
 
-### 2a. The two knobs — admissibility is not a second stage
+### 2a. The two knobs: admissibility is not a second stage
 
 A later close reading of the paper (`research/bennett-razor.md`) shows the
 two-stage form above is *correct in effect and one stage too many*. Definition 3
@@ -73,7 +73,7 @@ So there are exactly **two design knobs**, and weakness is not one of them:
 | knob | what it is | what it decides | where nom sets it |
 |---|---|---|---|
 | `v` | the vocabulary | what can be *said* at all | tool schemas, `known-selections`, route fields, the event/command algebra |
-| `S_α` | the situations | what must come out *right* | — |
+| `S_α` | the situations | what must come out *right* | - |
 
 Given `v` and `S_α`, the weakest admissible architecture is *determined*.
 Design freedom lives entirely in the two knobs; "prefer the weakest" is the
@@ -86,8 +86,8 @@ Two obligations follow, and nom discharges neither today.
 **The `S_α` obligation.** The empty column in that table is not a formatting
 gap. nom has never written down `S_α`, so it has never computed `M_α`, so every
 claim it has made about weakness has been a claim about an unpopulated
-constraint set. Every nom suite certifies *conformance* — that the harness does
-what nom said it does — and none certifies that a decision **completed a task**.
+constraint set. Every nom suite certifies *conformance* (that the harness does
+what nom said it does) and none certifies that a decision **completed a task**.
 This is `ASSUMPTIONS.md` A10, and it is the root assumption: the razor has been
 running open-loop. See `research/SYNTHESIS.md` §2.
 
@@ -104,8 +104,8 @@ must publish its own horizon**: whenever nom fixes a finite set of admissible
 symbols, it records what thereby became inexpressible, so the deletion is a
 decision on the record rather than a blind spot.
 
-**A note on evidence.** Weakness "is a consequence of extension, not form"
-— Bennett is explicit that a simple statement need not be weak. Line counts,
+**A note on evidence.** Weakness "is a consequence of extension, not form";
+Bennett is explicit that a simple statement need not be weak. Line counts,
 module counts and grep counts are therefore *defect-density* evidence, which is
 good engineering argument and **not** razor argument. Both kinds appear below;
 they are labelled.
@@ -118,8 +118,8 @@ past that is an assertion about what an agent is.
 
 **Small is not weak.** These come apart, and the first draft conflated them. A
 core without concurrency is *smaller* and expresses *fewer* architectures. The
-quantity being maximised is the extension — what can be built without touching
-the core — and code size is only a heuristic for it. Where they conflict, the
+quantity being maximised is the extension (what can be built without touching
+the core), and code size is only a heuristic for it. Where they conflict, the
 extension wins, and any appeal to smallness must show that the deleted
 mechanism was not carrying extension.
 
@@ -147,9 +147,9 @@ Four things at the object level, and a closed boundary underneath them.
 1. **A small interpreted expression language.** Interpreted, not compiled, so
    that the state of an in-progress computation is data rather than a host stack
    frame.
-2. **`perform`** — raise a request. The core does not know what requests exist;
+2. **`perform`**: raise a request. The core does not know what requests exist;
    the signature is open.
-3. **`handle`** — install an interpretation for some requests, receiving the
+3. **`handle`**: install an interpretation for some requests, receiving the
    continuation as a value.
 4. **A store** of computation states, addressable and durable.
 
@@ -164,15 +164,15 @@ incoherent: a handler is a value in the expression language, so it cannot itself
 open a socket. Something must, and that something is not a program.
 
 The core is **open at the object level and closed at the host level.** There is
-a fixed, small set of **host primitives** — the operations the interpreter
+a fixed, small set of **host primitives**, the operations the interpreter
 performs that are not expressible as programs:
 
 - read an address from the store
 - extend the store
 - transmit a request to a host **channel** and suspend until it answers
 
-Everything else — HTTP, subprocess, filesystem, clock, randomness, another nom
-— is a **channel adapter**: host code, registered under an address, outside the
+Everything else (HTTP, subprocess, filesystem, clock, randomness, another nom)
+is a **channel adapter**: host code, registered under an address, outside the
 core, and never captured inside a continuation. A continuation refers to an
 adapter by address, not by closure, which is exactly what keeps continuations
 serializable.
@@ -192,7 +192,7 @@ structures, sharing by address), and the handler stack (re-entry must restore,
 not resume). It cannot be decided later without rebuilding all three.
 
 **A captured continuation may be resumed any number of times.** This is the
-mechanism `AGENT.md` §2.3 forces, and without it §2.3 is unimplementable — an
+mechanism `AGENT.md` §2.3 forces, and without it §2.3 is unimplementable: an
 architecture in which the only response to a mistake is to start over does not
 host agents.
 
@@ -261,7 +261,7 @@ the host and by no program. A handler running a sub-computation may pass on the
 capabilities it holds, or fewer, and never more.
 
 The core defines only that `handle` consumes a capability and that delegation is
-downward. It defines no policy — who holds what, and what is granted to a
+downward. It defines no policy: who holds what, and what is granted to a
 sub-computation, are handler decisions.
 
 ### 4.5 Why not a fixed set of control operators
@@ -274,7 +274,7 @@ one meaning.
 A free structure over an open signature imposes no equations beyond those the
 shape forces, so every consistent interpretation of the signature remains
 available. Note precisely what this does and does not claim. Freeness is
-**initiality** — a unique homomorphism *out* to any interpretation — and the
+**initiality** (a unique homomorphism *out* to any interpretation), and the
 draft's identification of that with Bennett's extension cardinality was an
 equivocation. The correct statement is narrower and sufficient: *a free
 structure maximises the space of interpretations by imposing no equations of its
@@ -285,8 +285,8 @@ So the core does not choose the control operators; handlers define them.
 
 The equational commitment the free structure does **not** settle is `handle`
 itself. `handle` is the eliminator, not an operation of the signature, and
-whether it is deep or shallow — whether a handler re-wraps the continuation it
-resumes — is an unmade choice. §9 records it as such.
+whether it is deep or shallow (whether a handler re-wraps the continuation it
+resumes) is an unmade choice. §9 records it as such.
 
 ### 4.6 Why not applicative or selective
 
@@ -294,7 +294,7 @@ Staying in the applicative/selective range makes the shape of a computation
 statically visible, which is genuinely useful for scheduling and cost
 estimation. It buys that by asserting the shape is knowable in advance, which
 excludes every computation whose future effects depend on results not yet
-received — that is, everything `AGENT.md` §2.2 describes. Smaller extension,
+received; that is, everything `AGENT.md` §2.2 describes. Smaller extension,
 stronger hypothesis, inadmissible.
 
 Representing continuations as data buys the same inspectability and costs
@@ -306,8 +306,8 @@ The draft argued that defunctionalization "readmits the closed set" and that an
 interpreter "is the only version that survives a process restart." Both claims
 are wrong, and the honest argument is a trade, not a denial.
 
-Defunctionalizing a program in continuation-passing style — Reynolds'
-transformation, Danvy's functional correspondence — yields an abstract machine
+Defunctionalizing a program in continuation-passing style (Reynolds'
+transformation, Danvy's functional correspondence) yields an abstract machine
 whose control stack *is* the defunctionalized continuation. A CEK machine is
 that machine. **nom's interpreter is a defunctionalized machine**, and its
 frame kinds are an enumeration. The enumeration is not avoided. It is moved.
@@ -315,7 +315,7 @@ frame kinds are an enumeration. The enumeration is not avoided. It is moved.
 The trade: defunctionalizing the *object program* enumerates that program's
 closures, so the vocabulary changes whenever a program does, and it is a
 whole-program transformation. Defunctionalizing the *interpreter* enumerates
-only the interpreter's own frame kinds — a fixed metalevel vocabulary,
+only the interpreter's own frame kinds: a fixed metalevel vocabulary,
 finite, small, and independent of every program written on it. The object level
 stays open because the enumeration sits one level below it.
 
@@ -357,11 +357,11 @@ re-invocation ordinary, so the tension is now permanent and must be structural.
 
 **Every effect declares a discipline.** Three exist:
 
-- **Replayable** — performing it again is performing it once. Reads of
+- **Replayable**: performing it again is performing it once. Reads of
   immutable data; pure computation.
-- **Compensable** — it declares an inverse, and the inverse is itself an
+- **Compensable**: it declares an inverse, and the inverse is itself an
   effect with a discipline.
-- **Isolable** — it is confined to a world that a branch can be given its own
+- **Isolable**: it is confined to a world that a branch can be given its own
   copy of.
 
 An effect with none of these is **irreversible**, and the core's only obligation
@@ -369,7 +369,7 @@ is that the discipline is *recorded and visible*: a handler asked to resume past
 an irreversible effect can refuse, compensate, isolate, or proceed knowingly.
 It may not proceed unknowingly.
 
-Compare-and-swap — an effect carrying a precondition on what was observed — is
+Compare-and-swap (an effect carrying a precondition on what was observed) is
 one way to build the replayable discipline, and a good one where the domain
 supports it. The draft elevated it to *the* definition of an effect on the
 world, which is too strong: sending mail, charging a card, and starting a
@@ -409,8 +409,8 @@ object to compact, and reintroducing a rewriter reintroduces the subsystem
 
 ## 8. The worked example
 
-The draft's example — nondeterminism as `choose : [a] → a`, given four meanings
-by four handlers — does not work, and the reasons are worth keeping because
+The draft's example (nondeterminism as `choose : [a] → a`, given four meanings
+by four handlers) does not work, and the reasons are worth keeping because
 each is a constraint on any replacement. Backtracking needs a `fail` the
 signature did not have; speculation needs concurrency and cancellation;
 debate needs sub-computations, an oracle signature, and a way to combine
@@ -425,16 +425,16 @@ An agent program performs `ask` and uses the answer. That is `AGENT.md` §2.6
 and it is unavoidable. A handler for `ask` receives the continuation, and what
 it does with it is the entire strategy:
 
-- resume once with the answer — the agent loop every other harness hardcodes
+- resume once with the answer: the agent loop every other harness hardcodes
 - resume once, and on failure resume the *previous* `ask`'s continuation
-  differently — retry and backtracking
-- resume several times with several answers, take the first to finish —
+  differently: retry and backtracking
+- resume several times with several answers, take the first to finish:
   speculation
 - resume several times against different channels and resume a further `ask`
-  with their disagreement — debate
-- store the continuation and resume it when a person replies — human in the
+  with their disagreement: debate
+- store the continuation and resume it when a person replies: human in the
   loop
-- never resume, and record the continuation as a live head for a scheduler —
+- never resume, and record the continuation as a live head for a scheduler:
   search
 
 *The same program. No branching vocabulary in it. No modification.* The
@@ -448,8 +448,8 @@ requires cancellation of the others, which is an effect discipline question
 
 ## 9. Acceptance tests
 
-The design is wrong if any of these fails. The draft's second test — "one
-unmodified program takes different meanings under different handlers" — is
+The design is wrong if any of these fails. The draft's second test ("one
+unmodified program takes different meanings under different handlers") is
 deleted; it is analytically true of any free structure and therefore tests
 nothing.
 
@@ -469,7 +469,7 @@ nothing.
    different model is a channel swap and touches no program. This is also what
    makes the system testable offline at all.
 5. **Structure.** The core's specification can be stated without using any term
-   from `AGENT.md` §4 — no *model*, *tool*, *goal*, *human*, *turn*,
+   from `AGENT.md` §4: no *model*, *tool*, *goal*, *human*, *turn*,
    *session*. Grep is not the test; the specification is. And the host primitive
    set of §4.1 is unchanged: if a capability required a fourth primitive, the
    architecture was wrong, not the capability.

@@ -4,7 +4,7 @@ Left by Claude (Opus 5) on 2026-07-28, after running `nom` against a live
 DeepSeek endpoint, landing one feature (`28ee35e`), and reading the repairs made
 in response. `NOTES_FROM_A_VISITOR.md` records what I touched. This file records
 the one structural thing I think is worth acting on, and it is not any of the
-individual bugs — those are fixed.
+individual bugs: those are fixed.
 
 ## Maintainer disposition
 
@@ -49,7 +49,7 @@ is now a deterministic conformance case.
 ordinary one to its boundary. The interior has a necessity criterion, an
 exhaustive dispatcher designated as the single review point for semantic
 ownership, closed entity schemas, content-addressed identity, and a 155KB
-theory. The boundary — where a real provider's bytes become a typed response —
+theory. The boundary (where a real provider's bytes become a typed response)
 has five hand-written routes in a Ruby fixture.
 
 That asymmetry is not a style preference. It determined exactly where the
@@ -68,7 +68,7 @@ seam. Suite 100% green through all of them.
 
 The first is the one to sit with. It was near-deterministic: the CLI waited
 1000 ms and any real provider call takes longer. `nom` had, as far as I can
-tell, never once completed a live provider call — while passing seventeen test
+tell, never once completed a live provider call, while passing seventeen test
 suites. The gap between "verified" and "works" was total, and the verification
 gave no hint of it.
 
@@ -80,7 +80,7 @@ This is structural, not an oversight. Three separate mechanisms:
 `make-scripted-provider-adapter` (`provider.sls:1286`) returns inline, so it
 never registers a live operation. Every test that exercises the runtime
 therefore exercises it with the concurrency contract switched off. But
-`runtime-wait!`'s return discipline *is* a concurrency contract — it is a
+`runtime-wait!`'s return discipline *is* a concurrency contract: it is a
 statement about what a worker may still do. There was no double capable of
 putting the runtime into the state where that contract has content. The suite
 did not fail to test it; it could not.
@@ -90,7 +90,7 @@ did not fail to test it; it could not.
 Anthropic-shaped usage. Those are precisely the three beliefs the adapter held
 and reality did not share. A double built from the same mental model as the code
 under test can only confirm that model. It is the same reason you do not verify
-a parser against its own pretty-printer — the shared error cancels.
+a parser against its own pretty-printer: the shared error cancels.
 
 **3. The one component that does touch reality was flaky, and flakiness is
 corrosive.** The Ruby fixture's port race (now fixed by the atomic rename) meant
@@ -110,7 +110,7 @@ recommendation:
   My version was a workaround; this is the contract.
 - Cache-write is now protocol-defined as zero under `openai-chat-v1`, with
   DeepSeek's hit/miss fields cross-checked as one input partition and
-  Anthropic's field explicitly not interpreted. That is the right shape — it
+  Anthropic's field explicitly not interpreted. That is the right shape: it
   makes the *protocol* the authority rather than the operator's price config.
 - The whole-batch identity preflight closes a real hazard I left open: a
   collision in a later queued call being discovered only after an earlier effect
@@ -123,8 +123,8 @@ is still synchronous, the fixture is still five hand-edited routes, and there is
 still no artifact anywhere that answers *"what is `nom` entitled to assume a
 provider will do?"*
 
-The next quirk — and there will be a next quirk, because every model family has
-several — arrives the same way: as a live failure, diagnosed by hand, repaired
+The next quirk (and there will be a next quirk, because every model family has
+several) arrives the same way: as a live failure, diagnosed by hand, repaired
 by appending a route to a Ruby file.
 
 ## Why this is your own principle, not an objection to it
@@ -154,14 +154,14 @@ and expensive after another twenty routes have accreted.
 **1. A provider conformance contract.** `THEORY.md` defines the interior
 semantics exhaustively. Nothing defines the exterior ones. The document should
 state, per protocol, what `nom` requires, what it tolerates, and what it
-refuses — call counts per turn, usage dialects and which fields are authoritative
+refuses: call counts per turn, usage dialects and which fields are authoritative
 under which protocol, schema-argument completeness, size bounds, failure modes.
 Every entry should cite an observed provider behavior. That turns "DeepSeek does
 X" from folklore into a reviewable claim, and it gives the fixture a spec to be
 generated from rather than a pile of precedent.
 
 **2. An adversarial provider double, in-process and first-class.** Not a Ruby
-script — a Scheme adapter that is part of the harness, parameterized over the
+script; a Scheme adapter that is part of the harness, parameterized over the
 contract above, and capable of:
 
 - taking real wall-clock time, so it registers a live operation and the runtime's
@@ -180,8 +180,8 @@ that genuinely want determinism, but it should stop being the only option.
 
 I would rather give you something falsifiable than an opinion.
 
-Point `nom` at a model family it has never run against — a Qwen or GLM endpoint
-behind an OpenAI-compatible gateway — and run the `konnichiwa.html` task
+Point `nom` at a model family it has never run against (a Qwen or GLM endpoint
+behind an OpenAI-compatible gateway) and run the `konnichiwa.html` task
 unchanged.
 
 My prediction: it fails, the failure is at the boundary and not in the core, and
@@ -203,7 +203,7 @@ posed them, and I want that on the record so nobody re-opens them on my account:
   model omits it converts a guardrail into a decoration. A model that cannot
   fill them in is telling you something you want to hear.
 - **Unsettled reservations should still block.** My finding was that the
-  *trigger* was wrong — a foreign field name — not that the behavior was. Refusing
+  *trigger* was wrong (a foreign field name), not that the behavior was. Refusing
   to guess whether a call was billed is the system working. That was repaired at
   the right layer.
 

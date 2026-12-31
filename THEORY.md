@@ -573,7 +573,7 @@ in-doubt, and reconciliation, and no revocation reaches it.
 
 So the accurate statement is that `nom`'s emergency control is cancellation,
 not policy, and the two are not interchangeable. Cancellation is scoped and
-destructive — it terminates the work along with its authority — where a
+destructive (it terminates the work along with its authority), where a
 revocation would narrow authority and let the work continue or fail cleanly
 under the new rules. A policy revision that additionally re-decided every
 unconsumed authorization against the new generation, failing the ones the new
@@ -899,7 +899,7 @@ can become a proposal. The rest are held in a `pending-tools` field on the work
 attempt and drained one at a time as each await is consumed. That field is
 durable and typed, so it survives a crash and replays exactly; what it is not is
 a record with its own id and lifecycle. It is "what happens next" stored as an
-entity field — the shape section 1.3 exists to forbid.
+entity field, the shape section 1.3 exists to forbid.
 
 The exception is deliberate and the cost is specific. Every identity in the
 batch (each proposal, each await, and the assistant context node) is
@@ -912,8 +912,8 @@ But because the queue is a field rather than a record:
   not for queued ones. A queued call is durable and will be proposed; it is
   simply not visible as a protocol record until it is;
 - `CONTRACT.md`'s durable-CPS record list does not name it, for the same reason;
-- its invariant — a work attempt holds at most one waiting await, and the queue
-  is emptied exactly when the attempt terminates — is maintained by nine
+- its invariant (a work attempt holds at most one waiting await, and the queue
+  is emptied exactly when the attempt terminates) is maintained by nine
   assignment sites in the reducer, seven of which clear it to empty on a
   terminal path. A tenth terminal path that forgets to clear it is not a type
   error and not a replay failure; it is a queue that never drains.
@@ -972,7 +972,7 @@ model work unit
 
 The resumed execution may be a new provider request rather than a literal
 resumption of the old process. Continuity comes from explicit state, context,
-and outcome—not from pretending the provider exposes native continuations.
+and outcome, not from pretending the provider exposes native continuations.
 
 The same typed matching applies to workflow-owned user questions, explicit
 approval-decision waits, validation rejection, and retries. Folding uses the
@@ -1161,7 +1161,7 @@ outbox indexes. Session identity lives only in durable session state.
 These are functions before they are "engines." A stronger boundary is justified
 only when it protects an invariant or isolates an unavoidable effect. Planning
 and integration, when needed, are bounded work with explicit artifacts and
-successors—not owners.
+successors, not owners.
 
 ### 7.9 Ownership summary
 
@@ -1255,15 +1255,15 @@ projection case.
 Two lists implement that requirement, and no test enforces the correspondence
 between them. `protocol-kinds` (`scheme/nom/domain.sls`) names the 15 entity
 kinds that are protocol instances, out of 25 in the schema table; the other ten
-— message, reaction, context node, pin, route, policy, budget, usage, receipt,
-artifact — are deliberately not protocol records. `terminal-protocol-state?`
+(message, reaction, context node, pin, route, policy, budget, usage, receipt,
+artifact) are deliberately not protocol records. `terminal-protocol-state?`
 then gives each of the 15 its closure condition. The two omissions fail in
 opposite directions. A new kind missing from `protocol-kinds` is silently
 absent from the projection, which is the dangerous direction: `protocol-entity?`
 returns false, the entity is never active, and nothing anywhere reports it. A
 kind present in `protocol-kinds` but missing a closure case falls to
 `terminal-protocol-state?`'s `else #f` and is never terminal, so it accumulates
-in the projection forever — wasteful and visible. An earlier version of this
+in the projection forever: wasteful and visible. An earlier version of this
 document claimed an exhaustiveness/property test enforced the coverage; no such
 test exists, and the check that would close the dangerous direction is a
 straightforward one: assert that the schema table's kinds partition exactly
@@ -1327,8 +1327,8 @@ node's estimate, each referenced artifact's length, and `canonical-bytes` of
 the local tail, pins, relevant-protocol view, and tool bundle.
 
 Byte length is tokenizer-independent in the direction that matters. No
-production BPE tokenizer emits more than one token per input byte — the
-byte-level base vocabulary makes one byte the floor — so bytes bound the tokens
+production BPE tokenizer emits more than one token per input byte (the
+byte-level base vocabulary makes one byte the floor), so bytes bound the tokens
 of the content they measure. What they do not bound is the request the provider
 actually charges for, and there are two layers between the two. The measure is
 taken over the *canonical Scheme* encoding of the content, while the adapter
@@ -1341,8 +1341,8 @@ The claim to make is therefore the narrower one: this is a capacity measure
 over compiled content, not an upper bound on billed tokens. It cannot admit a
 request that a fallible `bytes / 4` estimate would have admitted optimistically,
 and it folds earlier than a provider tokenizer would on the content itself. The
-envelope and templating overhead are bounded in practice — near-constant per
-message and per tool — but `nom` does not model either, and cannot model the
+envelope and templating overhead are bounded in practice (near-constant per
+message and per tool), but `nom` does not model either, and cannot model the
 second, since the template is the provider's and may change without notice.
 What covers the residual is detection rather than arithmetic:
 `route-reservation` (`scheme/nom/policy.sls`) reserves pessimistically with an
@@ -1464,8 +1464,8 @@ in the implemented OpenAI-compatible adapter. That adapter emits `A(...)` as a
 dynamic system message after the stable ones and places `T(work_kind)` after the
 messages entirely, so neither an unchanged protocol view nor a shared work kind
 extends physical reuse by a single byte; the physically reusable run is
-`G || M(memory_head)`. This costs nothing in correctness — reservations assume a
-cache miss and settlement uses reported usage — but a reader should not infer
+`G || M(memory_head)`. This costs nothing in correctness (reservations assume a
+cache miss and settlement uses reported usage), but a reader should not infer
 from the layering above that `A` or `T` is cacheable on that provider.
 
 This arrangement is not mandatory for every provider. Some APIs serialize tool
@@ -1654,7 +1654,7 @@ continue because its continuation and source context head remain explicit.
 Ideally, replacing a raw range with its fold would be observationally
 equivalent for all future work: future continuations would make the same
 relevant decisions. An LLM-generated summary cannot provide that proof.
-`nom` therefore treats equivalence as a testable approximation — and it is
+`nom` therefore treats equivalence as a testable approximation, and it is
 worth being exact about which of its supports are implemented and what each one
 actually covers.
 
@@ -1684,7 +1684,7 @@ the running system, and the honest claim is narrower: a fold's *coverage* is
 verifiable, its *content* is not.
 
 For recursive gigafolding this gap compounds. There is an operational argument
-— each level is the same transition with the same invariants — and no error
+(each level is the same transition with the same invariants) and no error
 argument. If one fold can distort a fact, folding summaries composes
 distortions with no bound, and the reductive check that forces compression at
 each level makes distortion more likely rather than less. Nothing in the
@@ -1900,9 +1900,9 @@ A candidate input carries only its request ID, published
 `DurableArtifactId` for the summary, producing provider attempt, and schema
 version. The reducer records those fields in the
 atomic activation, rejection, failure, or supersession event. The unjudged
-candidate is itself replayable — `FoldCandidateReady` commits before the
+candidate is itself replayable (`FoldCandidateReady` commits before the
 validation obligation is emitted, so an interrupted fold resumes judgement
-rather than regenerating the summary — but it carries no meaning the reducer has
+rather than regenerating the summary), but it carries no meaning the reducer has
 not yet checked, and nothing may consume it before judgement. Exact anchored
 coverage, covered-pin
 digest, and pin policy are already in `FoldRequested`, while source events and
@@ -2280,7 +2280,7 @@ Everything above describes machine-to-machine authority: a typed proposal, a
 policy decision, a digest, a single-use authorization, a durable start. None of
 it says who reads the proposal. `AwaitingApproval` suspends the invocation and
 names an approval request, and the design's whole safety story is that some
-decisions require a person — so that person is part of the authority chain and
+decisions require a person, so that person is part of the authority chain and
 must be specified with the same care as the digest.
 
 The requirement is that the operator decides on the runtime's own typed
@@ -2290,7 +2290,7 @@ arguments, resolved effects, and containment are what the digest actually
 binds. A prompt that shows the first while gating the second inverts the
 architecture at the last step: the human authorizes a value they were never
 shown, using evidence supplied by the party whose authority is in question.
-This is not hypothetical — it is what the approval projection did before
+This is not hypothetical: it is what the approval projection did before
 SEC-3, and it is what made the `.git` attack of SEC-1 practical rather than
 theoretical.
 
@@ -2300,7 +2300,7 @@ So the projection that reaches an approving human must satisfy:
 - it names the tool, its schema, every normalized argument, the declared
   effects, and the containment kind;
 - it is bounded, because an approval prompt that scrolls is an approval prompt
-  that is not read — large arguments are content-addressed references and the
+  that is not read: large arguments are content-addressed references and the
   reference is what appears;
 - it is the same value in every client, because `nom pending` and the TUI
   render one projection.
@@ -2402,7 +2402,7 @@ That test is a cost-ratio comparison, and cost is not the only thing division
 changes. `evaluate-join` releases only when every child has reached a terminal
 outcome and takes the failure branch unless every child succeeded, so a split
 request is all-or-nothing. If a single attempt succeeds with probability `p`,
-an `n`-way split succeeds with roughly `p^n` — `n` independent chances to lose
+an `n`-way split succeeds with roughly `p^n`: `n` independent chances to lose
 the parent and everything already spent on its siblings. Division is therefore
 a cost-versus-reliability tradeoff whose reliability side is monotonically
 worse as `n` grows, and section 13's admission test has no term for it.
@@ -2410,8 +2410,8 @@ worse as `n` grows, and section 13's admission test has no term for it.
 `nom` does not model this and should not pretend to: `p` is not a quantity the
 runtime can know in advance, which is precisely why routing is static here and
 learned routing is deferred until measurements exist. But the measurements the
-runtime already records — verification outcome per request, terminal reason,
-and reserved-versus-settled exposure — are enough to estimate joint success
+runtime already records (verification outcome per request, terminal reason,
+and reserved-versus-settled exposure) are enough to estimate joint success
 rate per child count after the fact, and that is the number a learned policy
 would need. Two things follow for the current design. First, the honest framing
 of the maximum-ratio check is that it bounds the cost of a split, not that it
@@ -3014,7 +3014,7 @@ is a set of narrow libraries, not a framework:
 - keep durable wire/log values as small versioned tagged lists for portable
   canonical storage, pattern-match them once at a boundary, and construct
   explicit immutable records for structured internal computation;
-- make pattern matching—not positional `car`/`cadr` chains—the normal way to
+- make pattern matching, not positional `car`/`cadr` chains, the normal way to
   read closed transition cases;
 - express the driver and continuation interpreter as proper tail-recursive
   loops so long sessions do not become nested callback towers;
@@ -3600,8 +3600,8 @@ raw-versus-folded comparison exist. Every fold test in the suite is structural:
 coverage, digest, pin invalidation, rebase bounds, supersession, ordering. That
 is the whole of what is verified about folding today, and section 10.3 states
 the same limit from the theory side. Building this needs one thing the runtime
-does not yet have — a way to compile a raw-history baseline view for a history
-that has already been folded — so the gate is blocked on a mechanism, not
+does not yet have (a way to compile a raw-history baseline view for a history
+that has already been folded), so the gate is blocked on a mechanism, not
 merely unwritten.
 
 ### 18.12 Causal integration tests

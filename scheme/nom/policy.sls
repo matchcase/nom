@@ -1043,7 +1043,7 @@
 
   ;; A well-formed program *name*, and nothing more. It rejects a `/`, so the
   ;; argument names something on the process search path rather than an
-  ;; arbitrary absolute file — but `sh`, `env`, `python3`, and `perl` are all
+  ;; arbitrary absolute file, but `sh`, `env`, `python3`, and `perl` are all
   ;; well-formed names, and `env` alone restores absolute paths and an
   ;; arbitrary environment. This is a shape check on an argument, not a
   ;; restriction on what `run-process` can do; the boundary that matters is the

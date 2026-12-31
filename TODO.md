@@ -12,13 +12,13 @@ overhaul inherits them rather than rediscovering them.
 
 Every finding in `ISSUES.md` is now `DONE` or `WONTFIX` with a recorded reason,
 except `TUI-2` and `TUI-8`, which are client-side and deferred with the rest of
-the TUI — **and `BONE-14`, opened 2026-08-01 and still open**, because its
+the TUI, **and `BONE-14`, opened 2026-08-01 and still open**, because its
 repair is a decision about window budgeting rather than a patch. See §1g.
 
 Two new findings were opened and closed the same day, both by asking what the
 review had not looked at rather than by working the list:
 
-- **BONE-7 (High)** — `nom serve` read a request line with no bound.
+- **BONE-7 (High)**: `nom serve` read a request line with no bound.
   `read-canonical`'s mebibyte cap only ever applied to input that was going to
   terminate anyway. 100 MB with no newline took the process to 3.0 GB resident,
   and what dies there is the holder of the exclusive write lease. Bounded at the
@@ -31,15 +31,15 @@ review had not looked at rather than by working the list:
 
 Closed on 2026-07-31 from the existing list:
 
-- **BONE-4** — the repaired branch now has executable evidence, confirmed to
+- **BONE-4**: the repaired branch now has executable evidence, confirmed to
   fail against the unrepaired classification with the driver returning
   `drive-limit` rather than `drive-stopped`. Three earlier attempts had blamed
   the payload; the actual obstacle was `binding-matches?` comparing identity,
   which is why nothing submitted as the local principal could ever become a
   duplicate of a delivery the runtime makes.
-- **The dead allowlist** — `apply-verification` and `generate-fold` were allowed
+- **The dead allowlist**: `apply-verification` and `generate-fold` were allowed
   at creation and dispatched nowhere. Removed.
-- **Scripted prices** — five mandatory rates for a provider with no account are
+- **Scripted prices**: five mandatory rates for a provider with no account are
   gone; they stay mandatory wherever a request can actually be billed.
 
 Standing `WONTFIX`es worth re-reading before anyone reopens them: SEC-11
@@ -48,8 +48,8 @@ tamper evidence). Each records what would change the decision.
 
 ## 1. Keep looking where the review did not
 
-The two findings above came from the same question — what does this boundary
-enforce that nobody checked? — and both were High. That the ledger is closed
+The two findings above came from the same question: what does this boundary
+enforce that nobody checked? And both were High. That the ledger is closed
 says the reported problems are fixed; it does not say the system is sound.
 
 **That pass has now been run**, against the three boundaries this section named,
@@ -57,7 +57,7 @@ and it found five more: BONE-8 through BONE-12, two of them High. All are fixed
 and recorded in `ISSUES.md`. What the pass covered:
 
 - **The tool adapters under a hostile workspace.** Two findings, both from one
-  cause — a filename is bytes and `utf8->string` repairs invalid bytes rather
+  cause: a filename is bytes and `utf8->string` repairs invalid bytes rather
   than refusing them. Containment itself held: a FIFO, a dangling symlink, a
   mode-000 file and a symlinked directory component are each refused.
 - **The provider HTTP boundary under a hostile server.** One High: the JSON
@@ -80,7 +80,7 @@ than reached by replay.
 
 ## 1a. What the live session showed
 
-Run on 2026-07-31 against DeepSeek `deepseek-v4-flash` — note `deepseek-chat`
+Run on 2026-07-31 against DeepSeek `deepseek-v4-flash`: note `deepseek-chat`
 no longer exists, so the older `/tmp/nom-test/nom` wrapper is stale. Total
 spend for the whole exercise was about $0.038.
 
@@ -88,7 +88,7 @@ The full path works end to end: tool proposals, auto-approved reads, an
 approval carrying the complete operation, a grant, a durable write, and a
 correct answer. Store verified at every step. SIGKILL with a real HTTP request
 in flight left the provider attempt `lost`, the work attempt `failed`, and the
-reservation `unsettled` with `unknown-provider-charge` — the driver blocked on
+reservation `unsettled` with `unknown-provider-charge`: the driver blocked on
 the unaccounted charge rather than guessing whether DeepSeek had billed, and
 cleared once the operator released the exposure. That is the in-doubt protocol
 applied to money, and it is the most convincing thing in the system.
@@ -116,7 +116,7 @@ arguments, and `insufficient-cell-allocation`.
 
 Two live runs, two different fatal instances:
 
-- **A transient HTTP 503** from the provider. Fixed — bounded retry with
+- **A transient HTTP 503** from the provider. Fixed, bounded retry with
   backoff at the transport, which needed no domain change.
 - **The model delegating recursively** until a cell could not fund another
   split: `(insufficient-cell-allocation 264781 408582)`. The cell died, and
@@ -137,8 +137,8 @@ patch:
   one?
 
 Do not fix this by making the advertised tool set depend on remaining budget.
-Tools are part of the stable prompt prefix — `tool-bundle-separates-prefix`
-pins that — so a budget-dependent tool list would fragment the prefix cache on
+Tools are part of the stable prompt prefix (`tool-bundle-separates-prefix`
+pins that), so a budget-dependent tool list would fragment the prefix cache on
 every turn.
 
 **Both halves are now built.** Corrective turns landed as `ea39eae`: a
@@ -153,7 +153,7 @@ The posture landed as `5e47104`: `NOM_POLICY=autonomous` at `init` selects a
 policy whose every tool decides `auto`. It is fixed when the session is
 created, not when it is driven, so the log records which posture a session ran
 under. The dotfile escalation in `decision-for/footprint` still applies,
-because it keys on the footprint rather than the rule — an operation reaching
+because it keys on the footprint rather than the rule: an operation reaching
 a `.env` or an `.ssh` key withdraws its automatic decision and asks even here.
 That exception is the one thing that can still park an unattended drive, and
 it is deliberate.
@@ -161,7 +161,7 @@ it is deliberate.
 ## 1c. The unattended loop, end to end
 
 Run on 2026-07-31 against `deepseek-v4-flash` in `/tmp/nom-test/auto2`, budget
-$0.50. One prompt — write a FizzBuzz for 1..20, run it, report what you saw —
+$0.50. One prompt (write a FizzBuzz for 1..20, run it, report what you saw)
 then `nom drive` with nobody watching.
 
 Thirteen drive steps, one work cell `completed`, four effects `observed`, no
@@ -191,7 +191,7 @@ at all.
 
 ## 1d. What the other harnesses actually do
 
-Read on 2026-07-31 from source — shallow clones of `hermes-agent`, `opencode`
+Read on 2026-07-31 from source: shallow clones of `hermes-agent`, `opencode`
 (now `anomalyco/opencode`), `openclaw`, `codex` and `pi-mono`, plus Claude
 Code's published docs, which is all there is for it. Two findings changed our
 code the same day (`d1b04c2`); the rest is calibration.
@@ -221,7 +221,7 @@ What we took from it:
   #25041). Our cap of 3 is at the low end and deliberately staying there.
 - **A dedicated corrective-turn counter appears to be ours alone.** Everyone
   else feeds a rejected tool call back and lets the general turn budget stop
-  it. Ours is stricter — two corrections, funded from the cell's allocation —
+  it. Ours is stricter (two corrections, funded from the cell's allocation),
   which is defensible, but it is a difference to watch: two may prove tight
   against a weaker model that needs three tries to get a schema right.
 - **Nobody ships a true bypass.** Hermes keeps unbypassable hardline patterns,
@@ -235,7 +235,7 @@ What we took from it:
 Not established, and not to be repeated as fact: Claude Code's malformed-tool
 handling (closed source, undocumented), pi mono's caps and unattended mode,
 codex's default interactive turn cap, and whether opencode persists per-message
-or per-turn. Hermes carries an unresolved internal contradiction — its
+or per-turn. Hermes carries an unresolved internal contradiction: its
 `iteration_budget.py` docstring says 500/50 while `agent_init.py` wires 90.
 
 ## 1e. Cost, and what the prompt was actually made of
@@ -316,7 +316,7 @@ The `search-files` tool landed (`4551de7`), and the live run that proved it
 also proved it could lie: a file above the read bound was skipped silently, so
 an empty result read as absence and the model reported a constant "not defined
 anywhere" that is defined on line 2188 of `reducer.sls`. Fixed in `8efe513` by
-giving completeness three values — `complete`, `truncated`, `partial` — and
+giving completeness three values (`complete`, `truncated`, `partial`) and
 naming the unsearchable files. Same query afterwards: 2 calls and $0.0079 for
 the right answer, against 5 calls and $0.0441 for the wrong one.
 
@@ -328,7 +328,7 @@ worth more than a success would have been. Two findings, both High:
   rather than the file the renderer splices into it. Fourteen nodes accounted at
   10,750 bytes compiled to 171,855. Every fold bound reads that field.
 - **BONE-14 (DONE).** Nothing bounded cumulative context inside one request, and
-  the fold structurally cannot fire there — `protocol-boundary-closed?` needs a
+  the fold structurally cannot fire there: `protocol-boundary-closed?` needs a
   terminal work-request, and nothing is terminal mid-request. The only backstop
   was a fatal `ensure` at compile, so the cell finished `failed`, no file was
   written, and `chat` showed the question with no answer. Repaired with
@@ -337,14 +337,14 @@ worth more than a success would have been. Two findings, both High:
   number.
 
 This also closes out the prediction in §1f. Of the three paths flagged as never
-having run for real, one — the search tool — was built and immediately found a
+having run for real, one (the search tool) was built and immediately found a
 defect in itself; the second, context folding, turns out never to have fired in
 any session at all and cannot inside a request. Delegation under real load is
 still untested.
 
 **The audit task still does not complete, and that is now a different problem.**
-The re-run ended cleanly — four corrective turns, `(context-exhausted 147383
-122176)` on the record, store verified at 354 events — but it ended without the
+The re-run ended cleanly (four corrective turns, `(context-exhausted 147383
+122176)` on the record, store verified at 354 events), but it ended without the
 report, having spent 42 `read-file` calls and $0.29 to fill its allowance. The
 harness now behaves correctly under a model that manages its context badly;
 it does not make the model manage it well. Three things would, in rough order
@@ -367,12 +367,12 @@ of expected value:
 It had never fired, in any session, ever. Getting it to took four repairs, and
 three of them were the same defect in three places: **how big is a context
 node?** was spelled three different ways, and two of the spellings read the
-cited artifact's length — a receipt envelope of a few hundred bytes standing in
+cited artifact's length; a receipt envelope of a few hundred bytes standing in
 front of a whole file.
 
 - `select-fold-source` totalled `token-estimate`. Correct, and the only one.
 - `bounded-prefix` read the artifact, so a source bounded at 48,000 bytes could
-  render as several hundred thousand — and that bound is what
+  render as several hundred thousand, and that bound is what
   `validate-provider-capacity!` reserves the fold's room from.
 - `activate-fold` read the artifact to decide whether a summary was reductive,
   so a summary that compacted a hundred kilobytes into three looked like an
@@ -390,8 +390,8 @@ the first time in this sequence that has happened.
 
 **Live, three sequential turns against `deepseek-v4-flash`** (`auto10`, window
 200,000): three folds requested, **two activated**, one correctly declined as
-genuinely non-reductive. All three questions answered correctly — including two
-exact line numbers checked against the source — store verified at 327 events,
+genuinely non-reductive. All three questions answered correctly (including two
+exact line numbers checked against the source) store verified at 327 events,
 $0.076 for the session. The first run of the same script before the
 reductiveness fix (`auto9`) had two folds fire and both refuse.
 
@@ -407,7 +407,7 @@ as not splitting an atomic accepted transition and says active attempts and
 awaits "do not sit inside a foldable segment waiting for a future node",
 because the `ActiveProtocolProjection` carries them. It explicitly calls
 request terminality the misleading stronger reading, and requires that one
-unresolved protocol must not block every later checkpoint — which is exactly
+unresolved protocol must not block every later checkpoint, which is exactly
 what the code did, because the only node ever minted closed was the
 verification node a request emits when it finishes.
 
@@ -423,10 +423,10 @@ It works, and it is not yet enough. Running the original audit again:
 | | drive | outcome |
 |---|---|---|
 | before (`auto8`) | 27 steps | `(context-exhausted 147383 122176)`, no fold possible |
-| with in-request fold (`auto11`) | halted | `driver-error` on a refused fold — BONE-15 |
+| with in-request fold (`auto11`) | halted | `driver-error` on a refused fold (BONE-15) |
 | after that fix (`auto12`) | 31 steps, clean | `(context-exhausted 149418 122176)`, one fold superseded |
 | after BONE-16 + BONE-17 (`auto13`) | 28 steps, clean | `(context-exhausted 177488 122176)` ×4, **no fold requested at all** |
-| after BONE-18 (`auto14`) | 83 steps, clean | both byte bounds under half, every fold refused on **node** counts — BONE-19 |
+| after BONE-18 (`auto14`) | 83 steps, clean | both byte bounds under half, every fold refused on **node** counts (BONE-19) |
 
 **BONE-16 (DONE).** The fold's summary takes a provider round trip, and the
 request kept appending tool results throughout, so the rebase bound was blown
@@ -436,7 +436,7 @@ its own fold generates, and only that lineage: `select-ready` holds back tool
 dispatch and new turns on a lineage whose fold is in `generating` with its
 provider still unobserved. That contradicts a deliberate comment ("a fold is an
 asynchronous continuation, not a stop-the-world phase") written when folds could
-only run between requests, where waiting costs nothing — the comment is kept and
+only run between requests, where waiting costs nothing: the comment is kept and
 qualified rather than deleted.
 
 Both halves are separately load-bearing and separately tested, which mattered:
@@ -451,7 +451,7 @@ not covered by it, and tools run throughout a fold. The turn half stays, for
 the second reason above and only that one: a cell over its allowance is refused
 `context-exhausted` on every turn until the summary lands and spends a
 correction each time. In its place is a hold aimed at the fold rather than at
-the session — an append needs a protocol-closed head to land on, so the
+the session; an append needs a protocol-closed head to land on, so the
 *activation* waits for one instead of throwing the summary away and buying it
 again. `architecture-tests` pins it: without it the allowance-driven scenario
 supersedes one fold `head-not-protocol-closed` every run.
@@ -460,7 +460,7 @@ supersedes one fold `head-not-protocol-closed` every run.
 suspected. `schedule-fold!` submitted under `(driver-id runtime 'request-fold
 fold-id)`, an id that is stable while the payload carries a moving causal
 frontier and clock. A refused fold leaves no entity, so the same source was
-re-derived and re-submitted under a bound id forever — `idempotency-conflict`
+re-derived and re-submitted under a bound id forever: `idempotency-conflict`
 every step, invisible, because BONE-15's skip is what keeps the drive alive.
 The id now covers the source digest and the clock. **This one has no regression
 test**: break it and all 21 suites stay green. Reassessed when the fold
@@ -483,7 +483,7 @@ end-to-end evidence it was meant to be. No fold was requested at all: every
 attempt was refused at submission with `fold-source-stale
 (invalid rebase-bound-exceeded)` on its *first* try. Fifteen nodes, 177,520
 bytes, three of them protocol-closed. `max-source-bytes` bounds what is left of
-a split and `max-rebase-bytes` bounds what is right of it, both 96,000 — so
+a split and `max-rebase-bytes` bounds what is right of it, both 96,000, so
 splitting at the closed node at 11,574 leaves a 165,946-byte tail, and splitting
 at the closed node at 177,488 leaves an oversized source. Neither legal split
 point is legal. One turn issued five parallel `read-file` calls totalling
@@ -496,11 +496,11 @@ constant is right for both.
 Since stated as arithmetic rather than as a symptom. A legal split exists only
 when `source + rebase ≥ ceiling + 2 × turn`, where a turn is the largest history
 one turn can put between two consecutive closed nodes. The shipped route needs
-269,632 and has 192,000, so it was never foldable in general — `auto13` is the
+269,632 and has 192,000, so it was never foldable in general: `auto13` is the
 first history that happened to close in the wrong two places, not bad luck.
 
 Both halves are now fixed. A stalled drive says why it is not folding
-(`7c6a01f`) — the thing that previously took an instrumented replay of a cloned
+(`7c6a01f`): the thing that previously took an instrumented replay of a cloned
 store to learn. And `route-segment-limit` is solved from the split-window
 inequality instead of being the fold trigger capped at 64 KB (`b6ca75e`), so
 the guarantee holds by construction and `validate-provider-capacity!` refuses a
@@ -515,8 +515,8 @@ limits, so their scenarios are otherwise unchanged.
 **BONE-19 is what `auto14` found**, and the pattern is now the point. Each
 re-run launched to prove the last fix instead found the next defect in the same
 place: `auto12` found BONE-16, `auto13` found BONE-18, `auto14` found BONE-19.
-The byte repair held — `auto14`'s source sat at 67,394 of 150,000 and its tail
-at 93,280 of 152,400 — and the fold was refused anyway, on a 41-node tail
+The byte repair held (`auto14`'s source sat at 67,394 of 150,000 and its tail
+at 93,280 of 152,400), and the fold was refused anyway, on a 41-node tail
 against a bound of 16. The node counts partitioned the path exactly as the byte
 bounds did, and unlike the bytes they could not be solved: nothing bounds how
 many nodes a turn emits. They are deleted rather than resized.
@@ -531,14 +531,14 @@ not "what breaks next" but "what else in the fold path is a bound checked
 without anything proving it can be met", and asking it directly produced two
 more without spending a dollar.
 
-- **BONE-20 (DONE, `6b205c1`)** — `max-covered-pins`, the last count in
+- **BONE-20 (DONE, `6b205c1`)**: `max-covered-pins`, the last count in
   `fold-limits`, and the same defect as the node bounds with one thing worse:
   a `(global)` pin is covered by *every* source, so narrowing the selection
   cannot relieve it. Past 128 pins, folding is off for the life of the session.
   Deleted, because the bytes it stood for are already refused at `nom pin` by
-  the `runtime-submit!` capacity preflight — earlier, and where someone can act
+  the `runtime-submit!` capacity preflight: earlier, and where someone can act
   on it.
-- **BONE-21 (DONE, `e54df5d`)** — the source bound was required to hold one
+- **BONE-21 (DONE, `e54df5d`)**: the source bound was required to hold one
   *segment* when it must reach one whole *turn*. Between the two units sits a
   band of routes that admit every node offered and still stop short of the
   first node the fold could split at. The split-window check cannot cover it:
@@ -568,7 +568,7 @@ What remains of this section is repetition and breadth, not a start.
 Undecided and worth settling before measuring: what is being compared. The
 interesting axes are not the same ones opencode optimizes for.
 
-- Replay and startup cost as a session grows — the scaling suite already reports
+- Replay and startup cost as a session grows: the scaling suite already reports
   10,000 entities at roughly 1 s append / 2 s replay, which is a number to
   compare rather than a benchmark.
 - Crash and resume behaviour. This is the differentiator, and no comparable
@@ -588,13 +588,13 @@ five prices. The prices are load-bearing there and should stay.
 Open, not decided: what a missing store should say. Opening one that is not
 there reports the backbone's `path does not exist or cannot be resolved`, which
 names neither the store looked for nor what to run. A patch adding an actionable
-message was written and **declined** — do not re-apply it without asking what
+message was written and **declined**: do not re-apply it without asking what
 the objection was.
 
 ## 3a. What the review pass left open
 
 Ordered by what I would do next. BONE-20 and BONE-21 came out of asking one
-question — *which bounds are checked without anything proving they can be met* —
+question (*which bounds are checked without anything proving they can be met*),
 and the first four items below are the rest of that question, plus the one thing
 no amount of reading substitutes for.
 
@@ -606,7 +606,7 @@ no amount of reading substitutes for.
 2. **An offline replication of the `auto14` shape.** This is what would make
    item 1 a confirmation rather than an experiment. The existing in-request fold
    scenarios use an adapter that holds its round trip open, which is what caught
-   BONE-16 — but none of them builds a history long and awkward enough to
+   BONE-16, but none of them builds a history long and awkward enough to
    exercise the *selection* arithmetic. A scenario that accumulates a realistic
    path against a scripted provider and drives to a landed fold would have
    caught BONE-18 and BONE-19 for free, and would catch the next one. It is the
@@ -632,8 +632,8 @@ no amount of reading substitutes for.
 3. **`validate-fold-source`'s other refusals are uncovered.** `rebase-bound-exceeded`
    is tested and `source-stale` is exercised incidentally. `source-missing`,
    `source-not-protocol-closed`, `source-digest` and `covered-pins-stale` are
-   not. Lower stakes than the capacity checks — these refuse-and-reselect rather
-   than wedge — but that is exactly what was said about the covered-pin bound
+   not. Lower stakes than the capacity checks (these refuse-and-reselect rather
+   than wedge), but that is exactly what was said about the covered-pin bound
    before anyone looked at it.
 
    **Resolved** (commit `8eb6cb2`). Three of the four are now pinned to their
@@ -654,7 +654,7 @@ no amount of reading substitutes for.
    `validate-fold-candidate`, on a fold that has already paid for a provider
    round trip. Before BONE-17 a re-derived source hit a bound input id and spun
    for free. After it, the id covers the source digest and the clock, so the
-   same source re-submits under a *new* id — and if a failed fold does not
+   same source re-submits under a *new* id, and if a failed fold does not
    suppress the next request for the same source, each spin is a fresh provider
    call. Worth an hour to answer definitively; `auto14`'s $1.06 for 83 steps is
    consistent with either explanation.
@@ -678,14 +678,14 @@ no amount of reading substitutes for.
 
 5. **`fold-limits` has changed arity twice and stores carry it.** Six fields to
    four (BONE-19) to three (BONE-20). A store written before either change fails
-   `parse-fold-limits` on replay, which is loud but unhandled — there is no
+   `parse-fold-limits` on replay, which is loud but unhandled: there is no
    migration and no version on the form. Fine for a pre-release with test
    stores, and the right moment to decide that deliberately is before the first
    store somebody cares about.
 
 ## 4. Small things noted but not written up
 
-- `NOM_SCRIPT` restarts the runtime per process — a README note, not a defect.
+- `NOM_SCRIPT` restarts the runtime per process: a README note, not a defect.
 - The `/tmp/nom-test/nom` wrapper's prices are deliberate over-estimates of
   DeepSeek's list rates. Replace with real numbers before trusting any cost
   figure from that session. The wrapper also still names `deepseek-chat`, which
@@ -695,7 +695,7 @@ no amount of reading substitutes for.
 
 - **The UI renders raw s-expressions.** Flagged during the walkthrough. Find
   exactly where canonical forms reach the panes before proposing anything.
-- **TUI-8** — a deeply nested value can overflow the stack in `lexpr`'s
+- **TUI-8**: a deeply nested value can overflow the stack in `lexpr`'s
   recursive `Drop` and abort the process. Mitigated, not fixed, by the depth
   bound TUI-9 put on the canonical reader. A real fix is an iterative teardown.
 - **TUI-2** stays PARTIAL only because `respond` has no content binding.

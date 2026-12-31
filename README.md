@@ -164,7 +164,7 @@ dist/nom/nom-tui --check ./nom.sqlite3 session:main
 
 All five price variables are integer microdollars per million tokens except the
 fixed variable, which is microdollars per request. They are mandatory so an
-unknown price cannot silently become free — for a provider that can charge.
+unknown price cannot silently become free, for a provider that can charge.
 A scripted provider answers from a canonical script inside the process, with no
 endpoint and no account, so under `NOM_PROVIDER_MODE=scripted` and
 `adversarial-openai` all five default to 0 and none of them appears below.
@@ -264,7 +264,7 @@ Useful optional settings include:
   authorization path**: give such a session a workspace you are willing to see
   modified, and a budget you are willing to see spent. The choice is made once,
   when the session is created, and is recorded durably with it. One exception
-  survives — an operation whose footprint touches a dotted path (`.env`,
+  survives: an operation whose footprint touches a dotted path (`.env`,
   `.ssh/id_ed25519`) still asks, because running unattended should not mean
   handing a third-party model the credentials that happen to sit in the
   workspace.
@@ -299,8 +299,8 @@ authorization stays spent in both.
 
 `NOM_FORK_WORLD=TREE_OID` forks the filesystem too: the cell runs in a mount of
 that world instead of the session's workspace. The oid must be one this
-session's log records producing — the `world` field of a receipt, which `nom
-events` shows — because mounting materialises a whole tree where `write-file`
+session's log records producing (the `world` field of a receipt, which `nom
+events` shows), because mounting materialises a whole tree where `write-file`
 needs an approval per file.
 
 `steer` names a frame for the same reason: a correction belongs in the frame

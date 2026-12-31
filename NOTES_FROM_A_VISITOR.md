@@ -46,7 +46,7 @@ Reviewed and repaired on 2026-07-28:
 ```
 
 Cause: `runtime-wait!` (`scheme/nom/runtime.sls:1477`) returns `#f` for two
-different reasons — its deadline elapsed (line 1492), or the session is
+different reasons: its deadline elapsed (line 1492), or the session is
 genuinely idle with nothing live and no fold retry pending (lines 1493–1496).
 `drive-session` treated both as a stopping condition, returned, and
 `with-open-runtime` then ran `runtime-close!` on the way out, which correctly
@@ -80,21 +80,21 @@ for.
 The change is the cheaper of the two options sketched in the earlier draft of
 this file: **accept N calls at the parse boundary, drain them one at a time
 through the existing single-await machinery.** The serialized effect dispatcher
-described in `THEORY.md` §12 is untouched — this changes what a single provider
+described in `THEORY.md` §12 is untouched; this changes what a single provider
 *turn* may propose, not how effects execute. The benefit is not execution
 parallelism; it is paying for one prompt prefix instead of N.
 
-- **`provider.sls`** — `openai-tool-call->response` decodes one call. A lone
+- **`provider.sls`**: `openai-tool-call->response` decodes one call. A lone
   call still derives its proposal id from `(provider-id, raw-digest)` exactly as
   before, so existing logs and replays are unaffected; a batch appends the call
   index, because every call in a turn shares the same raw message artifact and
   would otherwise collide. A batch may not mix in `question`, `delegate` or fold
-  candidates — those own the whole turn — so `openai-special-response` is only
+  candidates (those own the whole turn), so `openai-special-response` is only
   consulted for a lone call, and a batch that decodes to anything but `tool`
   is refused.
-- **`domain.sls`** — `work-attempt` gains a `pending-tools` field, in the closed
+- **`domain.sls`**: `work-attempt` gains a `pending-tools` field, in the closed
   schema and in `same-state-mutable-fields`.
-- **`reducer.sls`** — `apply-tools` validates every call and rejects the batch
+- **`reducer.sls`**: `apply-tools` validates every call and rejects the batch
   whole (including on duplicate proposal ids), then hands the first call to
   `apply-tool-proposal`, which is the old `apply-tool` body plus a `pending`
   queue. `drain-pending-tool`, reached from `complete-effect`, opens the next
@@ -110,8 +110,8 @@ Two things worth knowing if you revisit this:
   one per call would duplicate the same message N times in the context.
 - **There is no `tool_call_id` linkage to maintain.** `segment-message`
   (`provider.sls:575`) maps `tool` roles to `user`, so results go back as plain
-  user messages. The resulting shape — one assistant message, then N user
-  results — is well-formed regardless of call count.
+  user messages. The resulting shape (one assistant message, then N user
+  results) is well-formed regardless of call count.
 
 New coverage in `reducer-tests.ss` (49 → 63 checks): a two-call turn opens
 exactly one await with the second queued, the first result drains to the second
@@ -127,7 +127,7 @@ One caution: `provider-http-tests.ss` failed once for me with
 `Exception in string->number: #!eof is not a string`, then passed 4/4 on reruns
 including a full clean suite. It looks like an intermittent startup race reading
 the Ruby fixture's port, related to the orphan-fixture issue already noted in
-`REVIEW.md`. It is not caused by this change — I confirmed the same failure mode
+`REVIEW.md`. It is not caused by this change; I confirmed the same failure mode
 does not reproduce on a stashed tree, and the file this change touches is not
 loaded by that test.
 
@@ -147,7 +147,7 @@ concurrent dispatch order. The queue avoids all of that by construction.
 the required `expected` and `max_bytes`, which surfaces as
 `"provider returned invalid tool arguments"`. `deepseek-v4-pro` fills all four
 correctly. This is model capability, not a `nom` defect, but it means the
-cheap-model story depends on how forgiving the tool schema is willing to be —
+cheap-model story depends on how forgiving the tool schema is willing to be;
 `expected` in particular is the interesting one, since it is exactly the
 optimistic-concurrency check that a weaker model is least likely to reason
 about.
@@ -157,7 +157,7 @@ call lands `unsettled`.** This one is worth someone's attention.
 
 `openai-usage` (`provider.sls:1639`) reads cache-write tokens from
 `cache_creation_input_tokens`. That is Anthropic's field name. OpenAI-compatible
-endpoints do not send it — DeepSeek reports cache behaviour as
+endpoints do not send it; DeepSeek reports cache behaviour as
 `prompt_cache_hit_tokens` / `prompt_cache_miss_tokens`, and does populate
 `prompt_tokens_details.cached_tokens`.
 
@@ -168,7 +168,7 @@ count when that rate is priced at zero, so with any non-zero
 (`reducer.sls:1502`) settles the reservation as `unsettled` with reason
 `unknown-provider-charge`.
 
-This is not crash-related — I first hit it after a crash and wrongly assumed
+This is not crash-related; I first hit it after a crash and wrongly assumed
 that was the cause. It happens on a **completely clean run**: my two-turn
 session left both reservations unsettled and the next `drive` refused to
 proceed until I ran `reconcile-charge` twice. Every request against a real
@@ -178,7 +178,7 @@ without manual intervention on every turn.
 Confirmed the mechanism by re-running with `NOM_CACHE_WRITE_MICROS_PER_MILLION=0`
 and nothing else changed: `unsettled-reservations ()`, `(settled 912)`,
 `(unsettled 0)`. So there is a clean workaround, and it is arguably the correct
-configuration anyway — OpenAI-style APIs do not bill for cache writes. But the
+configuration anyway: OpenAI-style APIs do not bill for cache writes. But the
 default is a trap, since setting a plausible non-zero price for a rate the
 adapter can never observe silently blocks the runtime rather than erroring.
 
@@ -191,7 +191,7 @@ the kind of silent assumption the reservation machinery exists to prevent.
 **4. An abandoned provider attempt blocks the next drive until a human acts.**
 
 When the pre-fix crash killed an in-flight call, `nom recover` returned
-`(recovered 2 (recovery-stable))` with no state lost — the architecture behaved
+`(recovered 2 (recovery-stable))` with no state lost; the architecture behaved
 exactly as advertised under an unplanned failure. The abandoned attempt left its
 reservation unsettled and the next `drive` correctly refused to proceed rather
 than guessing whether the call had been billed.
@@ -218,6 +218,6 @@ the filesystem before a human granted it.
 Nothing in `dist/` or `build/` was preserved deliberately; I ran
 `make package-nom`, so those are rebuilt artifacts.
 
-Sorry for tramping through. It is a genuinely well-built burrow — the necessity
+Sorry for tramping through. It is a genuinely well-built burrow; the necessity
 criterion in `REVIEW.md`, and N3 in particular, made this much faster to reason
 about than it had any right to be.

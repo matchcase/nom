@@ -126,7 +126,7 @@ When calls are present, calls own the turn and incidental content is ignored.
 
 The provider's `tool_call.id` and `type` fields are opaque and are not trusted
 as domain identity. `nom` derives proposal IDs from the durable provider attempt,
-raw response digest, and—when there are multiple calls—the call index.
+raw response digest, and (when there are multiple calls) the call index.
 
 **Tolerate**
 

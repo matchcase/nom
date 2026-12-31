@@ -10,7 +10,7 @@ score-token distribution:
 
     R(x,τ) = (1/CK) · Σ_c Σ_k Σ_g  p_θ(v_g | x, c, τ) · φ(v_g)          (3.1)
 
-- `C` — number of criteria, `K` — repeated verifications, `G` — score-token
+- `C`: number of criteria; `K`: repeated verifications; `G`: score-token
   granularity (`G = 20`, a 1–20 integer scale in `<score_A>` tags),
   `φ` maps a token to a scalar. Normalised to `[0,1]`.
 - Pairwise preference by Bradley–Terry:
@@ -29,14 +29,14 @@ returns from correlated bias.
 
 ## Three applications
 
-1. **Test-time scaling** — *Probabilistic Pivot Tournament*: ring pass over a
+1. **Test-time scaling** (*Probabilistic Pivot Tournament*): ring pass over a
    random Hamiltonian cycle (cancels positional bias), pick top-`k` pivots,
    then pivot rounds. `O(N²) → O(Nk²)`.
-2. **Progress tracking** — *Value-Order Correlation* (VOC): Spearman correlation
+2. **Progress tracking** (*Value-Order Correlation*, VOC): Spearman correlation
    between step index and verifier score. "Consistently increasing scores on
    successful rollouts while remaining largely flat on trajectories that stall."
    VOC 0.966 on RoboRewardBench (RoboReward-8B 0.877, Robometer-4B 0.780).
-3. **RL** — off-policy dense shaping `r_t = r_t^env + λρ_t` (~1.8× sample
+3. **RL**: off-policy dense shaping `r_t = r_t^env + λρ_t` (~1.8× sample
    efficiency on LIBERO); on-policy GRPO reasoning reward (~1.1× on MATH).
 
 ## Numbers
@@ -45,7 +45,7 @@ returns from correlated bias.
 |---|---|---|---|
 | Terminal-Bench V2 | **86.5** | 83.1 | 92.1 |
 | SWE-Bench Verified | **78.2** | 76.1 | 84.4 |
-| RoboRewardBench | **87.4** (pref. acc.) | — | — |
+| RoboRewardBench | **87.4** (pref. acc.) | - | - |
 | MedAgentBench | **73.3** | 70.2 | 75.0 |
 
 Training-free, plug-and-play: identical prompt structure and hyperparameters
@@ -56,7 +56,7 @@ Training-free, plug-and-play: identical prompt structure and hyperparameters
 - Needs token-level logprobs (Appendix B.6 gives a two-stage workaround for
   frontier models without them).
 - The worked query-optimize case study: even at `G=20` the correct trajectory
-  ranks higher in only **77/100** repetitions — a 23% error rate on one task.
+  ranks higher in only **77/100** repetitions; a 23% error rate on one task.
 - No adversarial-robustness or systematic-bias analysis.
 
 ## Why this matters to nom, precisely
@@ -95,5 +95,5 @@ adding the *score* is not. So: compute and record; do not yet decide.
 
 **5. The 23% error rate is the honest caveat.** A verifier is a noisy sensor.
 Anything nom builds on it must treat the score as *evidence recorded*, never as
-*authority exercised* — which is precisely nom's existing separation between a
+*authority exercised*, which is precisely nom's existing separation between a
 receipt and a decision.

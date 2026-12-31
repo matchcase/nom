@@ -1,4 +1,4 @@
-# Review findings — pass run after the trajectory projection commit (2a17068)
+# Review findings: pass run after the trajectory projection commit (2a17068)
 
 `/code-review high`. The reviewer resolved its range against `origin/main`,
 which is 127 commits stale, so it audited the whole project rather than the
@@ -10,7 +10,7 @@ ground rules put out of scope.
 `cargo test --lib` passed 20/20 during the review; `make test-backbone` and
 `make build-nom` are green at HEAD.
 
-## On the new code — fixed
+## On the new code: fixed
 
 Fixed in the commit that follows this file's first version.
 
@@ -25,7 +25,7 @@ Fixed in the commit that follows this file's first version.
   hash discipline `base.sls` already provides.
 
   **Confirmed and fixed.** Measured before the fix at 1/4/13/47 ms over
-  250/500/1000/2000 nodes — a clean quadruple per doubling — and after it at
+  250/500/1000/2000 nodes (a clean quadruple per doubling) and after it at
   1/3/6/14 ms. `scaling-tests` now projects a trajectory over its 10,000-entity
   store (103 ms against a 400 ms bound) and the guard was confirmed to fail when
   `walk-events` is regressed to the association list.
@@ -33,11 +33,11 @@ Fixed in the commit that follows this file's first version.
 ## Pre-existing, not fixed here
 
 Ordered by the reviewer's severity. Each needs its own verification before
-anyone acts on it — this file records claims, not confirmed defects. Status
+anyone acts on it: this file records claims, not confirmed defects. Status
 after the follow-up sessions: every entry below now carries its disposition
 and none remain open.
 
-- **HIGH `src/ui.rs:267` and `:356`** — `ListState::with_offset(first)` is set
+- **HIGH `src/ui.rs:267` and `:356`**: `ListState::with_offset(first)` is set
   from absolute indices while `List` receives only `chat[first..first+count]`.
   In ratatui 0.30.2 both offset and selection index the *provided* items and
   clamp to `len-1`, so the pane highlights the wrong message and the operator
@@ -53,7 +53,7 @@ and none remain open.
   Regression: `a_scrolled_pane_highlights_the_selected_message`, over a
   multi-item scrolled slice -- a single-message pane could never have caught
   this.
-- **MEDIUM `scheme/nom/provider.sls:2191`** — the retry guard in
+- **MEDIUM `scheme/nom/provider.sls:2191`**: the retry guard in
   `invoke-openai!` wraps `openai-response-execution!` rather than just
   `http-post-json`, so deterministic failures (invalid status range, oversized
   body, a route id that no longer resolves after `revise-configuration`) are
@@ -62,8 +62,8 @@ and none remain open.
   under-reports.
 
   **Verified and fixed** (commit `fa58b1d`). The reachable case is the
-  oversized body — `http-post-json` raises it after curl has paid for the
-  response — and the route-revision ensure is the same shape one layer up,
+  oversized body (`http-post-json` raises it after curl has paid for the
+  response), and the route-revision ensure is the same shape one layer up,
   after `publish-artifact!` has already written the body, so each retry also
   published a duplicate artifact. The retried region is now exactly the wire:
   an oversized response raises a tagged `&http-oversized` condition and is
@@ -71,20 +71,20 @@ and none remain open.
   guard. `provider-http-tests`' `/overbound` scenario pins it (final state
   `failed`, endpoint asked exactly once), and removing the re-raise was
   confirmed to fail `and-was-billed-exactly-once` with 3 POSTs.
-- **MEDIUM `scheme/nom/platform.sls:1871`** — a process reaped within the final
+- **MEDIUM `scheme/nom/platform.sls:1871`**: a process reaped within the final
   poll tick is durably receipted as timed out. The wait loop tests the deadline
   before sleeping 10 ms, so a clean exit at ~4.995 s under `timeout-ms 5000`
   lands past the deadline with both pipes at EOF and all output captured, and
   `status->result` discards the real exit status.
 
   **Verified and fixed.** Reproduced 20/20 with a 40 ms child under a 45 ms
-  bound — every clean `exit 7` receipted `(timed-out #f 15)`. The final check
+  bound: every clean `exit 7` receipted `(timed-out #f 15)`. The final check
   now tests open pipes only; every wait the adapter actually cuts short is
   flagged where it is cut (the wait-loop deadline branch, or pipes still open
   after the settle loop, which keeps the escaped-descendant receipts intact).
   Regression in `platform-tests` (`a-final-tick-exit-is-not-a-timeout`),
   confirmed to fail with the clock disjunct restored.
-- **MEDIUM `src/main.rs:72`** — `--init` with both operands optional swallows
+- **MEDIUM `src/main.rs:72`**: `--init` with both operands optional swallows
   the positional `DB` and `SESSION`; `nom-tui --init nom.sqlite3 session:main`
   silently initializes the wrong workspace with a bogus model. The comment
   claims this case is handled.
@@ -95,19 +95,19 @@ and none remain open.
   Parsing moved into a testable `parse_arguments(impl IntoIterator<Item =
   OsString>)`, and four unit tests pin the shapes that used to be swallowed
   (including `--init DB SESSION`).
-- **MEDIUM `scheme/nom/platform.sls:694`** — `installed-mode-at` collapses every
+- **MEDIUM `scheme/nom/platform.sls:694`**: `installed-mode-at` collapses every
   non-executable mode to `#o644`, so an approved `write-file` against a file the
   operator restricted to `0600` republishes it world-readable.
 
   **Verified, and it is a deliberate documented choice rather than an
-  oversight** — which changes what should be done about it. The line is
+  oversight**, which changes what should be done about it. The line is
   `(if (zero? (bitwise-and mode #o100)) #o644 #o755)`, and the comment above it
   states the intent outright: "Executability is preserved… Nothing else is: the
   prior mode is not copied, so no write can carry a setuid, setgid, or sticky
   bit onto its result, and the modes this harness installs are exactly two."
 
   So there are two stated goals, not one. The reviewer's fix (mask `#o7000`,
-  keep `#o777`) serves the first and abandons the second — predictability, that
+  keep `#o777`) serves the first and abandons the second: predictability, that
   a nom write installs one of exactly two modes. What the written rationale does
   *not* cover is the confidentiality case: an operator who approves a `write-file`
   is approving *content*, and the permission widening is a second, unrequested
@@ -136,7 +136,7 @@ and none remain open.
   `write-receipt-names-the-mode`. Confirmed by break: forcing the group/other
   read bits back on while leaving executability and special-bit stripping
   intact fails only `a-restricted-write-stays-restricted` (`#o644` ≠ `#o600`).
-- **LOW/MEDIUM `src/app.rs:298`** — `App::settle()` busy-spins at full CPU for
+- **LOW/MEDIUM `src/app.rs:298`**: `App::settle()` busy-spins at full CPU for
   the whole 120 s service deadline when the transport channel disconnects,
   because `Harness::wait` returns `None` for both timeout and disconnect.
   `Harness::blocking` distinguishes them and returns `Broken`.
@@ -151,7 +151,7 @@ and none remain open.
   `settle_ends_promptly_when_the_transport_is_gone`. Breaking the fix by
   routing `Disconnected` to `TimedOut` reproduced the defect live: a 60+ s
   hang before the test finally failed.
-- **LOW `scheme/nom-cli.ss:865`** — `read-service-line` counts characters
+- **LOW `scheme/nom-cli.ss:865`**: `read-service-line` counts characters
   against `canonical-byte-limit`, a byte bound, so a line of 4-byte characters
   accumulates ~4 MB before the refusal the comment promises at 1 MiB.
 
@@ -159,7 +159,7 @@ and none remain open.
   reader (700k chars) and was only caught downstream after allocation; the
   count now advances by each character's UTF-8 length and the reader refuses
   at the bound ("request line exceeds the protocol byte bound").
-- **LOW `scheme/nom/tools.sls:584`** — the `unsearchable` count in a search
+- **LOW `scheme/nom/tools.sls:584`**: the `unsearchable` count in a search
   receipt reports `(length skipped)` after the skip list was capped at 64, so a
   search that could not read 500 files durably records 64. The `partial` flag
   still fires, so absence is not falsely licensed, but the number is wrong.
@@ -168,7 +168,7 @@ and none remain open.
   bounded sample; receipt and notes report the count, the artifact keeps the
   64-entry sample. Pinned in `tools-tests` with 70 unreadable files (count 70,
   sample 64, `partial`), confirmed to fail (64 ≠ 70) when regressed.
-- **LOW `src/model.rs:518`** — the `SAMPLE` fixture still carries
+- **LOW `src/model.rs:518`**: the `SAMPLE` fixture still carries
   `(blocked ...)` while `parse_status` now matches on the `blockers` tag, so the
   new guard is untested even though the production path is correct.
 
@@ -177,10 +177,10 @@ and none remain open.
   captured, and `a_mistagged_status_entry_is_not_the_blockers` pins the old
   tag as a non-match so a parser regression in that path has coverage.
 
-## Review pass: A3 step 5, increment (c) — activation appends
+## Review pass: A3 step 5, increment (c) - activation appends
 
 - **MEDIUM `scheme/nom/context.sls:969`, `scheme/nom/reducer.sls:2249`,
-  `scheme/nom/runtime.sls:1420,1724`** — every fold-pressure measurement names
+  `scheme/nom/runtime.sls:1420,1724`**: every fold-pressure measurement names
   `selection-summarized` outright, while the route names its own selection and
   the prompt is compiled through *that*. The two agree for every route that
   ships (`selection-summarized` is `make-route`'s default) and for
@@ -197,8 +197,8 @@ and none remain open.
   summary can no longer relieve it *at all*: before step 5(c) the rebase took
   covered nodes off the stored path, so even a full-history render was
   compacted. So the `summary-capacity` requirement
-  `selection-full-history` declares — "this selection does not bound its own
-  output, so something else must" — stays true as a statement and becomes
+  `selection-full-history` declares ("this selection does not bound its own
+  output, so something else must") stays true as a statement and becomes
   unsatisfiable in fact.
 
   **Resolved, in part, and narrower than it first looked.** The trigger itself

@@ -1,7 +1,7 @@
 # Parity with DeepSeek Harness: what is actually missing
 
 Scope: the **engine**. UI, editor integration, and consumer surface are out
-by decision — nom is a development harness first, with a consumer harness
+by decision: nom is a development harness first, with a consumer harness
 derived from it later. What follows is measured against the dsh checkout at
 `/tmp/opencode/reference/deepseek-harness` (50 packages under `packages/`,
 its `docs/architecture.md`, and its generated `docs/tool-catalog.md`).
@@ -11,7 +11,7 @@ of the other in places, and the places are not symmetric.
 
 ## Where nom is already ahead
 
-Not flattery — these are things dsh does not have, and they are the reason
+Not flattery: these are things dsh does not have, and they are the reason
 nom exists.
 
 | | nom | dsh |
@@ -28,11 +28,11 @@ The last row matters for the gaps below: nom already has the machinery a
 background job needs. It is not exposed to the model, which is a different
 and much smaller problem than not having it.
 
-## Where dsh is ahead — the real gaps
+## Where dsh is ahead: the real gaps
 
 Ranked by what would actually block nom on a real repository.
 
-### 1. Background execution and job control — MISSING
+### 1. Background execution and job control: MISSING
 
 dsh: `bash(run_in_background: true)` registers with `ctx.jobs`; `job_list`,
 `job_output`, `job_kill` collect it. PTY sends and subagents register with
@@ -46,9 +46,9 @@ The runtime already forks a thread per operation with a cancel token and a
 live registry (`spawn-operation!`). What is missing is the model-facing
 verb and the durable entity to collect a result later.
 
-**Assessment: the largest true engine gap. Tractable — the machinery exists.**
+**Assessment: the largest true engine gap. Tractable: the machinery exists.**
 
-### 2. Task list (`todo_write`) — MISSING
+### 2. Task list (`todo_write`): MISSING
 
 dsh: session-owned todo state, written by the model, rendered by UIs.
 
@@ -57,16 +57,16 @@ can compact it away.
 
 Cheap, and it is not cosmetic: an explicit externalised task list is one of
 the few prompt-level mechanisms with a measurable effect on multi-step
-completion. It also fits nom's grain exactly — a typed entity with a
+completion. It also fits nom's grain exactly: a typed entity with a
 horizon, surviving folds because it is state and not history.
 
-### 3. Web access (`web_fetch`, `web_search`) — MISSING
+### 3. Web access (`web_fetch`, `web_search`): MISSING
 
-nom cannot read a document. For real tasks — an API's docs, an error
-message's upstream issue — this is load-bearing. `web_fetch` is tractable
+nom cannot read a document. For real tasks (an API's docs, an error
+message's upstream issue) this is load-bearing. `web_fetch` is tractable
 (curl is already linked); `web_search` needs a provider.
 
-### 4. LSP — MISSING
+### 4. LSP: MISSING
 
 dsh keeps language servers behind `ctx.lsp` with a stable model-visible
 schema and a structured `LSP_UNAVAILABLE` when no provider is mounted.
@@ -74,11 +74,11 @@ Real-repo navigation (definitions, references, diagnostics) is grep-only in
 nom. Large, and worth doing after a real-repo benchmark shows what it costs
 to be without it.
 
-### 5. MCP — MISSING
+### 5. MCP: MISSING
 
 The extensibility surface everything else in the ecosystem speaks. Large.
 
-### 6. Streaming — MISSING
+### 6. Streaming: MISSING
 
 dsh: `llm/stream` → `assistant/chunk*` → `assistant/message`, with raw
 chunks kept for replay fidelity.
@@ -87,19 +87,19 @@ nom: one provider attempt produces one durable outcome. For a headless
 harness the UX argument is weak, but two engine arguments are not: cancelling
 a doomed generation early, and time-to-first-token as a measurable. It also
 interacts with nom's durability model in a way that needs design, not just
-code — a chunk is model-visible, so by nom's own rules it must be in the log.
+code: a chunk is model-visible, so by nom's own rules it must be in the log.
 
-### 7. Attachments and images — MISSING
+### 7. Attachments and images: MISSING
 
 `read_image` plus a route that declares image input. Needed for any task
 whose input is a screenshot. Out of the current bench's scope.
 
-### 8. Persistent shell / PTY — MISSING
+### 8. Persistent shell / PTY: MISSING
 
 Distinct from (1): a shell whose state survives between calls. Lower value
 once background jobs exist.
 
-### 9. Skills, plan mode, goals, schedules, workflows, agent teams — MISSING
+### 9. Skills, plan mode, goals, schedules, workflows, agent teams: MISSING
 
 dsh ships all of these as plugins. Each is a prompt-and-state mechanism
 rather than a new capability. `plan mode` and `skills` are the two with
@@ -119,7 +119,7 @@ cannot make that claim about anything. Chasing plugin parity would be
 copying the rival's differentiator at the cost of nom's own.
 
 What is worth taking from dsh here is narrower and real: the **seam**
-discipline — a capability is a service definition, a provider, and a
+discipline; a capability is a service definition, a provider, and a
 consumer, and one provider swap moves everything built on it. nom already
 does this for oracles (`make-*-provider-adapter` behind one state machine)
 and for containment. It does not do it for the filesystem or for
@@ -145,18 +145,18 @@ that benchmark actually charges for rather than by this list's guesses.
 Gaps 1 and 2 were scoped against the code rather than estimated. Neither is
 blocked where it looked blocked, and both need the same two things.
 
-**Seam A — "record something and continue the turn" — EXISTS.** The initial
+**Seam A ("record something and continue the turn") EXISTS.** The initial
 read said it did not: every model action is either an effect (asynchronous,
 awaited) or a turn-ender, with nothing in between. That is wrong.
 `work-correction-transition` (reducer.sls) already does exactly this. It
 consumes the obligation, creates the next provider attempt for the same
 work, and carries a note into the compiled request as an invocation-local
-continuation entry — today `((rejected-response ,reason))`. A task-list
+continuation entry: today `((rejected-response ,reason))`. A task-list
 write, or a background job's "started, id X", is that same transition with
 a different note and an extra created entity. `next-correction-provider-id`
 also supplies the bound a model writing task lists in a loop needs.
 
-**Seam B — model-authored state reaching the prompt — does NOT exist.** A
+**Seam B (model-authored state reaching the prompt) does NOT exist.** A
 durable fact only reaches the model if it is in the compiled prompt, and the
 prompt is assembled from `context-spec`, a versioned 12-element structure.
 Pins occupy index 5 and are the only state-not-history channel; they are why
@@ -187,9 +187,9 @@ before a single line of behaviour existed.
    the three collector tools. The runtime already forks a thread per
    operation with a cancel token, so the execution half exists; what is new
    is the durable handle and the model-facing verbs.
-4. **`web_fetch`** (gap 3): independent of both seams — an ordinary effect
+4. **`web_fetch`** (gap 3): independent of both seams; an ordinary effect
    with an empty workspace footprint. The smallest of the four.
 
 Each lands with behavioural tests, a break-test, and an updated vocabulary
-horizon — adding a tool symbol is supposed to fail the build until the
+horizon: adding a tool symbol is supposed to fail the build until the
 horizon is restated, and that is the mechanism working, not an obstacle.

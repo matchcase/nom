@@ -17,10 +17,10 @@ named patterns."
 
 What nom's horizon says it cannot express:
 
-- `flow-taint-across-proposals` — "A value read by an earlier effect and
+- `flow-taint-across-proposals`: "A value read by an earlier effect and
   reused as an argument in a later proposal carries no recorded taint."
   This requires **Taint**.
-- `brands-beyond-fields` — "Nominal identity is the argument set's field
+- `brands-beyond-fields`: "Nominal identity is the argument set's field
   names; no value carries a brand tag across proposals." This requires
   **Brand**.
 
@@ -33,11 +33,11 @@ length, pattern) and its horizon names the missing two.
 > contradiction can only be appended to.
 
 *Update, after this was written: the `assumption` kind landed, so the belief
-half of that absence is answered — see `ASSUMPTION-AUTHORITY.md`. The
+half of that absence is answered; see `ASSUMPTION-AUTHORITY.md`. The
 argument below is unaffected: a value still has no term in which to flow.*
 
 nom's store is append-only facts. It could say what happened; it could not
-say an earlier fact was *wrong* — which is what the `assumption` kind, and
+say an earlier fact was *wrong*, which is what the `assumption` kind, and
 the environment link still landing, now answer.
 
 ## Why the two missing kinds are missing: it is the wire, not the types
@@ -49,7 +49,7 @@ not its type system. It is that **nom's values do not survive the trip**.
 `write-file`'s `content` is decoded as `(json-required-string object
 "content")` and published as a fresh artifact. So a model that reads a file
 on turn 1 and writes it back on turn 3 does not *reference* the value it
-read — it retypes the bytes, and nom publishes a new artifact with no link
+read: it retypes the bytes, and nom publishes a new artifact with no link
 to the old one. Two proposals, no shared identity, nothing for a brand or a
 taint to ride on.
 
@@ -59,8 +59,8 @@ every hop.
 
 ## What PTC changes
 
-Programmatic tool calling — the model emitting a *program* that composes
-tool calls rather than one call per turn — dissolves this. In a program the
+Programmatic tool calling (the model emitting a *program* that composes
+tool calls rather than one call per turn) dissolves this. In a program the
 value is a **binding**:
 
     (let ([c (read-file "a.txt" 4096)])
@@ -78,7 +78,7 @@ which flow is expressible.
 
 ## Durable execution of tool programs
 
-PTC is not new — prime-agent runs an IPython RLM, and the prototype
+PTC is not new: prime-agent runs an IPython RLM, and the prototype
 has the LLM emit a typed IR. Both leave a gap in
 **durability of the program in flight**.
 
@@ -115,7 +115,7 @@ Worth noticing because it suggests the shapes are the same shape.
 - **nom's frames**, as of this session, fork a *context*: a delegated cell
   gets its own lineage and the caller keeps only the result.
 
-Three forks of one idea — assumptions, filesystems, contexts. If they are
+Three forks of one idea: assumptions, filesystems, contexts. If they are
 the same operation at different levels, the harness should express it once
 and take the level as an argument, rather than growing a third mechanism
 when the ATMS lands. That is the prediction to test before building
@@ -126,7 +126,7 @@ anything.
 1. **PTC first.** It is the enabler, not a feature: without a program there
    is no term for a brand or a taint to live in, so the two missing kinds
    cannot be added in any order but this one. It is also the change nom is
-   unusually ready for — the model already emits canonical S-expressions, so
+   unusually ready for: the model already emits canonical S-expressions, so
    a program is a datum, and the tool vocabulary is already refinement-typed
    per call.
 2. **Then Brand and Taint**, which become ordinary additions to a grammar
@@ -139,5 +139,5 @@ The risk to watch is the one this repository keeps rediscovering: each of
 these is easiest to build as machinery beside what exists. PTC as a new
 response kind beside `tool`; taint as a new field on proposals; the ATMS as
 a new entity with its own tables. If any of them needs that much, it is the
-wrong shape, and the frames change is the standard — one hardcoded constant
+wrong shape, and the frames change is the standard: one hardcoded constant
 became an argument and a subsystem's job disappeared.

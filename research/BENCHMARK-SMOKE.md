@@ -1,4 +1,4 @@
-# Benchmark smoke — first live numbers (2026-08-22)
+# Benchmark smoke: first live numbers (2026-08-22)
 
 Protocol per [`BENCHMARK.md`](BENCHMARK.md). Model: `deepseek-v4-flash`
 via the OpenAI-compatible endpoint, prices set at pessimistic over-estimates
@@ -17,7 +17,7 @@ store's own ledger after `verify-store` confirmed replay integrity.
 | **total**  | **4/4** | 4/4 | **$0.150** | $0.754 reserved→released | ~49 s |
 
 `reserved` is what the pessimistic cache-miss reservation held before
-settlement released the unused remainder — the two-number gap is the
+settlement released the unused remainder: the two-number gap is the
 budget ledger working as designed, and it is published rather than hidden.
 
 ## Crash-resume demonstration (`bench/crash-demo.sh needle`)
@@ -25,10 +25,10 @@ budget ledger working as designed, and it is published rather than hidden.
 1. Drive started against the live endpoint; SIGKILL at t≈2 s.
 2. Reopen: recovery classified the started-but-unobserved effect
    `in-doubt`, left its await `waiting`, refused to guess. The request sat
-   open with verdict `unjudged` — exactly the SYNTHESIS §2 requirement that
+   open with verdict `unjudged`, exactly the SYNTHESIS §2 requirement that
    absence not be laundered into a verdict.
 3. Operator reconciliation: `nom resolve-effect … succeeded "read-file is
-   side-effect-free; current workspace state is authoritative"` — recorded
+   side-effect-free; current workspace state is authoritative"`; recorded
    with principal and reason.
 4. One more drive: model resumed with the reconciled tool result, wrote
    ANSWER.txt, answered. Verification **passed**, store valid at 305
@@ -47,7 +47,7 @@ accounted at every step.
   for the prototype phase, but this is now a recorded defect, not a
   surprise.
 - **Route binding pins bite correctly.** An early crash-demo attempt
-  resumed with different endpoint/price env vars and was *refused* —
+  resumed with different endpoint/price env vars and was *refused*:
   "live adapter identity does not match immutable route generation." The
   typed reason could name which leg differed; the refusal itself is the
   pinning property doing its job.
@@ -57,7 +57,7 @@ accounted at every step.
   discrepancy in its final answer*. The verification entity said failed;
   the checker agreed; the ledger recorded it. Scoring that cannot be
   flattered.
-- Canonical contracts require quoted strings for argv programs — bare
+- Canonical contracts require quoted strings for argv programs: bare
   tokens decode as symbols and fail at execution, not at admission. A
   schema-side check would catch this at init; noted for the horizon work.
 

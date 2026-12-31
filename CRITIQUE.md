@@ -22,8 +22,8 @@ result is narrow and conditional.
   construct a superset `B`. The formalism is a **lattice of declarative
   statements** over a fixed vocabulary `𝔳`.
 - A statement `l` has an **extension** `Z_l = {b : l ⊆ b}`. **Weakness** is the
-  cardinality `|Z_l|` — how many decisions the statement permits. **Description
-  length** is `|l|` — how many symbols the statement uses.
+  cardinality `|Z_l|`: how many decisions the statement permits. **Description
+  length** is `|l|`: how many symbols the statement uses.
 - A **task** is `⟨S, D, M⟩`: situations, correct decisions, and *models* `M`
   (the hypotheses that generalise). Induction (Definition 8) is: given a child
   task `α` and an unknown parent `ω` (`α ⊏ ω`), pick `h ∈ argmax_{m ∈ M_α} q(m)`
@@ -35,14 +35,14 @@ result is narrow and conditional.
   result holds *if tasks are uniformly distributed*.
 - The paper's razor: *"Explanations should be no more specific than necessary."*
 - The Apperception Engine remark is the subtle one: the engine generalises
-  **because of its vocabulary** — a tailored `𝔳` that makes only
+  **because of its vocabulary**; a tailored `𝔳` that makes only
   universally-quantified (hence weak) formulae expressible. Weakness there is
   *achieved through a strong choice of vocabulary*, not through refusing to
   choose one.
 
-The first half — weakness maximised subject to modelling the observed task — is
-what `ARCHITECTURE.md` imports. The second half — that the weakness is bought
-with a strong vocabulary — is the half that matters for a harness, and the half
+The first half (weakness maximised subject to modelling the observed task) is
+what `ARCHITECTURE.md` imports. The second half (that the weakness is bought
+with a strong vocabulary) is the half that matters for a harness, and the half
 `ASSUMPTIONS.md` is closest to already knowing.
 
 ## 2. The critique, before review
@@ -55,7 +55,7 @@ Seven claims were put to the reviewer:
    against itself.
 3. Admissibility does little work; the real content is strong, specific
    commitments, not weakness.
-4. Multi-shot resumption is specified, not shipped — the implemented contract is
+4. Multi-shot resumption is specified, not shipped: the implemented contract is
    one-shot.
 5. By its own razor, nom is failing (A0–A9, the BONE cluster in the fold
    subsystem).
@@ -83,7 +83,7 @@ position nom already holds.
   (`AGENT.md` §6) is correct. But "real workloads are non-uniform ⇒ prefer
   weakest is the argument against nom" defeats only the claim that the heuristic
   is *proven*; it does not defeat the heuristic. And nom's floor is
-  *admissibility*, not usefulness — usefulness is expressly excluded as a
+  *admissibility*, not usefulness: usefulness is expressly excluded as a
   ranking criterion (`ARCHITECTURE.md:69–72`), so "usefulness floor" is a
   mischaracterisation.
 - **Claim 3 mischaracterises the constraint.** The six `AGENT.md` §2 properties
@@ -103,23 +103,23 @@ position nom already holds.
   Pending | Consumed`, "every provider attempt is single-shot", "one-shot
   continuation application"); `ASSUMPTIONS.md A5` says "nom stores continuations
   and never invokes one twice." One correction: **one-shot durable CPS *is*
-  shipped and is the load-bearing half** — the gap is *multi-shot*, not
+  shipped and is the load-bearing half**; the gap is *multi-shot*, not
   "continuations."
 - **nom fails its own razor, and knows it.** `ASSUMPTIONS.md` is a ten-entry
   confession of over-specificity (A0–A9), several load-bearing. A1 records that
   BONE-16 through BONE-21, six of six defects that week, were in machinery that
-  exists only because a turn is a distinguished thing. The fold subsystem — the
-  whole BONE cluster — exists to reconcile nom to a wire format that A3 says
+  exists only because a turn is a distinguished thing. The fold subsystem (the
+  whole BONE cluster) exists to reconcile nom to a wire format that A3 says
   should be deleted. (Nuance: A0 is self-described as a leaf; the *spec* already
-  deletes the fold row, `ARCHITECTURE.md:319–323` — the over-specificity is in
+  deletes the fold row, `ARCHITECTURE.md:319–323`: the over-specificity is in
   the shipped code.)
 - **The landscape.** `PrimeIntellect-ai/prime` is GPU compute / remote
   sandboxes / RL environments / eval infrastructure, not a coding harness;
   `pi-mono` 404s. The real comparators (Claude Code, Codex CLI, Cline, Goose,
   opencode) converge on thin loop + good prompt + MCP + OS sandbox +
   subagent-as-tool, and **none** has durable continuations or event-sourced
-  execution. nom is the outlier on that axis. The axes nom wins on — durability,
-  audit, typed authority, in-doubt reconciliation, cost accounting — are
+  execution. nom is the outlier on that axis. The axes nom wins on (durability,
+  audit, typed authority, in-doubt reconciliation, cost accounting) are
   safety/ops properties, not capability properties, and the capability numbers
   are the weak ones: wc-clone at $0.21, `auto14` at $1.06 for 83 steps with no
   artifact, three consecutive fold re-runs each refuting the fix they were
@@ -163,8 +163,8 @@ An OCaml and Python prototype highlights three of nom's weak spots.
 2. **Justified, revisable memory.** The prototype uses an ATMS +
    event-calculus substrate: every belief carries *why it is held*, persists
    across process death, and can be *retracted on contradiction* ("newer wins",
-   with a receipted reason). nom's memory is append-only history plus summaries
-   — it can supersede but not revise. `ASSUMPTIONS.md` A4/A5/A7/A8 (one voice,
+   with a receipted reason). nom's memory is append-only history plus summaries;
+   it can supersede but not revise. `ASSUMPTIONS.md` A4/A5/A7/A8 (one voice,
    linear history, terminal answers, user-outside) are all consequences of an
    append-only, single-lineage memory. A revisable belief layer is the missing
    mechanism for the "no giga-agent / shared inspectable state" goal
@@ -173,7 +173,7 @@ An OCaml and Python prototype highlights three of nom's weak spots.
 3. **Procedural memory / skill reuse.** The prototype promotes a successful typed
    program to a *skill*: a repeat or paraphrased task runs with **zero LLM
    calls**, gated by a re-validation that refuses skills whose *justification
-   frontier* has been retracted — cache invalidation by truth maintenance. nom
+   frontier* has been retracted; cache invalidation by truth maintenance. nom
    has prompt-prefix caching, but that is byte-level reuse of the *prompt*, not
    semantic reuse of the *outcome*. This is the direct answer to `TODO.md §1e`
    ($0.21 for a wc-clone is not sellable): the cheapest token is the one never
@@ -181,10 +181,10 @@ An OCaml and Python prototype highlights three of nom's weak spots.
 
 ## 7. The plan, in order
 
-1. **Execute A3 — prompt as projection, delete the fold subsystem.** The
+1. **Execute A3: prompt as projection, delete the fold subsystem.** The
    inventory: fold machinery spans `context.sls` (219 refs), `reducer.sls`
    (156), `runtime.sls` (170), `provider.sls` (83), `policy.sls` (17),
-   `domain.sls` (7) — selection (`select-fold-source`), validation
+   `domain.sls` (7); selection (`select-fold-source`), validation
    (`validate-fold-source`/`-candidate`), activation (`activate-fold`),
    scheduling (`schedule-fold`/`request-fold`), retry (`retry-fold`,
    `make-fold-retry-spec`), and recursion (`gigafold`). Counts are approximate
@@ -195,8 +195,8 @@ An OCaml and Python prototype highlights three of nom's weak spots.
    parameter*, so fold becomes one selection function among several (full
    history, retrieval, recency-plus-pins) and then is deleted. This is the root
    of the BONE cluster and the item `ASSUMPTIONS.md` already ranks first among
-   the deletions. The detailed design — target interface, delete/demote
-   inventory, test migration, and migration order — is in
+   the deletions. The detailed design (target interface, delete/demote
+   inventory, test migration, and migration order) is in
    [`backbone/PROMPT_PROJECTION.md`](backbone/PROMPT_PROJECTION.md). The
    enabling refactor (the first, non-destructive step) landed in `provider.sls`:
    the bare `fold?` boolean is now a first-class context-projection descriptor.
@@ -204,10 +204,10 @@ An OCaml and Python prototype highlights three of nom's weak spots.
    intent, not enforced isolation" (`README.md`, `CONTRACT.md §9`). Codex-style
    Landlock/Seccomp is the single biggest capability gap against the field.
 3. **Choose a strong vocabulary.** Good tool schemas, workspace context
-   (AGENTS.md-style), effective default prompts — the Apperception move
+   (AGENTS.md-style), effective default prompts: the Apperception move
    applied to tool proposals (§6).
-4. **Benchmark capability axes.** Cost/task, wall-clock/task, end-to-end success
-   — not replay/crash demos. `TODO.md §2` already lists this and has not done it.
+4. **Benchmark capability axes.** Cost/task, wall-clock/task, end-to-end success,
+   not replay/crash demos. `TODO.md §2` already lists this and has not done it.
 
 Items 2–4 are already nom's own stated positions. Item 1 is the only one that is
 a genuine deletion, and it is the one to do first, because every later item
@@ -226,7 +226,7 @@ The verdict pointed at the fold cluster. The fold is a defect cluster. The
 actual failure is `ASSUMPTIONS.md` A10: every nom suite certifies conformance and
 none certifies task completion, so `D_α` is unexpressible, `M_α` is
 uncomputable, and the razor has had nothing to cut against. That also explains
-why item 4 below ("benchmark capability axes") has never been done — it is not
+why item 4 below ("benchmark capability axes") has never been done: it is not
 neglect, "success" is simply not a statement nom can make.
 
 **Claim 5's evidence needs relabelling.** "Six of six defects that week lived in
@@ -238,13 +238,13 @@ route whose prompt is a retrieval, a recency window or a human transcript,
 because the compaction pre-pass owns the lineage.
 
 **Claim 6 ("nobody has continuations; nom wins safety/ops, not capability")
-needs a named exception.** Cordis — the plugin kernel under DeepSeek Harness,
-four years in production under Koishi with 4,000+ plugins — is the closest
+needs a named exception.** Cordis (the plugin kernel under DeepSeek Harness,
+four years in production under Koishi with 4,000+ plugins) is the closest
 public relative of nom. It is `ASSUMPTIONS.md` A2
 shipped: models, tools, sessions, sandboxes, storage and *the agent loop itself*
 are all one thing, a component `𝔇_Γ × ℰ_Γ`. nom still holds the half Cordis
-lacks — its inverse is a durable receipted event rather than an in-process
-closure — but A2 is no longer a speculative weakening. It is a structure a
+lacks (its inverse is a durable receipted event rather than an in-process
+closure), but A2 is no longer a speculative weakening. It is a structure a
 competitor ships.
 
 **Revised ordering of §7.** Insert a new item 0 and demote the rest:
@@ -253,15 +253,15 @@ competitor ships.
    change: a pure projection of the store, forbidding nothing, and the
    precondition for benchmarking, verification, progress tracking, transfer
    measurement and any harness search.
-1. **Publish vocabulary horizons.** The Apperception lesson's second half — a
+1. **Publish vocabulary horizons.** The Apperception lesson's second half: a
    closed vocabulary deletes task space invisibly, so it must record what it
    deleted. Cheap; the only upkeep the `v` knob demands.
 2. **Selection requirements as coeffects.** Generalises
    `validate-provider-capacity!` from a fold-specific arithmetic check into a
    declared requirement; makes BONE-18's whole class statically refusable.
-3. **Execute A3 steps 5–6 — delete the fold.** Unchanged and still the largest
+3. **Execute A3 steps 5–6: delete the fold.** Unchanged and still the largest
    committed deletion.
-4. **Record verifier scores as evidence.** After 0; never as authority — their
+4. **Record verifier scores as evidence.** After 0; never as authority: their
    own worked case study leaves a 23% error rate.
 5. Sandbox isolation, refinement-typed tools, revisable
-   memory — unchanged from §6–§7 above.
+   memory: unchanged from §6–§7 above.

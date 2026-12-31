@@ -22,7 +22,7 @@
 
   (define usage-text
     (string-append
-     "nom — durable headless AI coding harness\n\n"
+     "nom - durable headless AI coding harness\n\n"
      "Usage:\n"
      "  nom init DB SESSION WORKSPACE MODEL\n"
      "  nom send DB SESSION INPUT_ID TEXT [coding|research|verification]\n"

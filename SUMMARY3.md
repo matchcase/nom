@@ -1,8 +1,8 @@
-# SUMMARY3: nom session — organs, races, folds, and the ascent
+# SUMMARY3: nom session - organs, races, folds, and the ascent
 
 ## What nom is
 
-A durable headless AI coding harness in Chez Scheme. Every effect receipted, every decision attributed, budget enforced structurally, store verified by event-sourced replay. The design thesis: rivals (opencode, DeepSeek Harness, Prime Agent) have permission systems and event logs but do not formalize authority to the degree nom does — nom's typed receipts, execution-binding digests, and structural budget enforcement are its differentiator.
+A durable headless AI coding harness in Chez Scheme. Every effect receipted, every decision attributed, budget enforced structurally, store verified by event-sourced replay. The design thesis: rivals (opencode, DeepSeek Harness, Prime Agent) have permission systems and event logs but do not formalize authority to the degree nom does; nom's typed receipts, execution-binding digests, and structural budget enforcement are its differentiator.
 
 ## Session timeline
 
@@ -20,19 +20,19 @@ Phases overlap: reviews ran concurrently with organ construction and races throu
 
 ### Pre-existing organs repaired this session
 
-These mechanisms existed before but were broken — found by review passes and behavioral testing:
+These mechanisms existed before but were broken; found by review passes and behavioral testing:
 
 | Organ | What was wrong | What changed |
 |---|---|---|
-| 3. Cascade invalidation | `provenance-stale?` prefix-sniffed attempt ids that are bare digests live; tested for a state provider-attempts can't reach — silently never fired | Now reads tagged `author` field against legal negative states (lost/failed/cancelled/aborted); behavioral tests over real entities |
+| 3. Cascade invalidation | `provenance-stale?` prefix-sniffed attempt ids that are bare digests live; tested for a state provider-attempts can't reach, silently never fired | Now reads tagged `author` field against legal negative states (lost/failed/cancelled/aborted); behavioral tests over real entities |
 | 4. Error mending | `tool-result-errored?` classified on entity state, treating reconciled successes as errors | Now classifies on outcome `(succeeded ...)` regardless of observed/reconciled |
-| Fold tool schema | Advertised tail-reserve bound (6000) while activate-fold enforces candidate bound (2000) — compaction impossible for any schema-obeying model | Advertises candidate bound. **The regression suite did not pin it** — see corrections below |
+| Fold tool schema | Advertised tail-reserve bound (6000) while activate-fold enforces candidate bound (2000): compaction impossible for any schema-obeying model | Advertises candidate bound. **The regression suite did not pin it**: see corrections below |
 
 Plus: ten vocabulary horizons with cardinality tripwires in vocabulary-tests (five pre-existing, five added this session), decision-cache adapter validation shared with callback factory via `validate-adapter-registration`.
 
 ### Review passes
 
-At least seven strict reviewer invocations across multiple rounds — three parallel agents initially, then two more plus a regeneration agent when top findings were truncated, then two more on CLI wiring. Key results:
+At least seven strict reviewer invocations across multiple rounds: three parallel agents initially, then two more plus a regeneration agent when top findings were truncated, then two more on CLI wiring. Key results:
 
 **First pass**: provenance-stale? was a no-op (prefix-sniffed bare digests, tested unreachable states); oracle-registry-tests printed FAILED but exited 0; command-algebra-horizon named four nonexistent commands; native wire planner had visit-order-dependent FIFO.
 
@@ -42,7 +42,7 @@ A skill file was created at `~/.config/opencode/skills/scheme-quality/SKILL.md` 
 
 ### Race ladder rung 0: ignition
 
-`make smoke` runs five organ groups offline against scripted providers. smoke.ss alone completes in ~0.9s; the full `make smoke` target (five programs) takes ~3.5s including interpreter startups. Green before every commit — and now in CI, which is what makes that claim checkable by anyone else. Two of the five groups were named for mechanisms they did not exercise and have been renamed; see corrections below.
+`make smoke` runs five organ groups offline against scripted providers. smoke.ss alone completes in ~0.9s; the full `make smoke` target (five programs) takes ~3.5s including interpreter startups. Green before every commit, and now in CI, which is what makes that claim checkable by anyone else. Two of the five groups were named for mechanisms they did not exercise and have been renamed; see corrections below.
 
 Three new environments were also created this session to broaden measurement surface: multi-file-refactor (cross-file rename consistency), implement-from-spec (TTL cache from written spec), data-pipeline (CSV→JSON aggregates).
 
@@ -57,7 +57,7 @@ The fanout row is honest now and was not when this was written. It read
 45–98s against no ox-alpha store: all three fanout stores were
 `deepseek-v4-flash`, the newest predating the sweep by a day, so a review
 pass cut the sweep to 8/9 and recorded fanout as owed. It has since been
-raced — `fanout-ox`, 445s, 652 events, checker pass, store valid, a parent
+raced: `fanout-ox`, 445s, 652 events, checker pass, store valid, a parent
 and three child cells through one join. Every row in RACE-LADDER.md now
 names the store it came from.
 
@@ -66,7 +66,7 @@ at ~$0.15 total).
 
 Zero harness failures across the eight runs. All verification mechanical
 (each env's own check.py), independent checker confirmed each verdict.
-Store replay was verified after each drive — though at the time the runner
+Store replay was verified after each drive, though at the time the runner
 swallowed `verify-store`'s exit code under `|| true`, so that rested on
 reading output rather than on an exit status. It no longer does, and the
 eight stores were re-verified during the review pass.
@@ -80,8 +80,8 @@ model produced summaries that failed activation. Compaction was
 arithmetically impossible.
 
 After the fix, a re-run produced **four activated folds** under real
-pressure — summary nodes committed into lineage, visible in the final
-compiled view — plus one correctly rejected non-reductive candidate and
+pressure (summary nodes committed into lineage, visible in the final
+compiled view) plus one correctly rejected non-reductive candidate and
 five transient failures that retried. Task still passed with independent
 checker confirmation.
 
@@ -94,7 +94,7 @@ K=2 measure-only on both providers. Cross-candidate finding: candidate B's
 first request showed zero cache-read because separate speculative worlds
 mean separate stores mean different compiled-request bytes. Organ 2's
 shared-prefix economics require shared-store forking (DESIGN.md 2a's
-state-VALUE fork) — the current implementation forks at the driver layer.
+state-VALUE fork): the current implementation forks at the driver layer.
 Driver: scheme/speculate-live.ss.
 
 Within-session prefix caching confirmed on both providers (256-token
@@ -102,8 +102,8 @@ blocks recurring throughout).
 
 ### Assessments wired
 
-`run-env.sh` records a mechanical assessment after every env run — checker
-pass/fail as score via `nom assess` — so VOC produces a real classification
+`run-env.sh` records a mechanical assessment after every env run (checker
+pass/fail as score via `nom assess`), so VOC produces a real classification
 (`stalled` when nothing changed, `progressing` when later halves score
 higher). VOC itself is verified live against the fizzbuzz-ox store: two
 same-score assessments produce `(voc stalled)`.
@@ -124,7 +124,7 @@ prime-agent (TypeScript/IPython RLM). Patterns observed but NOT yet adopted:
   **Retry-After is now adopted** (review pass). The rest of nom's policy was
   already ahead of it: the transient set is a range, so 529 and Cloudflare's
   520-524 retry where an enumeration of the four everyone lists gives up,
-  and only the wire is inside the retried region. The gap was the header —
+  and only the wire is inside the retried region. The gap was the header:
   guessing 8s against a published 30-second window keeps arriving early and
   stays rate limited. libcurl parses it via CURLINFO_RETRY_AFTER; the
   endpoint's number wins over nom's guess, may exceed nom's own ceiling, is
@@ -171,7 +171,7 @@ environment breadth.
 
 A review pass after this document was written checked every falsifiable
 claim against the suites and the bench stores, break-testing each fix by
-reverting it and watching a named check fail. The live measurements held —
+reverting it and watching a named check fail. The live measurements held:
 fold soak 10/4/1/5 and 12/7, VOC stalled on fizzbuzz-ox, candidate B's zero
 cache-read, store replay valid on 628-event sessions. The verification
 layer did not. Recorded here rather than quietly edited above, because what
@@ -183,12 +183,12 @@ never read `maxLength`. Reverting the fix to the tail reserve left it
 PASSing. Writing the real assertion surfaced the half of the bug the fix
 missed: the native response decoder still bounded incoming summaries by
 tail-reserve, so an oversized candidate was accepted, published, and
-refused only at activation — which is where the soak's five "transient
+refused only at activation, which is where the soak's five "transient
 failures" came from. The scripted provider mirrored the same wrong bound,
 which is why no offline suite reproduced the live geometry.
 
 **Error mending had no regression coverage at all.** `tool-result-errored?`
-could be replaced with `#f` — mending switched off entirely — and all
+could be replaced with `#f` (mending switched off entirely), and all
 thirty backbone suites plus `make smoke` stayed green. The
 `mending-cascade` smoke organ only checked that the work-request reached
 `completed`, which is true either way. Two of the five smoke organs were in
@@ -198,7 +198,7 @@ they drive, and the mechanisms are pinned where they can be observed.
 **The build was red the whole time.** `make build-nom` failed under Chez
 10.3.0, taking down build, package, test-package, release-smoke and test.
 The library list in build-nom.ss was a hand-written topological sort that
-had drifted — `policy` before `refine`, which it imports. Nothing in this
+had drifted: `policy` before `refine`, which it imports. Nothing in this
 document mentions it; the only record was a comment in `bench/nom`. Every
 suite runs from source, so they stayed green straight through it, and the
 packaged CLI the bench harness used dated from August 3. The order is
@@ -212,7 +212,7 @@ that produces. It is back in force, and the fixes above each name the check
 that failed when the fix was reverted.
 
 **Smaller corrections**: the assessment line added to `run-env.sh` had
-never actually run — no store contains an assessment it produced, and the
+never actually run; no store contains an assessment it produced, and the
 two on record were typed by hand; `run-env.sh` swallowed `verify-store`'s
 exit code under `|| true` while the race results claimed replay was
 verified; `speculative-cell` hardcoded `"HEAD"` so the base-ref claimed

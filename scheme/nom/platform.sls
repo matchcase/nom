@@ -1930,7 +1930,7 @@
                        'run-argv "waitpid failed" pid waited)])))
                 ;; The direct child has been reaped, but the pipes stay open for
                 ;; as long as any descendant holds them, and a descendant that
-                ;; left the spawned process group — `setsid` is enough — survives
+                ;; left the spawned process group (`setsid` is enough) survives
                 ;; the group kill. End-of-file is therefore not something this
                 ;; adapter may wait on: doing so hands an escaped process the
                 ;; workspace lease and the effect lock for as long as it cares to

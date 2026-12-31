@@ -41,17 +41,17 @@ a candidate is over-bound.
 
 Ten fold requests across one ~13-minute data-pipeline session:
 
-- 4 **activated** — summary node committed into lineage, covered nodes
+- 4 **activated**: summary node committed into lineage, covered nodes
   dropped from selection, four summary segments present in the final
   compiled view;
-- 1 **closed rejected** (`candidate-not-reductive`) — the model's summary
+- 1 **closed rejected** (`candidate-not-reductive`): the model's summary
   was longer than the history it covered; the validator refused it and
   the session continued on full history;
 - 5 **failed** transient (candidate generation provider turns that hit
   the correction path; retry-fold obligations rescheduled them).
 
 Task verdict: **pass**, independent checker pass, store valid. The
-session survived repeated fold pressure — including failed candidates —
+session survived repeated fold pressure (including failed candidates)
 and still delivered correct work. That is the resilience claim of Organ 3
 under real load, not just offline.
 

@@ -1,4 +1,4 @@
-# Review findings — prototype phase, post razor-pass
+# Review findings: prototype phase, post razor-pass
 
 ## Clean
 
@@ -13,12 +13,12 @@
 
 ## Found during review
 
-1. **PROTOTYPE.md Organ 1 had a duplicated paragraph** — the A8
+1. **PROTOTYPE.md Organ 1 had a duplicated paragraph**: the A8
    recognition text appeared twice (once as original, once added by the
    razor edit). Cosmetic; fixed by using the razor version.
 
 2. **`pricing-snapshot` was defined in gen-spec.py but not in the final
-   speculate.ss rewrite** — the bench/speculate.ss file went through six
+   speculate.ss rewrite**: the bench/speculate.ss file went through six
    revisions and lost track. Resolved by abandoning the file (the
    fence-based wire + pass-at-k.sh covers the same ground).
 

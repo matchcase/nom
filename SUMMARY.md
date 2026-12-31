@@ -1,4 +1,4 @@
-# SUMMARY — challenge, critique, and the A3 deletion
+# SUMMARY: challenge, critique, and the A3 deletion
 
 **Complete history of the nom agent harness work through the A3 pass (steps
 1–4) and the primary-source pass that followed it (Part V), and the plan for
@@ -21,7 +21,7 @@ review-tested thesis), [`backbone/PROMPT_PROJECTION.md`](backbone/PROMPT_PROJECT
 
 ## 1. What nom is
 
-nom is an agent harness — a program that runs a language model as an agent with
+nom is an agent harness: a program that runs a language model as an agent with
 guarantees rather than as a chat loop. Its load-bearing commitments:
 
 - **A Scheme backbone** (`scheme/nom/*.sls`): the core is `base`, `artifact`,
@@ -30,7 +30,7 @@ guarantees rather than as a chat loop. Its load-bearing commitments:
   verification), `store` (SQLite-backed durable entity store), `reducer`
   (command/event log, replays), `provider` (provider adapters, request
   serialization, prefix cache), `runtime`, `client`. A Rust/TUI client exists
-  (`src/*.rs`, Ratatui) but is **out of scope for the core thesis** — it is a
+  (`src/*.rs`, Ratatui) but is **out of scope for the core thesis**: it is a
   replaceable projection of the headless API and should stay decoupled.
 - **Event-sourced, replayable, durable execution.** Every command is a batch of
   transitions; every state is derived from an event log in a SQLite store;
@@ -49,11 +49,11 @@ guarantees rather than as a chat loop. Its load-bearing commitments:
   history is summarized: a one-node summary of a protocol-closed segment is
   spliced into the lineage (a reducer pre-pass with scheduling, retry,
   activation, and gigafolding). **This subsystem is the subject of the A3
-  deletion — the core of this document.**
+  deletion: the core of this document.**
 - **Theory.** nom is designed against Bennett, "The Weakest Model of an Agent"
   (arXiv:2301.12987): an agent should be the *weakest* hypothesis that models
   the observed task, conditioned on *admissibility*; and the Apperception
-  Engine lesson — weakness is bought with a *strong vocabulary*, not by
+  Engine lesson; weakness is bought with a *strong vocabulary*, not by
   refusing to choose one.
 
 ## 2. The intellectual framework (the paper, stated precisely)
@@ -69,28 +69,28 @@ Bennett's result is narrow and conditional:
 - Proposition 1: weakness is **sufficient** for generalisation (probability of
   generalising is monotone in `|Z_h|`). Proposition 2: it is **necessary**.
 - The whole result is conditioned on **Definition 4: a uniform distribution
-  over tasks** — repeated as a qualifier in the abstract and §6.
+  over tasks**; repeated as a qualifier in the abstract and §6.
 - The razor: *"Explanations should be no more specific than necessary."*
 - The Apperception Engine remark is the subtle half: the engine generalises
-  **because of its vocabulary** — a tailored `𝔳` that makes only
+  **because of its vocabulary**; a tailored `𝔳` that makes only
   universally-quantified (hence weak) formulae expressible. Weakness there is
   *achieved through a strong choice of vocabulary*.
 
 `ARCHITECTURE.md` imports the first half (weakness maximised subject to
-modelling the observed task); the second half — weakness paid for with a strong
-vocabulary — is the half that matters for a harness.
+modelling the observed task); the second half (weakness paid for with a strong
+vocabulary) is the half that matters for a harness.
 
 ## 3. The task and its ground rules
 
 1. **Challenge the core beliefs of the harness**, using arXiv:2301.12987 as
    the mental framework.
-2. **Compare nom to more recent, powerful harnesses** ("prime" —
-   `PrimeIntellect-ai/prime` — GPU compute / remote sandboxes / RL evals, not a
+2. **Compare nom to more recent, powerful harnesses** ("prime",
+   `PrimeIntellect-ai/prime`, is GPU compute / remote sandboxes / RL evals, not a
    coding harness; the real comparators are Claude Code, Codex CLI, Cline,
    Goose, opencode), and identify what would make nom stronger.
 3. **Review-test the critique and thesis with a review subagent before doing
    work** (the user's explicit gate).
-4. **Ignore the UI entirely** — the TUI/Rust client is decoupled from the core
+4. **Ignore the UI entirely**: the TUI/Rust client is decoupled from the core
    thesis; nom should be harnessed via whatever form serves its purpose.
 5. **Document everything**, and **commit frequently** after working on files.
 6. **Study an OCaml and Python agent prototype** for ideas.
@@ -122,7 +122,7 @@ de2f17a  fix: drive must not close the runtime under a live adapter
 710cae3  test: record live GLM provider behavior
 ```
 
-Theory first, then stage-0/1 backbone, then provider conformance — the
+Theory first, then stage-0/1 backbone, then provider conformance; the
 "diagnosis culture" of the project was already present: every claim is
 recorded against a contract, every contract against a test, every test against
 a live re-run.
@@ -131,22 +131,22 @@ a live re-run.
 
 The project runs live audits (`auto8`…`auto14`) against cheap models to find
 defects. The pattern that matters: **each re-run launched to confirm the last
-fix instead found the next defect in the same machinery** — the fold subsystem.
+fix instead found the next defect in the same machinery**; the fold subsystem.
 This is the empirical evidence for the A3 thesis, and it drove everything after
 it.
 
 | run | drive | outcome |
 |---|---|---|
 | `auto8` | 27 steps | `(context-exhausted 147383 122176)`, no fold possible |
-| `auto9` | — | two folds fired, both refused (reductiveness bug) |
+| `auto9` | - | two folds fired, both refused (reductiveness bug) |
 | `auto10` | 3 turns | three folds requested, **two activated**, one correctly declined; $0.076; store verified at 327 events |
-| `auto11` | halted | `driver-error` on a refused fold — **BONE-15** |
-| `auto12` | 31 steps, clean | `(context-exhausted 149418 122176)`, one fold superseded — **BONE-16** |
-| `auto13` | 28 steps, clean | `(context-exhausted 177488 122176)` ×4, **no fold requested at all** — **BONE-18** |
-| `auto14` | 83 steps, clean | both byte bounds under half, every fold refused on **node** counts — **BONE-19**; $1.06 vs `auto13`'s $0.33 |
+| `auto11` | halted | `driver-error` on a refused fold (**BONE-15**) |
+| `auto12` | 31 steps, clean | `(context-exhausted 149418 122176)`, one fold superseded (**BONE-16**) |
+| `auto13` | 28 steps, clean | `(context-exhausted 177488 122176)` ×4, **no fold requested at all** (**BONE-18**) |
+| `auto14` | 83 steps, clean | both byte bounds under half, every fold refused on **node** counts (**BONE-19**); $1.06 vs `auto13`'s $0.33 |
 
 The defects, in brief (from `TODO.md`; BONE-17, BONE-19 and BONE-20 were each
-reproducible by reverting their fix while all 18 suites stayed green — the
+reproducible by reverting their fix while all 18 suites stayed green; the
 suite did not catch them; BONE-16 shipped with its scenarios, BONE-21 with
 coverage):
 
@@ -155,14 +155,14 @@ coverage):
 - **BONE-16**: the fold's summary takes a provider round trip and the request
   kept appending tool results, so the rebase bound was blown before the
   summary landed. Fix: a lineage stops growing while its own fold generates
-  (`select-ready` holds back tool dispatch and new turns) — contradicting a
+  (`select-ready` holds back tool dispatch and new turns); contradicting a
   deliberate "not a stop-the-world phase" comment, which was kept and qualified.
 - **BONE-17**: `schedule-fold!` submitted under a driver-id stable while the
   payload carried a moving causal frontier, so a refused fold re-derived the
-  same source under a bound id forever — `idempotency-conflict` every step,
+  same source under a bound id forever; `idempotency-conflict` every step,
   invisible. The id now covers the source digest and the clock. **Still has no
   regression test.**
-- **BONE-18**: no fold was requested at all — every attempt refused
+- **BONE-18**: no fold was requested at all; every attempt refused
   `fold-source-stale (invalid rebase-bound-exceeded)` on its first try. The
   split arithmetic: a legal split exists only when
   `source + rebase ≥ ceiling + 2 × turn`; the shipped route needed 269,632 and
@@ -170,20 +170,20 @@ coverage):
   re-solved from the split-window inequality, and `validate-provider-capacity!`
   now refuses a route that cannot meet it.
 - **BONE-19**: the byte repair held (source 67,394/150,000, tail
-  93,280/152,400) and the fold was *still* refused — on a 41-node tail against
+  93,280/152,400) and the fold was *still* refused; on a 41-node tail against
   a node bound of 16. Node counts cannot be solved by resizing (nothing bounds
-  how many nodes a turn emits) — **the node counts are deleted, not resized**.
-- **BONE-20**: `max-covered-pins` — past 128 pins, folding is off for the life
+  how many nodes a turn emits): **the node counts are deleted, not resized**.
+- **BONE-20**: `max-covered-pins`; past 128 pins, folding is off for the life
   of the session; deleted because the bytes are already refused at `nom pin`.
 - **BONE-21**: the source bound required one *segment* when it must reach one
-  whole *turn* — a band of routes admit every node and still stop short of the
+  whole *turn*; a band of routes admit every node and still stop short of the
   first split point; fixed so the source must reach the first node.
 
 The recurring finding: **the fold machinery is where the defects live, six of
 six in one week (BONE-16…21)**, and the test suite cannot catch them because
 the fold scenarios use synchronous callback adapters that cannot exhibit the
 timing shapes. The only instrument that found the later ones was *reading the
-arithmetic* rather than running — two of the last three findings cost nothing.
+arithmetic* rather than running: two of the last three findings cost nothing.
 
 Still owed: a live re-run (`auto15`) of BONE-19..21; three consecutive re-runs
 have refuted their own fix-launch, so there is no end-to-end proof a real
@@ -196,7 +196,7 @@ session folds and finishes.
 - **`17362f2` docs: the weakest model of an agent, as the constraint on the
   architecture.** The review of the draft found the design criterion
   degenerate: it took Bennett's maxim and dropped the constraint it is
-  *maximised subject to* — unconstrained weakness selects the empty hypothesis
+  *maximised subject to*; unconstrained weakness selects the empty hypothesis
   (a bare evaluator and a disk). This is the missing constraint, stated
   intensionally: not a list of workloads, but the properties any admissible
   agent must have.
@@ -206,19 +206,19 @@ session folds and finishes.
   1. The criterion became **admissibility-then-weakness** (AGENT.md supplies
      admissibility; a new section maps each of its six required properties to
      the mechanism that carries it).
-  2. **"Free = weakest" was an equivocation** — free is initiality, not
+  2. **"Free = weakest" was an equivocation**: free is initiality, not
      extension cardinality; downgraded to the claim actually needed.
-  3. **Multi-shot resumption moved from "undecided" into the core** — it
+  3. **Multi-shot resumption moved from "undecided" into the core**: it
      constrains the expression language, the store, and the handler stack.
   4. The choose-with-four-handlers example was replaced by **forking at the
      oracle call** (the handler introduces the choice point; the program needs
      no branching vocabulary).
   5. The **host boundary is now named**: three primitives, closed; channels,
-     open — what keeps handlers serializable.
+     open; what keeps handlers serializable.
   6. An **authority model**: interpreting an effect requires a capability and
      delegation is downward, so a program cannot approve itself.
   7. **Handler state under resumption**: captured bindings branch-local, the
-     store global — both disciplines expressible.
+     store global; both disciplines expressible.
   8. **Defunctionalization** argued as a trade (the interpreter is a
      defunctionalized machine; enumeration moved to the metalevel).
   9. **CAS demoted** from the definition of a world effect to one discipline
@@ -240,7 +240,7 @@ descriptor.** The bare `fold?` boolean in `compile-prompt` became a first-class
 `(context-projection ...)` descriptor (`make-work-projection` /
 `make-fold-projection` / `projection-fold?`), threaded through `compile-prompt`
 and its three call sites. Byte-identical; all suites green. This is the first,
-non-destructive step of `ASSUMPTIONS.md` A3 (prompt as projection) — the seam
+non-destructive step of `ASSUMPTIONS.md` A3 (prompt as projection): the seam
 the rest of the work widens.
 
 ## 8. The critique (commit 17): challenge, review-test, verdicts
@@ -253,11 +253,11 @@ review subagent with file citations. The verdicts (full write-up in
 
 | # | Claim | Verdict |
 |---|-------|---------|
-| 1 | The paper does not license nom's criterion; "weak" was re-meant as "general/minimal" | **Refuted** — `ARCHITECTURE.md:38–43` and `:189–197` already retract the cardinality equivocation; the critique attacked a position the cited file had already retracted |
-| 2 | Dropping the uniform prior decides against nom | **Weakened** — defeats only "proven", not "heuristic"; nom's floor is admissibility, not usefulness |
-| 3 | Admissibility does little work; real content is strong commitments | **Weakened** — the six AGENT.md properties carry Forces clauses and an expressibility-vs-simulation distinction |
+| 1 | The paper does not license nom's criterion; "weak" was re-meant as "general/minimal" | **Refuted**: `ARCHITECTURE.md:38–43` and `:189–197` already retract the cardinality equivocation; the critique attacked a position the cited file had already retracted |
+| 2 | Dropping the uniform prior decides against nom | **Weakened**: defeats only "proven", not "heuristic"; nom's floor is admissibility, not usefulness |
+| 3 | Admissibility does little work; real content is strong commitments | **Weakened**: the six AGENT.md properties carry Forces clauses and an expressibility-vs-simulation distinction |
 | 4 | Multi-shot resumption is specified, not shipped | **Supported**, with a correction: one-shot durable CPS *is* shipped and load-bearing; the gap is multi-shot |
-| 5 | By its own razor, nom is failing (A0–A9, the BONE cluster in the fold) | **Supported** — six of six defects that week lived in fold machinery |
+| 5 | By its own razor, nom is failing (A0–A9, the BONE cluster in the fold) | **Supported**: six of six defects that week lived in fold machinery |
 | 6 | prime is not a harness; nobody has continuations; nom wins safety/ops, not capability | **Supported** |
 | 7 | What survives: typed tool authority, durable execution, no giga-agent, diagnosis culture | **Supported** |
 
@@ -265,7 +265,7 @@ review subagent with file citations. The verdicts (full write-up in
 a largely correct architecture; the critique's aggression was a strawman in
 exactly the places nom's own documents already held the corrected position.
 The work is execution, not discovery. The four-item plan fell out of the
-critique: **(1) execute A3 — prompt as projection, delete the fold subsystem**
+critique: **(1) execute A3; prompt as projection, delete the fold subsystem**
 (the only genuine deletion; the root of the BONE cluster; do it first);
 (2) close the sandbox gap; (3) choose a strong vocabulary; (4) benchmark
 capability axes.
@@ -273,24 +273,24 @@ capability axes.
 ## 9. Lessons from a research prototype
 
 The prototype combines **typed tool calls** (a refinement-typed IR with
-Enum/Range/Length/Pattern/Brand/Taint — typechecked *before* any tool runs,
+Enum/Range/Length/Pattern/Brand/Taint; typechecked *before* any tool runs,
 with type errors fed back to the model to repair) and **revisable memory** (an ATMS +
 event-calculus substrate: every belief carries *why it is held*, persists
-across process death, and is *retractable on contradiction* — "newer wins",
+across process death, and is *retractable on contradiction*; "newer wins",
 receipted). Three inspirations for nom (CRITIQUE.md §6):
 
-1. **Static refinement types on tool proposals** — the Apperception lesson
-   applied to tools: a strong vocabulary (a type system over tool arguments)
+1. **Static refinement types on tool proposals** (the Apperception lesson
+   applied to tools): a strong vocabulary (a type system over tool arguments)
    is what makes weakness safe. nom validates at runtime after the fact.
-2. **Justified, revisable memory** — append-only history can supersede but not
+2. **Justified, revisable memory**: append-only history can supersede but not
    revise; a revisable belief layer is the missing mechanism for the
    "no giga-agent / shared inspectable state" goal (THEORY.md §1.2). nom's
    A4/A5/A7/A8 assumptions are all consequences of append-only single-lineage
    memory.
-3. **Procedural memory / skill reuse** — a successful typed program promoted
+3. **Procedural memory / skill reuse**: a successful typed program promoted
    to a skill runs with *zero LLM calls*, gated by re-validating its
    justification frontier. nom's prefix caching is byte-level prompt reuse, not
-   semantic outcome reuse — the direct answer to `TODO.md §1e` ($0.21 for a
+   semantic outcome reuse; the direct answer to `TODO.md §1e` ($0.21 for a
    wc-clone: the cheapest token is the one never spent).
 
 None was scheduled this session; all are recorded future direction.
@@ -310,14 +310,14 @@ the doc):
 
 - **Selection signature** (decided): `(store state lineage head
   stimulus-artifact) -> node-path`, deterministic given `(store, frame, route)`.
-- **§8.1 — Does selection identity enter the physical prefix key?** **No.**
+- **§8.1: Does selection identity enter the physical prefix key?** **No.**
   The physical prefix key already ends in `(sha256-hex
-  serialized-prefix-bytes)` — a hash of the serialised stable prefix. Different
+  serialized-prefix-bytes)`: a hash of the serialised stable prefix. Different
   selections render different stable node-views, hence different bytes, hence
   different keys. The degenerate case (two selections rendering byte-identical
   stable prefixes) is safe because identical content is correctly reusable.
   Adding selection identity would only fragment the cache.
-- **§8.4 — Route config field.** `make-route` gains an optional `selection`
+- **§8.4: Route config field.** `make-route` gains an optional `selection`
   field: a symbol from `known-selections` (`selection-full-history`,
   `selection-recent`, `selection-retrieval`, `selection-summarized`), default
   `selection-summarized`, an immutable-generation field like
@@ -327,12 +327,12 @@ the doc):
   default is behaviour-preserving.
 - **Embedder choice**: deterministic **lexical** embedding (word uni/bigrams
   + char trigrams, sha256 feature-hashed into 256 buckets, TF-weighted) over
-  learned embeddings — replay and offline tests demand determinism.
+  learned embeddings; replay and offline tests demand determinism.
 - **What must be preserved**: physical prefix identity, protocol closure
   (active approvals/questions/effects live in `relevant-protocol-view`, never
   inside a summarised segment), raw provenance (summary is a derived index,
   not a destructive replacement), and the byte-exact stable/dynamic split.
-- **The deletion inventory** (approximate grep counts — the precise per-file
+- **The deletion inventory** (approximate grep counts; the precise per-file
   list is in `PROMPT_PROJECTION.md` §4): `runtime.sls` (170 refs:
   `latest-fold-attempt`, `next-fold-attempt`, `active-fold?`,
   `discover-fold-schedule-source`, `current-fold-retry-at`, `schedule-fold!`,
@@ -345,34 +345,34 @@ the doc):
   the fold policy config `context-policy-fold-trigger`,
   `context-policy-fold-limits`, and the summarised-path recursion `gigafold?`),
   `provider.sls` (83: `fold-tool`, `fold-protocol-prompt`,
-  `provider-fold-data` — the fold projection descriptor stays only while
+  `provider-fold-data`: the fold projection descriptor stays only while
   `selection-summarized` does), `policy.sls` (17), `domain.sls` (7).
 
 ## 11. Execution: A3 steps 1–4 (commits 18–27)
 
 Each step landed green and committed; details in §13 (file inventory).
 
-- **Step 1 — the selection seam (`26f31a2`, `a392036`).** `compile-context-spec`
+- **Step 1: the selection seam (`26f31a2`, `a392036`).** `compile-context-spec`
   gained an optional `. maybe-selection` rest argument defaulting to the
   current `context-path` walk. Byte-identical; call sites unchanged; seam test
   added to `context-tests.ss`.
-- **Design commit (`63023b4`)** — the retrieval design decided in
+- **Design commit (`63023b4`)**: the retrieval design decided in
   `PROMPT_PROJECTION.md` (lexical embedder, §8.1, §8.4 above).
-- **Step 2 — three selectors + a lexical embedder (`55bab32`).** New library
+- **Step 2: three selectors + a lexical embedder (`55bab32`).** New library
   `scheme/nom/retrieve.sls` (`embed-text`, `cosine-similarity`); three
   selectors in `context.sls`:
-  - `selection-full-history` — default; byte-identical `context-path` walk.
-  - `selection-recent` — last-N window (N = 16), lineage order preserved.
-  - `selection-retrieval` — top-K (K = 8) by cosine similarity vs. the
+  - `selection-full-history`: default; byte-identical `context-path` walk.
+  - `selection-recent`: last-N window (N = 16), lineage order preserved.
+  - `selection-retrieval`: top-K (K = 8) by cosine similarity vs. the
     stimulus, falling back to `selection-recent`; **re-sorted into lineage
-    order** (rank for selection, lineage for rendering — see §12).
+    order** (rank for selection, lineage for rendering; see §12).
   - `compile-context-spec` now takes `store`; both provider call sites
     updated; `build-nom.ss` library order fixed (`store`, `retrieve` before
     `context`); `retrieve-tests.ss` added.
   - Two real bugs caught while making this green: `word-bigrams` crashed on
     empty text; I'd used Chez's non-standard `sort` (predicate-first) instead
     of R6RS `list-sort`.
-- **Step 3 — the route `selection` field (`b371558`).** `make-route` gained
+- **Step 3: the route `selection` field (`b371558`).** `make-route` gained
   the optional `selection` field (validated against `known-selections`,
   default `selection-summarized`); `route-selection` accessor exported;
   `compile-context-spec` resolves its default selector from the route field via
@@ -380,7 +380,7 @@ Each step landed green and committed; details in §13 (file inventory).
   `selection`; `datum->entity` backfills it for pre-step route datums;
   `validate-configuration!` (`reducer.sls`) rejects unknown selections on the
   durable config path; the dev route view (`client.sls`) shows the field.
-- **Step 4 — the offline capacity proof (`bd4e159`).** New
+- **Step 4: the offline capacity proof (`bd4e159`).** New
   `scheme/capacity-tests.ss` (5 checks) replicates the BONE-19 shape against a
   real initialized runtime and proves:
 
@@ -391,29 +391,29 @@ Each step landed green and committed; details in §13 (file inventory).
 
   `selection-recent` renders the *same request bytes* at 40 and 80 nodes: the
   prompt is a bounded projection, not an accumulated object. This is the A3
-  thesis proven offline — and it made `TODO.md` §3a item 2 (the offline
+  thesis proven offline, and it made `TODO.md` §3a item 2 (the offline
   `auto14` replication) cheap: no scripted provider or fold drive needed.
 
 ## 12. The review passes (the user's gate, run before and during work)
 
 Two adversarial review subagent passes were run. Findings and resolutions:
 
-### Review 1 — on step 3 (before commit `b371558`)
+### Review 1: on step 3 (before commit `b371558`)
 
-- **Blocking — closed-schema decode break.** Route datums serialized before
+- **Blocking: closed-schema decode break.** Route datums serialized before
   the `selection` field existed would fail the closed-schema check on replay.
   Fixed: `datum->entity` backfills `selection` → `selection-summarized`
   (`domain.sls`); covered by a new `domain-tests` check.
-- **Blocking — silent fallback on the durable config path.** An unknown
+- **Blocking: silent fallback on the durable config path.** An unknown
   `selection` symbol would silently compile as full-history. Fixed two ways:
   `validate-configuration!` rejects unknown selections; `route-selection-selector`
   is strict (ensure + error on fall-through).
-- **Should-fix — route validation ordering.** `compile-context-spec` now
+- **Should-fix: route validation ordering.** `compile-context-spec` now
   validates the route (entity, kind, state) before reading its fields.
 - **Nits.** Equivalence test added (summarized ≡ full-history); `selection`
   added to the developer route-view table.
 
-### Review 2 — on steps 1–3 (after `b371558`)
+### Review 2: on steps 1–3 (after `b371558`)
 
 - **Should-fix (real correctness bug): `selection-retrieval` returned nodes in
   similarity order, but `compile-context-spec` treats the last element of the
@@ -435,14 +435,14 @@ Two adversarial review subagent passes were run. Findings and resolutions:
   soundness (the content hash disambiguates); `selection-summarized` aliasing
   sound until the pre-pass is deleted.
 
-### Review 3 — on this SUMMARY (see §16 for the outcome and this doc's
+### Review 3: on this SUMMARY (see §16 for the outcome and this doc's
 corrections)
 
 A third review pass audited an earlier draft of this document. It confirmed
 nearly every claim against the repo (paper reading, verdict table, prototype,
 design decisions, capacity numbers 93,721/186,201/38,243/57,344, all review
-fixes) and flagged two gaps — the missing BONE-series history and the missing
-`ac883b6` commit entry — plus one miscount on the reviewer's own side (it could
+fixes) and flagged two gaps (the missing BONE-series history and the missing
+`ac883b6` commit entry) plus one miscount on the reviewer's own side (it could
 not run tests; the actual `domain-tests.ss` count is 12). All three were
 addressed: this Part II now carries the BONE series (§5) and the full arc
 (§§4–7), §16 lists the complete commit log, and the domain count was re-verified
@@ -467,12 +467,12 @@ provider conformance 95 · provider cache 30 · architecture 78 · cli (full)
 
 ## 14. Steps 5–6: the deletion (the remaining real work)
 
-**Step 5** — delete the fold scheduling/retry/activation machinery; fold
+**Step 5**: delete the fold scheduling/retry/activation machinery; fold
 becomes a selection that renders an existing summary node, and summary
 *generation* becomes a non-prompt effect (a one-shot provider call), not a
 compaction pre-pass.
 
-**Step 6** — delete `fold-tool`, `fold-protocol-prompt`, `provider-fold-data`,
+**Step 6**: delete `fold-tool`, `fold-protocol-prompt`, `provider-fold-data`,
 and the fold projection descriptor.
 
 What this means concretely:
@@ -493,7 +493,7 @@ What this means concretely:
 - **Demote** `selection-summarized` from an alias of `selection-full-history`
   to a real selection: it reads the existing summary node and renders
   `summary node + post-summary tail`. Summary *generation* survives as a
-  one-shot, non-prompt provider call whose result a selection may render —
+  one-shot, non-prompt provider call whose result a selection may render:
   removing the "fold as asynchronous continuation" stop-the-world coupling
   (BONE-16's hold) at the root. This also deletes BONE-15/17/18/19/20/21 with
   their machinery, because the arithmetic they lived in is gone.
@@ -502,8 +502,8 @@ What this means concretely:
   questions, effects always render via the live relevant-protocol projection,
   never inside a summarised segment), and the byte-exact stable/dynamic split
   (each selection is deterministic given `(store, frame, route)`).
-- **Test migration**: `architecture-tests.ss` (292 fold references — the bulk
-  of the work) — its fold scenarios (selection, activation, retry, gigafold,
+- **Test migration**: `architecture-tests.ss` (292 fold references; the bulk
+  of the work); its fold scenarios (selection, activation, retry, gigafold,
   the BONE-16-shape in-request scenarios) become *selection-function*
   scenarios: each selector renders the correct node-view from the same store,
   and the prompt stays within capacity. `context-tests.ss` (48),
@@ -512,23 +512,23 @@ What this means concretely:
   `cancellation-tests.ss` fold cases are deleted with their machinery.
   `capacity-tests.ss` remains as the capacity regression guard.
 - **Ordering**: each step green. Recommend: (a) demote `selection-summarized`
-  to a real selection while the pre-pass still exists — **done**, and the
+  to a real selection while the pre-pass still exists; **done**, and the
   description here was wrong. "The summary node + tail" means *the newest*
   summary node, which drops every older one; `gigafold?` fires on two or more
   stacked summaries, so that shape is expected, and the discarded summaries are
   compacted history whose raw nodes were already replaced. The byte-identical
   rule is "drop every non-summary node that precedes the newest summary node;
   keep everything else". See `backbone/PROMPT_PROJECTION.md` §7 step 5(a);
-  **(b) — done, and it is not the deletion.** The rule (a) landed reads
+  **(b): done, and it is not the deletion.** The rule (a) landed reads
   *position*, and position is only a proxy for coverage while `activate-fold`
   rebases. The one-shot summary effect appends at the head and rebases
   nothing, so a summary made from nodes 1–5 lands behind nodes 6–8 and the
-  position rule drops all eight — three of them unrecoverable. Deleting the
+  position rule drops all eight: three of them unrecoverable. Deleting the
   scheduler first would have shipped that. `selection-summarized` now drops a
   node when a summary in the path names it in its `provenance`, which is
   byte-identical today (the rebase already removed covered nodes from the
   path) and stays correct without the rebase. §7 step 5(b);
-  **(c) — done, and it is still not the deletion.** `activate-fold` appends
+  **(c): done, and it is still not the deletion.** `activate-fold` appends
   its summary at the head instead of rebasing the tail onto it, which is what
   makes the BONE-16 hold removable and what stops a fold from duplicating an
   active lineage. It also breaks the identity *stored path = rendered view*,
@@ -549,7 +549,7 @@ What this means concretely:
   sweep for dead code (`fold` symbols, `fold-limits` references, `fold?`
   flags) with a whole-program build as the sentinel.
 
-**(d) — done, and it is a halving rather than a removal.** BONE-16 held two
+**(d): done, and it is a halving rather than a removal.** BONE-16 held two
 steps for the whole of a summary's round trip: tool dispatches and non-fold
 turns. The dispatch half existed only because a rebase had to be validated
 against a lineage that had stopped moving, and it is gone -- tools run
@@ -566,7 +566,7 @@ place is a hold aimed at the fold rather than at the session
 room it did not have. It reads `route-selection-selector` now, pinned by a new
 `unbounded` architecture scenario.
 
-**(e) — done as an audit, and the audit reversed the remainder of the plan.**
+**(e): done as an audit, and the audit reversed the remainder of the plan.**
 The dead half of the `fold-request` entity is gone (`compiler` and
 `requested-at-ms`, both written and never read, deleted end to end through the
 `fold-retry` wire datum, now version 2). Everything else survived for a reason
@@ -576,11 +576,11 @@ deterministic refusal; `configuration-generation` is what keeps `deterministic`
 from being a permanent verdict; `anchor` still cuts the summarisation call's
 stable view.
 
-**(f)/(g) — cancelled as deletion inventories.** The step-5/6 deletion lists
+**(f)/(g): cancelled as deletion inventories.** The step-5/6 deletion lists
 above were written when "delete the fold" meant removing a pre-pass with
 stop-the-world coupling, rebase staleness, and a duplicated tail; (a)–(d)
 removed all three by redesign, and every item on the step-6 inventory has a
-live caller in what remains — the weakest scheduled-summary design found so
+live caller in what remains; the weakest scheduled-summary design found so
 far: a durable, paced, operator-visible asynchronous call. The sweep that was
 honestly left is done: `rebase-bytes` is `tail-reserve-bytes` (the admission
 arithmetic was always its real job), `rebase-bound-exceeded` went with the
@@ -590,12 +590,12 @@ routes whose selection declares `summary-capacity`, `selection-full-history`
 no longer declares it, and an unbounded route is refused `context-exhausted`
 by the room check instead of buying summaries that relieve nothing.
 
-**SYNTHESIS §6 item 4 — done.** A graded, after-the-fact judgement is now
+**SYNTHESIS §6 item 4: done.** A graded, after-the-fact judgement is now
 statable: the immutable `assessment` entity (subject, trajectory prefix by
 head-sequence, judge, opaque criteria/score, evidence ref), the
 `record-assessment` command (principal or runtime; a provider adapter is
 refused), `nom assess` / `nom assessments`, and census guards moved on the
-record (entity cardinality 27). Nothing consults one — evidence, never
+record (entity cardinality 27). Nothing consults one: evidence, never
 authority. With items 0–4 landed, what remains of the §6 ordering is item 5's
 future work: sandbox isolation, refinement-typed tools, and
 revisable memory.
@@ -610,29 +610,29 @@ per-BONE record.
 
 **Step 5 was the subject of an interrupted decision point** in an earlier session
 (asked via the ask tool; the tool call was interrupted before the user could
-answer): how to proceed — write the precise call-graph deletion plan first /
+answer): how to proceed; write the precise call-graph deletion plan first /
 proceed deleting now with per-increment review / checkpoint here. All three
 options stand; `PROMPT_PROJECTION.md` §7 steps 5–6 plus §4's inventory are the
 starting material either way.
 
 ## 15. Follow-ups after the deletion (already nom's own stated positions)
 
-1. **Live re-run (`auto15`)** — the still-owed confirmation of BONE-19..21
+1. **Live re-run (`auto15`)**: the still-owed confirmation of BONE-19..21
    fixes; roughly $1 of real credits; needs asking before spending.
-2. **Close the sandbox gap** — `run-process` network isolation is "declared
+2. **Close the sandbox gap**: `run-process` network isolation is "declared
    intent, not enforced isolation" (`README.md`, `backbone/CONTRACT.md` §9);
    Codex-style Landlock/Seccomp is the biggest capability gap against the
    field.
-3. **Choose a strong vocabulary** — the Apperception move: good tool schemas,
+3. **Choose a strong vocabulary** (the Apperception move): good tool schemas,
    workspace context (AGENTS.md-style), effective default prompts; apply
    static refinement types to tool proposals (§9).
-4. **Benchmark capability axes** — cost/task, wall-clock/task, end-to-end
-   success — not replay/crash demos (`TODO.md §2` has not done this).
+4. **Benchmark capability axes**: cost/task, wall-clock/task, end-to-end
+   success, not replay/crash demos (`TODO.md §2` has not done this).
 5. **Revisable, justified memory** and **zero-LLM skill
    reuse** (§9) address the
    "no giga-agent / shared inspectable state" goal and the "$0.21 wc-clone"
    cost problem.
-6. **`fold-limits` versioning** — six→four→three fields; stores written before
+6. **`fold-limits` versioning**: six→four→three fields; stores written before
    a change fail `parse-fold-limits` on replay, loud but unhandled; decide
    deliberately before the first store somebody cares about (moot if the
    deletion removes `fold-limits` entirely).
@@ -719,7 +719,7 @@ way (anything else … will not be represented at all)."
 
 **nom's criterion had a stage too many and a knob too few.** Admissibility is
 not a gate in front of the razor; it *is* the razor's `M_α`. That leaves
-exactly two design knobs — the vocabulary `v` and the situations `S_α` — and
+exactly two design knobs (the vocabulary `v` and the situations `S_α`) and
 weakness is then determined rather than chosen. nom has never written down
 `S_α`. Every one of its suites certifies *conformance* (that the harness does
 what nom said it does); none certifies that a decision **completed a task**. So
@@ -727,7 +727,7 @@ what nom said it does); none certifies that a decision **completed a task**. So
 open-loop.
 
 One cause behind three separately filed problems: `TODO.md` §2 never done (not
-neglect — "success" is not a statement nom can make), the BONE cluster found by
+neglect; "success" is not a statement nom can make), the BONE cluster found by
 reading arithmetic rather than by running (running emitted no outcome to read),
 and A7 undroppable (stalled vs. unfinished is a claim about trajectory quality).
 
@@ -738,8 +738,8 @@ ordering.
 
 Convergent, independent corroboration: Meta-Harness names the harness itself as
 the optimisation target and searches over *exactly* nom's A3 selection seam;
-Cordis ships `ASSUMPTIONS.md` **A2** — everything, including the agent loop, is
-a component `𝔇_Γ × ℰ_Γ` — with four years and 4,000 plugins in production.
+Cordis ships `ASSUMPTIONS.md` **A2** (everything, including the agent loop, is
+a component `𝔇_Γ × ℰ_Γ`) with four years and 4,000 plugins in production.
 
 ## 20. What shipped against it
 
@@ -748,7 +748,7 @@ central claim verified by breaking it and watching a *named* check fail.
 
 | commit | feature |
 |---|---|
-| `2a17068` | **The trajectory projection.** `(nom trajectory)`: the store read as an outcome — causal order plus the three parts an outcome has (what was asked, what was done, what went wrong), which are LaaV's three coding criteria, structural in nom's log and textual everywhere else. Pure, decides nothing, adds no state. |
+| `2a17068` | **The trajectory projection.** `(nom trajectory)`: the store read as an outcome; causal order plus the three parts an outcome has (what was asked, what was done, what went wrong), which are LaaV's three coding criteria, structural in nom's log and textual everywhere else. Pure, decides nothing, adds no state. |
 | `a07e002` | **Vocabulary horizons.** Every closed vocabulary states what it made inexpressible, with cardinality tripwires so adding a symbol fails until someone restates the horizon. `vocabulary-tests.ss`, 27 checks. |
 | `a260610` | **Selection requirements as coeffects.** Cordis's `σ ⊨ d` at nom's seam. |
 | `7cc3799` | **The trajectory walk made logarithmic.** |
@@ -756,7 +756,7 @@ central claim verified by breaking it and watching a *named* check fail.
 
 **Two real defects found, not merely refactors.**
 
-1. `selection-retrieval` given no store returned K nodes in **hash order** —
+1. `selection-retrieval` given no store returned K nodes in **hash order**:
    neither similar nor recent, dropping nodes arbitrarily and able to omit the
    newest node the stimulus split needs. Reads are guarded, so every node
    embedded to `""`, every similarity tied, and the entity-id tie-break decided
@@ -764,7 +764,7 @@ central claim verified by breaking it and watching a *named* check fail.
    it triggers on an absent stimulus or an empty path, never on an absent
    store. Verified against a 12-node lineage; now refused.
 2. `validate-provider-capacity!` levied the *summary* arithmetic on **every**
-   route — BONE-18's refusal applied to configurations that cannot suffer
+   route: BONE-18's refusal applied to configurations that cannot suffer
    BONE-18. Verified: with the gate removed a `selection-recent` route with
    unusable fold bounds is refused at `initialize`; with it, accepted.
 
@@ -780,16 +780,16 @@ shape).
 
 ## 21. Open threads
 
-- **A3 steps 5–6 — delete the fold.** Still the largest committed deletion, and
+- **A3 steps 5–6: delete the fold.** Still the largest committed deletion, and
   now better positioned: `selection-summarized` declares `summary-capacity`, so
   the demotion can be stated rather than assumed. §14's ordering stands.
-- **Record verifier scores against a trajectory as evidence** — the last step
+- **Record verifier scores against a trajectory as evidence**: the last step
   that closes A10's loop. Never as authority: LaaV's own worked case study
   leaves a 23% error rate.
 - **Two unverified review claims worth acting on**, in
   [`research/REVIEW_FINDINGS.md`](research/REVIEW_FINDINGS.md): the
   `invoke-openai!` retry guard re-billing deterministic failures, and
   `installed-mode-at` widening a `0600` file to `0644` on write.
-- **`auto15` live re-run** — still needs approval to spend ~$1 of real credits.
+- **`auto15` live re-run**: still needs approval to spend ~$1 of real credits.
 - The steps 5–6 go/no-go ask from the previous session is superseded: work
   proceeded with a review pass per increment, which is option two.

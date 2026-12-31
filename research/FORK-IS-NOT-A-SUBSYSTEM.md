@@ -30,8 +30,8 @@ process death*.
 A lineage is currently defined as **"the nodes tagged with this lineage"**.
 It should be defined as **"a named position in the node DAG"**.
 
-The node's `lineage` field is a *creation stamp* — which frame this node was
-written into — not a membership claim about which paths may traverse it.
+The node's `lineage` field is a *creation stamp* (which frame this node was
+written into), not a membership claim about which paths may traverse it.
 Two checks confuse the two:
 
 1. `context-path` (context.sls) refuses to walk a node whose `lineage` field
@@ -42,8 +42,8 @@ Two checks confuse the two:
 Both are defensive rather than load-bearing. Every caller of `context-path`
 passes a head that came from `(state-context-head state lineage)`, so the
 check never fires in normal operation; it exists to catch a caller mixing
-two lineages by hand. The real invariants — the node exists, the chain is
-acyclic — are checked separately and stay.
+two lineages by hand. The real invariants (the node exists, the chain is
+acyclic) are checked separately and stay.
 
 Relax those two and a lineage becomes a cursor into a shared DAG. Nothing
 about frames breaks: a delegated child's first node has `parent #f`, so its
@@ -56,9 +56,9 @@ already true and is what makes the relaxation safe.
 
 Compare what already exists:
 
-- `apply-delegation` creates a child cell in a fresh lineage with head `#f`
-  — an empty frame, arguments only.
-- A fork creates a cell in a fresh lineage with head `X` — the frame
+- `apply-delegation` creates a child cell in a fresh lineage with head `#f`:
+  an empty frame, arguments only.
+- A fork creates a cell in a fresh lineage with head `X`: the frame
   inherits everything up to the fork point.
 
 Same operation, parameterized by the starting head. Delegation is the
@@ -67,7 +67,7 @@ Same operation, parameterized by the starting head. Delegation is the
 And one level up, `send-message` has the identical shape, with frame zero
 hardcoded in three places: the `make-work` lineage, the
 `append-context-payloads` lineage, and the compile obligation's lineage.
-Fork is `send-message` with the frame as an argument — which is exactly the
+Fork is `send-message` with the frame as an argument, which is exactly the
 shape the frames change had, one level up, and exactly what the guiding note
 means by a captured free variable.
 
@@ -75,7 +75,7 @@ means by a captured free variable.
 
 - Two `ensure`s relaxed (a deletion).
 - One event, reusing `context-head-changed`, to seed the new frame's head at
-  the fork point. `(context-head-changed L' #f X)` — no new event shape.
+  the fork point. `(context-head-changed L' #f X)`: no new event shape.
 - One principal command that parameterizes what `send-message` hardcodes.
 
 No new entity kind. No new channel. No new subsystem. `workflow-cont` is

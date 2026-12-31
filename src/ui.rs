@@ -442,14 +442,14 @@ fn render_footer(frame: &mut Frame<'_>, app: &App, area: Rect) {
     let (status, colour) = match &app.in_doubt {
         Some(submission) => (
             format!(
-                "{} may already be applied — press u to settle it",
+                "{} may already be applied; press u to settle it",
                 submission.describe()
             ),
             WARNING,
         ),
         None if app.stale => (
             format!(
-                "not current — decisions are disabled; press u to refresh ({})",
+                "not current: decisions are disabled; press u to refresh ({})",
                 app.status.replace('\n', " ")
             ),
             WARNING,

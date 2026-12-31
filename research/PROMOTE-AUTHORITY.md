@@ -44,14 +44,14 @@ log, not things the runtime has to reconstruct. Promotion is then:
 
 > **Require the session's current world to still equal the base the cell
 > forked from. If it does, `git diff BASE CELL_FINAL` applies clean by
-> construction — because the session side has not moved — and the merge is a
+> construction (because the session side has not moved), and the merge is a
 > patch application with no ambiguity. If it does not, the command is refused
 > `session-moved`, and the refusal is a fact, not a pile of rejected hunks.**
 
 This is the same shape as the `expected` precondition on `write-file`, one
 level up: a mutation authorized against an exact statement of what it
 mutates, refused rather than clobbering when the world has moved. The merge
-decision a principal makes is never "which hunks win" — it is "does this
+decision a principal makes is never "which hunks win": it is "does this
 branch's outcome replace the world the session was sitting in," asked only
 when "the world the session was sitting in" is still that world.
 
@@ -61,7 +61,7 @@ none.
 
 ## 2. A cell may be promoted only when it is terminal
 
-The other candidate — promote a running cell — fails on three grounds, and
+The other candidate (promote a running cell) fails on three grounds, and
 the first is enough.
 
 **A running cell has no world to promote.** Its `world` field names where it
@@ -72,14 +72,14 @@ names. `world-datum?` exists precisely to refuse a fingerprint that presents
 itself as a position; promotion of a running cell would mint one.
 
 **The world promoted is the cell's final receipt world, read from the object
-database — never re-observed from the mount.** A mount is disposable and
+database, never re-observed from the mount.** A mount is disposable and
 `release-one-mount!` will `rm -rf` a terminal cell's mount as an ordinary
 drive step; anything that diffs against the mount path races it. The durable
 thing is the tree, retained under `refs/nom/worlds/<oid>`, and the merge reads
 that. The mount need not still exist; the position does.
 
-**A promoted cell is finished.** Promotion is a decision about an *outcome* —
-"this branch won" — and only a terminal cell has one. If a running cell could
+**A promoted cell is finished.** Promotion is a decision about an *outcome*
+("this branch won") and only a terminal cell has one. If a running cell could
 be promoted, it would go on writing into a tree the session has already taken
 the result of, and every later receipt would record a position derived from a
 world the session no longer matches. Requiring the terminal state is what
@@ -97,12 +97,12 @@ The rules a reducer can check purely, and therefore the rules that exist:
 
 - **`principal?`.** Promotion is a principal decision. It is the reconciliation
   of two worlds that both succeeded, and there is no honest automatic form of
-  it — `THREE-FORKS.md` §5.
+  it: `THREE-FORKS.md` §5.
 - **The cell exists, is a `work-attempt`, and carries a world.** Promoting a
   cell that ran in the session's own workspace is a no-op dressed as a merge,
   and the command should say so rather than do it.
-- **The cell is terminal** — §2.
-- **The cell's final world is a position this session's log records** — the
+- **The cell is terminal**: §2.
+- **The cell's final world is a position this session's log records**: the
   same `session-produced-world?` lookup `fork-context` makes, applied to the
   world the merge will read. This is what keeps the bulk write inside the
   effect discipline: every byte the apply lands was put in that tree by an
@@ -116,8 +116,8 @@ transition: `promote` validates what is durable, creates a `promotion` entity
 and a `run-promotion` obligation, and the runtime drive step that picks it up
 observes the session workspace, enforces the base-equality precondition, and
 either applies the diff or reports the refusal. That is the shape
-`validate-fold-candidate` already has — a principal decision whose execution
-needs a runtime observation, delivered back through `deliver` — and the
+`validate-fold-candidate` already has (a principal decision whose execution
+needs a runtime observation, delivered back through `deliver`), and the
 command-algebra horizon's "a new authority path that needs its own validation
 and audit trail" is satisfied by the entity: the promotion is a recorded fact
 with a recorded outcome, whether it lands or not.
@@ -126,7 +126,7 @@ with a recorded outcome, whether it lands or not.
 
 - **Not a git operation on the session's history.** The apply touches the
   worktree and, through the next `world-position` capture, the object database.
-  No commit, no branch, no ref the user did not already have — the same
+  No commit, no branch, no ref the user did not already have: the same
   discipline `world-position` keeps.
 - **Not the end of the world's retention.** `refs/nom/worlds/<oid>` keeps the
   promoted tree collectable-or-not on the existing rule; promotion changes
@@ -140,7 +140,7 @@ with a recorded outcome, whether it lands or not.
 From the review that preceded this note, each with where the implementation
 must respect it:
 
-1. **Read from the object database, never the mount** — the drive loop may
+1. **Read from the object database, never the mount**: the drive loop may
    release the mount between acceptance and execution (§2).
 2. **The apply writes the worktree directly, not through an index.** The
    first implementation seeded a scratch index with `read-tree` and applied
@@ -150,15 +150,15 @@ must respect it:
    `git apply` against the worktree alone: no scratch index to leak into a
    capture, and the staged/unstaged split is not restored (item 5). The next
    `world-position` capture records the result.
-3. **No extra mount slot** — diff the two tree oids directly (`git diff BASE
+3. **No extra mount slot**: diff the two tree oids directly (`git diff BASE
    CELL` needs no checkout); do not materialise the cell tree into the bounded
    mount root.
-4. **Per-pid world index** — the base-equality observation runs in the current
+4. **Per-pid world index**: the base-equality observation runs in the current
    process's index, as `world-position` does; a receipt's world is not
    re-derivable by another process from that index.
-5. **`add -A` collapse is preserved** — promotion restores file contents, not
+5. **`add -A` collapse is preserved**: promotion restores file contents, not
    the session's staged/unstaged distinction, and the receipt should say so.
-6. **The bulk write is justified by the trail, not exempted from it** — the
+6. **The bulk write is justified by the trail, not exempted from it**: the
    merge lands bytes that were each written by an approved effect of the
    promoted cell, and the per-effect receipt worlds are that audit. Promotion
    does not get the hole `WORLD-AUTHORITY.md` §3 closed for mounts; it gets

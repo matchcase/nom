@@ -8,7 +8,7 @@ tests ran into, and this note answers it before the fix:
 *An effect's workspace is a position-bearing workspace. What must a mount
 be, for that to be true?*
 
-The answer is forced by what a world already is — **a mount is a git
+The answer is forced by what a world already is: **a mount is a git
 directory of the source repository, with its own HEAD and index and the
 source's object database, and no worktree registration.** Everything below
 is either the measurement that forces each clause or the alternative it
@@ -26,7 +26,7 @@ mounted world is a plain directory. It has no `.git`.
 `git rev-parse --absolute-git-dir` in the workspace it is given and then
 `add -A` against a private index, `write-tree`, and `update-ref
 refs/nom/worlds/<oid>`. Every mutating effect passes it the workspace it
-ran in — `write-file!` (`tools.sls:1083`), `apply-patch!`
+ran in: `write-file!` (`tools.sls:1083`), `apply-patch!`
 (`tools.sls:1184`), `run-process!` (`tools.sls:1207`). In a mount, nothing
 is a repository, so every one of them records:
 
@@ -63,7 +63,7 @@ fact and no mutating effect was ever run in a mount.
 ## 2. The larger hazard: whose repository does a mount discover?
 
 The absence is only half the problem. Git discovers repositories upward,
-and `cell-mount-root` is `(session-workspace)-nom-worlds` — a sibling of
+and `cell-mount-root` is `(session-workspace)-nom-worlds`: a sibling of
 the session workspace. If the workspace is itself inside some repository
 (a checkout under a monorepo, any project directory under a tracked home),
 then the mount is inside that outer repository, and `world-position` on
@@ -80,7 +80,7 @@ So a git-less mount does not merely fail to record a world where none is
 available. Where a repository *is* available it fabricates a position of
 that repository, including the mount path itself, and retains the ref in
 the wrong object store. The world then names bytes the cell never worked
-on — the exact "fabricated position" `WORLD-AUTHORITY.md` §1 rejects a
+on: the exact "fabricated position" `WORLD-AUTHORITY.md` §1 rejects a
 `world-unavailable` in favour of.
 
 ## 3. The mechanism: a gitdir inside the mount, sharing the source
@@ -93,8 +93,8 @@ files:
     MOUNT/.git/HEAD        the base tree oid
     MOUNT/.git/index       seeded by read-tree, so status is born clean
 
-and the materialisation runs through the mount itself — `git read-tree
-<oid>` then `git checkout-index -a`, with the mount as the workspace —
+and the materialisation runs through the mount itself (`git read-tree
+<oid>` then `git checkout-index -a`, with the mount as the workspace)
 instead of checking out from the source with `--prefix`.
 
 Measured, on a real repository and then through the real code path:
@@ -115,7 +115,7 @@ Each clause is load-bearing:
 
 **`commondir` is what puts objects and refs in the source.** A position
 captured in a mount is usable only if the session's object database holds
-its tree and `refs/nom/worlds/` retains it — that is what `world-mount!`
+its tree and `refs/nom/worlds/` retains it: that is what `world-mount!`
 reads, what `session-produced-world?` looks up, and what promotion
 (`git diff BASE CELL`) reads. It also makes the mount's git identity *the
 source*, so the nested-repository hazard of §2 cannot arise.
@@ -131,7 +131,7 @@ does not have.
 it every file reads as deleted, which poisons `git-state-digest` for every
 precondition. The private per-pid capture index (`world-index-path`,
 `tools.sls:419`) then lands in `MOUNT/.git/` automatically, where `add -A`
-cannot see it and `rm -rf` of the mount removes it — the same property the
+cannot see it and `rm -rf` of the mount removes it: the same property the
 session workspace already relies on.
 
 **No registration.** Nothing is added under `.git/worktrees`, no branch is
@@ -153,7 +153,7 @@ hazard `WORLD-AUTHORITY.md` §3 closed stays closed.
 **`git worktree add` (registered worktree).** This is what the deleted
 prototype (`speculate.sls`) did, and it is the harness nom replaces. It
 requires a commit-ish to check out, writes `.git/worktrees/<name>` the
-source must remember, and cannot be cleaned by `rm -rf` alone — a crashed
+source must remember, and cannot be cleaned by `rm -rf` alone: a crashed
 process leaves a registration behind. A world is a tree with no commit and
 no history, and mounting one must not write anything into the source that a
 delete cannot take back. Rejected.
@@ -167,7 +167,7 @@ by construction, and the identity is the point.
 **`git init` in the mount.** The mount would be a repository, but its own:
 objects would land in the mount's object database, where the source cannot
 mount them, `session-produced-world?` cannot find them, and promotion
-cannot read them — and unmounting would destroy the very blobs a later
+cannot read them, and unmounting would destroy the very blobs a later
 mount of the recorded position needs. A world position is a position *in
 the repository that produced it*; that is what makes it legal at all
 (`WORLD-AUTHORITY.md` §3).
@@ -177,8 +177,8 @@ would make `world-position` work per call site, and leaves everything else
 broken: `run-process` could not run git at all in its own cwd, `git-status`
 and `apply-patch` preconditions still raise, and every future effect would
 have to remember to re-state the source. The mount-local gitdir fixes all
-of them at the one seam that already exists — the workspace is a git
-workspace — and keeps `world-position`'s contract unchanged: it reads the
+of them at the one seam that already exists (the workspace is a git
+workspace) and keeps `world-position`'s contract unchanged: it reads the
 workspace it is given.
 
 **Re-observing the position at promotion time from the mount.**
@@ -205,8 +205,8 @@ the object the log justifies.
 4. **The bound is unaffected.** `.git` is inside a mount; the mount root
    still counts mounts, not their contents.
 5. **A process in a world may now run git.** `commondir` gives it the
-   source's config and refs. The config is the session's own — a tree
-   cannot supply one — and `run-process` is opaque and approval-gated
+   source's config and refs. The config is the session's own (a tree
+   cannot supply one) and `run-process` is opaque and approval-gated
    exactly as before. This is a consequence to record, not a hole to
    close: a world cell can inspect its own tree with git instead of
    failing, and that is what a position-bearing workspace means.
