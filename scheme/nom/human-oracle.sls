@@ -13,7 +13,7 @@
           (nom reducer)
           (nom store))
 
-  ;; ASSUMPTIONS.md A8 as an adapter, not a special case. The question
+  ;; Human-in-the-loop as an oracle adapter, not a special case. The question
   ;; mechanism already proves a human can drive the protocol -- but only as
   ;; a provider OUTCOME, which can ask and never act. This adapter makes the
   ;; human the oracle itself: dispatched like any provider, reading one line

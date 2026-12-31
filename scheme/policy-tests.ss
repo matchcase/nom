@@ -557,8 +557,8 @@
              (>= 150000 (route-turn-limit shipped-route)))
        '(128340 #t))
 
-;; The route selection field (A3 step 3). Defaults to selection-summarized; an
-;; explicit symbol is stored; an unknown symbol is refused at construction.
+;; Route `selection' field: defaults to `selection-summarized', stores explicit
+;; known symbols, and rejects unknown symbols at construction.
 (check 'route-selection-default
        (route-selection route)
        'selection-summarized)

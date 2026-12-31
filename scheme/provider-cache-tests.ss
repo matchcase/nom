@@ -669,19 +669,15 @@
        (capacity-refusal
         "wide-rebase" (make-fold-limits 2000 500 88000) 1024)
        "summary/tail-reserve bound cannot fit beside static context")
-;; BONE-21. Generous bounds, envelopes that fit with room, split window
-;; satisfied -- `policy-tests` proves each of those separately for this exact
-;; shape -- and a source bound that stops 13332 bytes short of the first
-;; protocol-closed node it could split at. A route like this starts, runs, and
-;; reports nothing foldable for the rest of its life.
+;; Source bound too small to reach the first protocol-closed split point:
+;; envelopes fit and split-window arithmetic passes, yet the source bound stops
+;; 13332 bytes short of the first foldable node.
 (check 'source-bound-that-cannot-reach-the-first-split-point
        (capacity-refusal
         "unreachable-split" (make-fold-limits 100000 10000 250000) 20000)
        "fold source bound cannot reach the first split point")
-;; BONE-18. Bounds that fit their window and reach a split point, and still sum
-;; to less than the history the route can accumulate: 50000 against the 50515
-;; the ceiling and two turns need. Some history closing in the wrong two places
-;; would have no legal split anywhere.
+;; Fold bounds whose sum (50000) is smaller than the history ceiling plus two
+;; turns (50515), leaving reachable histories with no legal split point.
 (check 'bounds-that-admit-a-history-with-no-legal-split
        (capacity-refusal
         "no-legal-split" (make-fold-limits 30000 1000 20000) 1024)

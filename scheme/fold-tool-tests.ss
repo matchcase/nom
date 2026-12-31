@@ -109,7 +109,7 @@
 ;; The file-operation block appended to a fold summary is bounded by what is
 ;; left of the candidate limit after the model's own bytes: paths are added
 ;; until they no longer fit, then the tags are closed, and a section whose
-;; tags alone do not fit is omitted. research/FOLD-FILE-OPERATIONS.md.
+;; tags alone do not fit is omitted.
 
 (define (byte-length text)
   (bytevector-length (string->utf8 text)))

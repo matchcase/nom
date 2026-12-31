@@ -6,7 +6,3 @@
 # Local provider credentials. Never committed.
 .env
 /bench/run/
-
-# Scratch output from local CLI checks.
-/leased-*.out
-/swapped.log

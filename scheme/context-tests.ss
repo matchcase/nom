@@ -147,17 +147,9 @@
           50 limits)))
        203)
 
-;; The other half of that partition is gone with the thing it bounded. A fold
-;; selected before those two hundred nodes arrived used to have to rebase every
-;; one of them onto its summary, and their bytes -- not their number -- decided
-;; whether that was affordable. A count bound here refused every fold of a live
-;; session whose tail ran to 41 nodes and 93 kilobytes against bounds of 16
-;; nodes and 152 kilobytes.
-;;
-;; Since step 5(c) activation appends instead of rebasing, so there is no tail
-;; to be too large for anything. Both of these are valid now, and the second
-;; one is the check that says so: a source whose tail overruns the old
-;; tail-reserve allowance by 800 bytes is folded rather than refused.
+;; Fold activation appends the summary at the head without rebasing the tail,
+;; so neither a large node count nor a long byte tail behind the selected
+;; source invalidates fold validation.
 (check 'a-tail-does-not-refuse-a-fold-by-how-many-nodes-carry-its-bytes
        (car (validate-fold-source many-state source))
        'valid)
@@ -276,10 +268,8 @@
    (artifact-ref-length (ref "summary"))))
 (check 'activation-tag (car activation) 'activated)
 
-;; Capturing a source before a fresh descendant arrives is what used to
-;; exercise exact-path validation and ordered rebasing. Since step 5(c) it
-;; exercises the opposite: nothing is rebased, the descendant stays where it
-;; is, and the summary is appended at the head behind it.
+;; When a fresh descendant arrives after source selection, fold activation
+;; leaves the descendant in place and appends the summary at the head behind it.
 (define tail-node
   (make-context-node
    "lineage:main" (entity-id node3) 'user-message (ref "four")
@@ -501,9 +491,8 @@
         (fold-source-nodes recursive-source))
        #t)
 
-;; The selection seam (A3 step 1): compile-context-spec takes an optional
-;; selection function defaulting to the full lineage. A custom selection is
-;; honored.
+;; `compile-context-spec' accepts an optional selection procedure and honors
+;; custom selections.
 (define selection-route-policy
   (make-context-policy "context:selection" 32768 1 2 limits))
 (define provider-adapter
@@ -546,9 +535,8 @@
             (list (car (context-path state lineage head)))))
          4))
        1)
-;; `selection-summarized` (the default) and `selection-full-history` must render
-;; byte-identical node-views until step 5 deletes the fold pre-pass: both walk
-;; the lineage exactly as the reducer left it.
+;; On an unfolded lineage, `selection-summarized' and `selection-full-history'
+;; render identical node views.
 (define full-history-route
   (make-route
    "route:selection-full"
@@ -578,16 +566,9 @@
         4))
 
 ;; ---------------------------------------------------------------------------
-;; `selection-summarized` is a real selection (A3 step 5, increment (a))
-;;
-;; It was an alias of `selection-full-history`. Stating it as its own function
-;; is what makes the fold pre-pass deletable: afterwards, removing the pre-pass
-;; changes one definition instead of changing what every route naming
-;; `selection-summarized` means.
-;;
-;; The rule is "drop every non-summary node that precedes the newest summary
-;; node; keep everything else", and the two checks below are the two halves of
-;; why it is that and not the simpler thing.
+;; Provenance-based filtering in `selection-summarized':
+;; A fold hides only nodes listed in its provenance; nodes arriving after or
+;; concurrently with fold generation remain visible.
 
 (define (view-of state route)
   ;; Index 4 is the rendered node view: `(context-segment ID KIND ...)` datums,
@@ -602,13 +583,8 @@
 
 (define summarized-route test-route)   ; its selection defaults to summarized
 
-;; Half one: the store keeps everything and the view keeps what no summary has
-;; absorbed. Before step 5(c) these were the same list -- the rebase took a
-;; covered node off the path, so the raw walk *was* the rendered view and
-;; `selection-summarized` had nothing left to drop. That equality was the
-;; property this file asserted, and (c) is where it stops holding: the two
-;; selections have genuinely parted company on every folded lineage now, not
-;; only on the shapes a one-shot effect would produce.
+;; The stored lineage keeps every raw node (`selection-full-history') while
+;; `selection-summarized' omits nodes covered by summary provenance.
 (check 'state5-keeps-every-node-it-ever-had
        (map (lambda (n) (entity-field n 'segment-kind))
             (context-path state5 "lineage:main"
@@ -636,8 +612,8 @@
             (entity-field summary 'provenance))
        '(#t #t #t))
 
-;; ...and this is the check that PROMPT_PROJECTION.md §7 step 5's description
-;; would fail. "Render the existing summary node and the post-summary tail"
+;; Verify that naive "newest summary plus tail" selection would fail here.
+;; "Render the existing summary node and the post-summary tail"
 ;; keeps one node of the rendered three and discards two, and what it discards
 ;; is the compacted history of everything before them -- not recoverable as
 ;; history, because the raw nodes those summaries stood for are no longer
@@ -689,11 +665,9 @@
        (entity-field mid-summary 'provenance)
        (list (entity-id node1) (entity-id node2)))
 
-;; The two nodes it absorbed are dropped; `node3`, which it never read, is
-;; kept. Under the position rule this selection carried until step 5(b) --
-;; "drop every non-summary node preceding the newest summary" -- `node3` is
-;; dropped too, and nothing in the store can recover it, because no summary
-;; ever stood for it. That is the regression the deletion would have shipped.
+;; Provenance-based coverage drops `node1' and `node2' (listed in
+;; `mid-summary' provenance) while keeping `node3' (never read by the summary).
+;; A naive position-based rule would silently drop `node3'.
 (check 'summarized-drops-what-a-summary-absorbed
        (view-of state-after summarized-route)
        (list (entity-id node3) (entity-id mid-summary)
@@ -807,7 +781,7 @@
 ;; A node authored by a cell whose environment holds a retracted assumption is
 ;; stale, on the same `author' link the negative-attempt cascade uses: the
 ;; premise is the position, the author is the cell, the environment is the
-;; join. research/ASSUMPTION-AUTHORITY.md section 4.
+;; join.
 
 (define retracted-premise
   (make-entity 'assumption "assumption:retracted" 0 'retracted
@@ -1069,7 +1043,6 @@
 ;; A fold's file-operation lists come from the validated effect footprints of
 ;; the nodes it covers, and from the provenance of any summary node it covers
 ;; -- so the sets accumulate across folds without storing anything new.
-;; research/FOLD-FILE-OPERATIONS.md.
 
 (define (file-effect id reads writes)
   (make-entity 'effect-attempt id 0 'observed

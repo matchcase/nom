@@ -375,7 +375,6 @@
 ;; `git-state-digest` above proves a world has not moved and cannot name or
 ;; rebuild it: every part it observes, the tree oid included, is reduced to a
 ;; sha256 before it is returned. A second future needs the other thing.
-;; research/WORLD-AUTHORITY.md.
 (define world-repo (string-append workspace "-world"))
 (mkdir world-repo)
 (define (in-world-repo argv)
@@ -515,7 +514,7 @@
 ;; `world-position' on that mount, and before the gitdir existed every
 ;; receipt from a forked cell recorded `(world-unavailable
 ;; not-a-git-workspace)'. A clean mount must capture back to exactly the
-;; position it was made from. research/MOUNT-CAPTURE.md.
+;; position it was made from.
 (check 'a-mount-captures-back-to-the-world-it-holds
        (world-position store (string-append mount-root "/one"))
        latest-world)
@@ -587,8 +586,7 @@
 
 ;; --- a cell runs in its own world ----------------------------------------
 ;;
-;; The failure this is aimed at, named in research/WORLD-AUTHORITY.md before
-;; the code existed: a path check that still closes over the session's
+;; The failure this prevents: a path check that still closes over the session's
 ;; workspace passes every test in a single-world session and confines nothing
 ;; in a forked one. So the question is not whether a mount can be made -- that
 ;; is checked above -- but whether the ONE function that decides where an
@@ -734,7 +732,7 @@
 ;; A mutating effect in a world records the world it left. This is the
 ;; receipt `cell-final-receipt-world' reads and promotion lands; before the
 ;; mount carried a gitdir it said `(world-unavailable not-a-git-workspace)'
-;; for every forked cell. research/MOUNT-CAPTURE.md.
+;; for every forked cell.
 (let-values ([(state effect-id)
               (state-with-cell-tool
                "world-write" session-world 'run-process
@@ -849,7 +847,7 @@
 ;; outer repository. Git discovers repositories upward, and before the mount
 ;; carried its own gitdir, `world-position' on the mount recorded the OUTER
 ;; repository: its tree (with the mount as a path inside it) and its refs.
-;; research/MOUNT-CAPTURE.md section 2, and this is its break-test.
+;; This is the regression test for mount gitdir isolation.
 (define outer-root (string-append workspace "-outer"))
 (mkdir outer-root)
 (define (in-outer argv)
@@ -937,7 +935,6 @@
 ;; a tree with no ancestry, so there is no merge-base to consult, and the
 ;; rule is that the session's world must still equal the base the cell
 ;; forked from -- then `diff BASE CELL' applies clean by construction.
-;; research/PROMOTE-AUTHORITY.md section 1.
 (define promotion-repo (string-append workspace "-promotion"))
 (mkdir promotion-repo)
 (define (in-promotion argv)

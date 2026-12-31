@@ -63,7 +63,6 @@
   ;; workspace, unchanged. A cell that names a world gets a mount of it, made
   ;; on first use and named for the cell, so the cell's effects all land in
   ;; the same tree and two cells never share one.
-  ;; research/WORLD-AUTHORITY.md §4.
   (define (cell-mount-root state)
     (string-append (session-workspace state) "-nom-worlds"))
 
@@ -386,8 +385,7 @@
   ;; `git-state' hashes every part it observes -- the tree oid included -- so
   ;; it can prove the world has not moved and cannot rebuild it or even name
   ;; the tree it saw. That is right for a precondition and useless for a
-  ;; second future: you cannot mount a digest. See
-  ;; research/WORLD-AUTHORITY.md.
+  ;; second future: you cannot mount a digest.
   ;;
   ;; A world is ONE tree oid. `git add -A` against a private index stages
   ;; tracked modifications and untracked files alike, writing every blob into
@@ -477,7 +475,7 @@
   ;;
   ;; `dynamic-wind` is not the fork primitive: it is what materialises a
   ;; position and tears it down, and it belongs beneath the fork with the
-  ;; process runner. This is that materialisation. research/THREE-FORKS.md.
+  ;; process runner. This is that materialisation.
   ;;
   ;; A mount is disposable by construction -- the position is the durable
   ;; thing, and a mount can be thrown away and made again from it. That is why
@@ -557,7 +555,6 @@
   ;; the source's common directory and the base tree for HEAD. That is what
   ;; makes a mount a POSITION-BEARING workspace -- `world-position', and so
   ;; every mutating effect that records one, reads the workspace it ran in.
-  ;; research/MOUNT-CAPTURE.md.
   ;;
   ;; The layout is the one git itself gives a linked worktree -- `commondir'
   ;; is how objects and refs are shared -- minus the registration under
@@ -653,10 +650,9 @@
   ;; Promotion is a base-checked apply, not a merge: a world is a write-tree
   ;; snapshot with no ancestry, so there is no merge-base a three-way merge
   ;; could consult, and a two-way endpoint diff would land the session's own
-  ;; drift as a revert. The rule is the one research/PROMOTE-AUTHORITY.md §1
-  ;; states: require the session's current world to still equal the base the
-  ;; cell forked from, and the diff BASE -> CELL then applies clean by
-  ;; construction. If the session has moved the answer is a refusal, not a
+  ;; drift as a revert. The rule is to require the session's current world to
+  ;; still equal the base the cell forked from, so the diff BASE -> CELL then
+  ;; applies clean by construction. If the session has moved the answer is a refusal, not a
   ;; conflict.
   ;;
   ;; Everything here reads the two trees from the object database and applies
@@ -705,8 +701,7 @@
           ;; database, and `git apply' writes the worktree alone. There is
           ;; no scratch index: `apply --index' wants a stat cache that a
           ;; `read-tree'-seeded index does not have, and promotion restores
-          ;; file contents, not the staged/unstaged split
-          ;; (research/PROMOTE-AUTHORITY.md section 5, constraint 5). The
+          ;; file contents, not the staged/unstaged split. The
           ;; next `world-position' capture is what records the result.
           (let* ([diff
                   (run-git

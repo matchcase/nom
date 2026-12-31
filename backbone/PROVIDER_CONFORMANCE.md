@@ -37,10 +37,9 @@ The `openai-chat-v1` contract is grounded in:
 - the official [DeepSeek context-cache
   guide](https://api-docs.deepseek.com/guides/kv_cache), which identifies hits
   and misses as the two input cache classes;
-- the live observations recorded in `NOTES_FROM_A_VISITOR.md`: DeepSeek
-  returned multiple calls despite `parallel_tool_calls: false`, a weaker model
-  omitted required write arguments, and the endpoint emitted both cached-token
-  and hit/miss telemetry;
+- live provider observations: DeepSeek returned multiple calls despite
+  `parallel_tool_calls: false`, weaker models omitted required write arguments,
+  and endpoints emitted both cached-token and hit/miss telemetry;
 - a live [OpenCode Go](https://opencode.ai/docs/go/) GLM-5.2 check on
   2026-07-28. Across two isolated runs, the endpoint alternated between exact
   `prompt_tokens_details.cached_tokens` and null/absent cache details, returned

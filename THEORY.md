@@ -9,13 +9,16 @@ executable boundary is specified in
 [`backbone/CONTRACT.md`](backbone/CONTRACT.md); this report explains why that
 boundary has its present shape.
 
-The user interface is intentionally out of scope except where the core must
-expose information that a client interface needs. In particular, the core
-must support chat and work projections, approvals, questions, cancellation, and
-inspectable cost and cache state without depending on Ratatui or any other
-rendering library. Emoji reactions and token-by-token presentation have no
-durable semantic force and remain client concerns unless evidence shows that
-they need a new command or event.
+The user interface sits outside the headless backbone's semantic authority
+boundary: the repository ships a two-pane Ratatui TUI (`src/`) alongside the
+CLI, and both consume projections over the same durable session store without
+giving any rendering library authority over state. The core exposes chat and
+work projections, approvals, questions, cancellation, and inspectable cost and
+cache state without depending on Ratatui or any other UI crate. Token-by-token
+streaming presentation remains a client concern, while emoji reactions are
+stored as durable relationship metadata (`react`/`unreact`) so every client and
+replay sees the same chat view, without granting tool, approval, or policy
+authority.
 
 The design has two complementary inspirations. Its stronger formal inspiration
 is continuation-passing style (CPS): the remainder of a computation is made
@@ -91,8 +94,9 @@ reducer tests require neither network nor repository effects.
 Chez Scheme is the selected backbone language. The completed language
 experiment is preserved in repository history rather than maintained as a
 second build. The consumer bundle carries Petite and the compiled application,
-so users do not install Chez. The eventual UI may use Rust, Scheme, or another
-suitable client language; UI language is not a backbone criterion. Release
+so users do not install Chez. The shipped two-pane TUI is written in
+Rust/Ratatui, though any client consuming the same boundary could use another
+language; UI language is not a backbone criterion. Release
 support remains target-specific: the current authority adapter is POSIX and
 does not infer Windows support merely because Chez itself runs there.
 
@@ -164,7 +168,7 @@ optimize the physical request while preserving the same logical semantics.
 
 ### 1.9 Inspectability
 
-The eventual UI must be able to answer:
+Any client UI must be able to answer:
 
 - What is `nom` doing?
 - Which user message or event caused this work?
@@ -920,8 +924,8 @@ But because the queue is a field rather than a record:
 
 Making the queue a record would put it in the projection, give it a closure
 condition, and let `validate-projection` reject a terminated attempt that still
-owns queued calls. That is the repair, and it has not been made. Meanwhile the
-honest statement of 17.4 is the one given there.
+owns queued calls. Until that change is made, invariant 17.4 covers opened
+proposals rather than queued ones.
 
 Durability provides:
 
@@ -1263,12 +1267,11 @@ absent from the projection, which is the dangerous direction: `protocol-entity?`
 returns false, the entity is never active, and nothing anywhere reports it. A
 kind present in `protocol-kinds` but missing a closure case falls to
 `terminal-protocol-state?`'s `else #f` and is never terminal, so it accumulates
-in the projection forever: wasteful and visible. An earlier version of this
-document claimed an exhaustiveness/property test enforced the coverage; no such
-test exists, and the check that would close the dangerous direction is a
-straightforward one: assert that the schema table's kinds partition exactly
-into `protocol-kinds` and a named exclusion list, so adding a kind to the
-schema forces a decision about which side it is on.
+in the projection forever: wasteful and visible. No exhaustiveness test
+currently enforces that the schema table's kinds partition exactly into
+`protocol-kinds` and a named exclusion list; adding one would close the
+dangerous omission path by forcing every new schema kind to declare which side
+it belongs to.
 
 That global projection is authoritative state, not a prompt injected into every
 model call. `compile_context` derives a `RelevantProtocolView` for the current
@@ -1285,9 +1288,9 @@ The selection policy is currently one rule: an active protocol entity is
 relevant to a request when it belongs to the same scope. `entity-scope`
 resolves a verification through its request and a workflow continuation through
 its attempt, and reads a `scope` field otherwise; `relevant-protocol-view`
-keeps the entities whose resolved scope matches by string equality. It is not
-the transitive closure over ownership, causality, await targets, and
-conflict-relevant footprints that a previous version of this section described.
+keeps the entities whose resolved scope matches by string equality, rather than
+computing a transitive closure over ownership, causality, await targets, and
+conflict-relevant footprints.
 That distinction costs nothing in safety, and the direction matters: scope
 equality is *coarser* than the closure, so it can only include records the
 closure would have dropped, never drop one the closure would have kept. What it
@@ -1338,7 +1341,11 @@ message in role delimiters and re-renders the tool bundle into its format,
 adding control tokens that appear in no serialization `nom` produces.
 
 The claim to make is therefore the narrower one: this is a capacity measure
-over compiled content, not an upper bound on billed tokens. It cannot admit a
+over compiled content, not an upper bound on billed tokens. The default
+`NOM_CONTEXT_WINDOW` of 400,000 serialized bytes corresponded to roughly
+110,000 tokens on one measured DeepSeek request; token density varies with the
+tokenizer and workload, so callers requiring a strict model-context limit
+should configure a smaller byte budget. This measure cannot admit a
 request that a fallible `bytes / 4` estimate would have admitted optimistically,
 and it folds earlier than a provider tokenizer would on the content itself. The
 envelope and templating overhead are bounded in practice (near-constant per
@@ -1678,10 +1685,9 @@ tool in `default-rules` retrieves a lineage node or reads an artifact by
 digest, so a work unit reading a folded summary cannot check it against its
 sources. An operator has `nom events` and `nom context`, which show event
 payloads and the compiled view, but no artifact-by-digest read, so even manual
-verification stops at the reference. Until a retrieval tool exists, "supported
-by raw-history retrieval" describes an intended design and not a property of
-the running system, and the honest claim is narrower: a fold's *coverage* is
-verifiable, its *content* is not.
+verification stops at the reference. Until a retrieval tool exists, raw
+provenance preserves the ability to verify a fold's *coverage*, while its
+*content* is not automatically verified by work units.
 
 For recursive gigafolding this gap compounds. There is an operational argument
 (each level is the same transition with the same invariants) and no error
@@ -2290,9 +2296,9 @@ arguments, resolved effects, and containment are what the digest actually
 binds. A prompt that shows the first while gating the second inverts the
 architecture at the last step: the human authorizes a value they were never
 shown, using evidence supplied by the party whose authority is in question.
-This is not hypothetical: it is what the approval projection did before
-SEC-3, and it is what made the `.git` attack of SEC-1 practical rather than
-theoretical.
+Without projecting the runtime's own normalized path and resolved effects, a
+raw model proposal can obscure sensitive targets such as `.git` paths behind an
+innocuous summary.
 
 So the projection that reaches an approving human must satisfy:
 
@@ -2309,9 +2315,9 @@ So the projection that reaches an approving human must satisfy:
 grant is possible. What remains unmodelled is the human side of the loop:
 `nom` has no notion of approval fatigue, no rate limit on how many approvals a
 single provider turn may request, and no way to express that a person approved
-one instance of a pattern rather than the pattern itself. The mechanism can
-guarantee that the person saw the authoritative value. It cannot guarantee
-they read it, and the theory should not pretend otherwise.
+one instance of a pattern rather than the pattern itself. The mechanism
+guarantees that the person saw the authoritative value, not that they read and
+understood it.
 
 ### 11.10 Limits of the guarantee
 
@@ -2407,19 +2413,18 @@ the parent and everything already spent on its siblings. Division is therefore
 a cost-versus-reliability tradeoff whose reliability side is monotonically
 worse as `n` grows, and section 13's admission test has no term for it.
 
-`nom` does not model this and should not pretend to: `p` is not a quantity the
-runtime can know in advance, which is precisely why routing is static here and
-learned routing is deferred until measurements exist. But the measurements the
-runtime already records (verification outcome per request, terminal reason,
-and reserved-versus-settled exposure) are enough to estimate joint success
-rate per child count after the fact, and that is the number a learned policy
-would need. Two things follow for the current design. First, the honest framing
-of the maximum-ratio check is that it bounds the cost of a split, not that it
-justifies one. Second, the all-or-nothing join is a choice rather than a
-consequence: a partial-success join that released with the children that
-succeeded, and let the parent decide, would trade the reliability cliff for a
-harder synthesis contract. Neither is modelled, and the reliability cost should
-not be invisible in the meantime.
+`nom` does not model `p` because per-attempt success probability is unknown in
+advance, which is why routing stays static until measurements exist. The
+measurements the runtime already records (verification outcome per request,
+terminal reason, and reserved-versus-settled exposure) are enough to estimate
+joint success rate per child count after the fact, which is what a learned
+policy would need. Two consequences follow for the current design. First, the
+maximum-ratio check bounds the cost of a split rather than proving a split is
+worthwhile. Second, the all-or-nothing join is a design choice rather than a
+necessity: a partial-success join that released with the children that
+succeeded and let the parent decide would trade the reliability cliff for a
+harder synthesis contract. Neither is implemented yet, and the reliability
+tradeoff remains explicit.
 
 ## 14. Storage and replay
 
@@ -2645,14 +2650,24 @@ HTTP/transport failure selects `Failed`; confirmed cancellation selects
 `CancelledBeforeStart` or `CancelledAfterStart`; an unobserved started attempt
 selects `Lost`.
 
-There is no adapter-local retry. Each provider attempt is single-shot, and an
-ordinary work-provider failure, cancellation, or loss closes its owner through
-an explicit typed terminal outcome. Fold generation is the one bounded retry
-case because permanent compaction failure would eventually destroy session
-liveness: transient fold failure may schedule two new fold/provider attempts
-with recorded backoff; deterministic or exhausted failure exposes an explicit
-principal retry command. Every retry has a new fold ID, provider attempt,
-reservation, attempt number, configuration generation, and durable transition.
+Each durable `ProviderAttempt` is single-shot in the reducer: once started, it
+reaches one terminal outcome, and an ordinary work-provider failure,
+cancellation, or loss closes its owner through an explicit typed terminal
+outcome rather than spawning another durable work attempt. Inside the live
+OpenAI HTTP transport adapter, transient pre-completion wire errors and
+retryable HTTP statuses (`408`, `429`, and `5xx` except `501`/`505`) may be
+retried within that single attempt up to `NOM_PROVIDER_MAX_ATTEMPTS` total
+attempts (default `3`; `1` disables transport retries) with jittered backoff
+(`NOM_PROVIDER_RETRY_BASE_MS`, honoring `Retry-After` up to 60 seconds).
+Cancellations, oversized responses, deterministic `4xx` errors, and post-POST
+processing failures are never retried, and only the deciding response is
+published as durable evidence. Fold generation additionally has a bounded
+durable retry machine in the reducer because permanent compaction failure would
+eventually destroy session liveness: transient fold failure may schedule two
+new fold/provider attempts with recorded backoff; deterministic or exhausted
+failure exposes an explicit principal retry command. Every durable fold retry
+has a new fold ID, provider attempt, reservation, attempt number, configuration
+generation, and durable transition.
 
 Completed, failed, cancelled, watchdog-lost, and recovery-lost inputs
 compare-and-swap the same provider attempt. Exactly one terminal branch wins. A
@@ -2734,8 +2749,8 @@ genuinely different boundary.
 The architecture does not force one host language. CPS makes Scheme an obvious
 candidate, while typed authority, deployment, and systems integration make Rust
 an obvious candidate. The project chose against the backbone's actual
-requirements rather than aesthetic alignment alone. The eventual UI is a
-replaceable projection and should carry little weight in this choice.
+requirements rather than aesthetic alignment alone. The UI is a
+replaceable projection and carried little weight in this choice.
 
 Maintainer preference is one of those requirements. The hardest and most novel
 part of `nom` is its control and context model. A language that lets the primary
@@ -3748,9 +3763,10 @@ placeholders inside the current architecture:
   representative long coding histories before adding SQLite snapshots,
   external blob storage, retention, or secondary indexes. Each optimization
   must preserve replay and raw fold provenance.
-- Test the two-pane chat/work projection with users. Reactions, streaming
-  presentation, and terminal ergonomics belong to that client, while commands,
-  approvals, cancellation, and semantic events remain in the backbone.
+- Test the two-pane chat/work projection with users. Reaction rendering,
+  streaming presentation, and terminal ergonomics belong to that client, while
+  durable reaction metadata, commands, approvals, cancellation, and semantic
+  events remain in the backbone.
 
 ## 22. Design litmus tests
 
@@ -3795,6 +3811,7 @@ validation, policy, containment, durable attempt state, and bounded cost
 reservations ensure that model proposals gain effects only through explicit
 authority.
 
-If these boundaries are correct, the eventual UI is a consumer rather than an
-architectural dependency: the chat view presents the one coherent relationship,
-and the work view presents the inspectable activity that sustains it.
+With these boundaries, the UI (including the shipped Ratatui client) remains a
+consumer rather than an architectural dependency: the chat view presents the
+one coherent relationship, and the work view presents the inspectable activity
+that sustains it.

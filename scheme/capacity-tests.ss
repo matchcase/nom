@@ -24,9 +24,9 @@
   '(provider-adapter
     "provider:fake" "provider:fake:v1" "deployment:local" "configuration:test"))
 
-;; The BONE-19 shape: a context window big enough that the fold byte bounds sit
-;; comfortably under half, but a history that accumulates many nodes. The fold
-;; arithmetic refuses on node counts; a bounded selection does not care.
+;; Context window large enough that the fold byte bounds sit well under half
+;; while history accumulates many nodes; bounded selections remain unaffected
+;; by fold-bound constraints.
 (define context-policy
   (make-context-policy
    "context:capacity" 65536 1 2 (make-fold-limits 40000 20000 6000)))
@@ -129,8 +129,8 @@
 ;;
 ;; The summary arithmetic is a coeffect of `selection-summarized' and of
 ;; nothing else. A route that renders a bounded window never compacts its own
-;; history, so refusing it for fold bounds under which no legal split exists is
-;; BONE-18's refusal levied on a configuration that cannot suffer BONE-18.
+;; history, so it must not be refused for fold bounds under which no legal
+;; split exists.
 ;;
 ;; Both routes below carry the same unusable summary bounds. The one that
 ;; promises to summarise must still be refused; the one that does not must be
@@ -165,24 +165,13 @@
     (close-store! target)
     result))
 
-;; Every selection, not a chosen two. Testing only `selection-recent` against
-;; `selection-summarized` is what let the first version of this gate ship with
-;; `selection-full-history` exempt -- and at the time `route-selection-selector`
-;; mapped full-history and summarized to the *identical* procedure, so the
-;; exempted route was byte-for-byte the refused one. A table over
-;; `known-selections` cannot have that hole: a new selection must state which
-;; side it is on.
-;;
-;; They are distinct procedures since A3 step 5(a) and render differently since
-;; 5(c) -- full-history keeps what a summary covers, summarized drops it -- so
-;; the byte-for-byte coincidence is gone, and the declaration follows the
-;; render: a fold shrinks the summarized view and cannot shrink the
-;; full-history one, so only the selection a summary relieves owes the
-;; arithmetic that pays for summaries. A full-history route is admitted
-;; whatever its fold bounds say, is never folded for
-;; (`pending-fold-pressure` skips routes with no `summary-capacity`
-;; declaration), and is stopped by the room check refusing `context-exhausted`
-;; against the bytes it actually renders. See `research/REVIEW_FINDINGS.md`.
+;; Exhaustive expectation table over `known-selections': every selection must
+;; declare whether it requires `summary-capacity'. Only `selection-summarized'
+;; drops covered nodes so folding shrinks its rendered view; the other
+;; selections (`selection-full-history', `selection-recent', and
+;; `selection-retrieval') are admitted regardless of fold bounds, are not
+;; scheduled for folding, and are bounded directly by `context-exhausted'
+;; against the bytes they render.
 (define selection-owes-summary-capacity
   '((selection-full-history . #f)
     (selection-recent . #f)

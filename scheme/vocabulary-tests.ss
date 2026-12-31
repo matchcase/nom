@@ -193,9 +193,9 @@
 ;; store and a route exist to compile each selection for real.
 
 ;; ---------------------------------------------------------------------------
-;; The unknown-state audit (ASSUMPTIONS.md A10.1)
+;; The unknown-state audit
 ;;
-;; A10.1 found nom storing absence of evidence as a pass: `verification` has no
+;; Storing absence of evidence as a pass is dangerous: `verification` has no
 ;; state meaning "closed without being checked", so `make-default-verifier`
 ;; answers `(verification-contract none)` with `passed`, and every uncontracted
 ;; request in every store rests in a success state.
@@ -239,7 +239,7 @@
             await join proposal approval authorization context-node pin fold-request
             ;; A premise and the position that holds it: held/retracted is a
             ;; lifecycle, and an environment is a single immutable state like
-            ;; usage and receipt. research/ASSUMPTION-AUTHORITY.md.
+            ;; usage and receipt.
             assumption environment
             ;; A promotion is nom's own decision, driven through requested ->
             ;; landed/refused by the obligation it opens -- a lifecycle, not an

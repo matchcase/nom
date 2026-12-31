@@ -111,8 +111,7 @@ test-package: package-nom
 release-smoke: package-nom
 	./scripts/release-smoke.sh "$$(pwd)/dist/nom"
 
-# Emacs scheme-mode is the formatter. The tree was normalised in one
-# deliberate commit (c2ac8be); `make indent' rewrites files, and
+# Emacs scheme-mode is the formatter. `make indent' rewrites files, and
 # `indent-check' verifies without writing and is part of smoke and test.
 # CI installs emacs-nox for the backbone job, which runs smoke.
 indent:

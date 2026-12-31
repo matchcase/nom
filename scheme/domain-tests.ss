@@ -138,9 +138,9 @@
   (apply-batch state1 batch1)
   (error 'domain-tests "duplicate batch was accepted"))
 
-;; A3 step 3 added `selection` to the closed route schema. A route datum
-;; serialized before that step carries no such field; it must decode with the
-;; pre-step default backfilled rather than being rejected by the closed schema.
+;; Older serialized route datums that omit the `selection' field must decode
+;; with the default `selection-summarized' backfilled rather than failing
+;; schema validation.
 (define pre-selection-route-datum
   '(entity
     route

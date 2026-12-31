@@ -859,30 +859,12 @@
      '()
      (state-entities state 'fold-request)))
 
-  ;; What a generating fold holds: the turns a cell would spend waiting for it.
-  ;;
-  ;; BONE-16 held two steps, the two that extend the lineage being folded --
-  ;; tool dispatches and non-fold turns -- because a *rebase* had to be
-  ;; validated against a lineage that had stopped moving. Anything appended
-  ;; while the summary generated made the source stale and the fold died
-  ;; `rebase-bound-exceeded'. Step 5(c) appends instead, and an append cannot
-  ;; go stale: whatever arrives is simply not covered by the summary and stays
-  ;; in the view. The dispatch hold went with the rebase that needed it, and
-  ;; tools now run throughout a fold.
-  ;;
-  ;; The turn hold has a second justification that the append does not touch. A
-  ;; cell over its context allowance cannot get anything from a turn: it is
-  ;; refused `context-exhausted' and spends one of the four corrections it is
-  ;; given, and no number of them can succeed until the summary lands. Observed
-  ;; here: a cell burned all four and failed with its own rescue still in
-  ;; flight. The fold's own turn is never held; it is what the hold waits for.
-  ;;
-  ;; It is coarser than the fact it is protecting -- a lineage past the fold
-  ;; trigger but still under its allowance would have taken the turn fine, and
-  ;; pays a round trip of latency for nothing. The precise rule is "hold a turn
-  ;; that `context-exhaustion' would refuse", which means evaluating the
-  ;; refusal here rather than at the reducer. That belongs with the summary
-  ;; effect, which is where the relief stops being a fold at all.
+  ;; Hold non-fold provider turns on a lineage while a fold is generating so a
+  ;; cell already over its context allowance does not burn its correction budget
+  ;; on `context-exhausted' before the summary lands. Tool dispatches continue
+  ;; running during fold generation because activation appends rather than
+  ;; rebasing, so new nodes remain visible without invalidating the fold source.
+  ;; The fold's own provider turn is never held.
   (define (fold-turn-held? state held obligation)
     (and
      (pair? held)
@@ -895,31 +877,11 @@
         (member (list-ref payload 4) held)
         #t))))
 
-  ;; What a summary waits for is somewhere to land. Activation appends, so the
-  ;; lineage head has to be protocol-closed: a summary between an assistant
-  ;; message and the tool results it is waiting for breaks the exchange, and
-  ;; `activate-fold' refuses it. `select-fold-source' already declines to
-  ;; select against an open head, but a summary is a provider round trip and
-  ;; the request behind it keeps taking turns -- so the head that was closed
-  ;; when the source was chosen is routinely open when the candidate arrives.
-  ;;
-  ;; Holding the candidate is what makes that a wait instead of a loss. The
-  ;; summary is already written and already paid for, and it covers a fixed set
-  ;; of nodes wherever it lands; nothing about it goes stale while the head is
-  ;; busy. Taking the obligation anyway would refuse it `head-not-protocol-
-  ;; closed', supersede the fold, and buy the identical summary a second time.
-  ;;
-  ;; This replaces BONE-16's stop-the-world hold, which held the two steps that
-  ;; extend a folding lineage -- every tool dispatch and every non-fold turn --
-  ;; for the whole round trip. That hold existed because a *rebase* had to be
-  ;; validated against a lineage that had stopped moving: anything appended
-  ;; while the summary generated made the source stale and the fold died
-  ;; `rebase-bound-exceeded'. An append has no such requirement. Whatever
-  ;; arrives during generation is simply not covered by the summary and stays
-  ;; in the view, so the session keeps running tools and taking turns
-  ;; throughout, and only the landing waits. The cost of the old hold was a
-  ;; whole session stopping for a provider round trip; the cost of this one is
-  ;; a summary applied one step later than it could have been.
+  ;; Hold fold candidate activation while the lineage head is not
+  ;; protocol-closed. Because activation appends at the current head, inserting
+  ;; a summary between an assistant message and pending tool results would break
+  ;; the exchange and supersede an already-generated summary. Tools continue
+  ;; running during generation; only the final landing waits for a closed head.
   (define (fold-activation-held? state obligation)
     (and
      (eq? (obligation-kind obligation) 'validate-fold-candidate)
@@ -1018,7 +980,7 @@
        ;; A cell resting on a retracted premise has no consistent basis for
        ;; new work: refuse rather than quietly amnesing the nodes the cascade
        ;; dropped, so the state is legible and a principal can fork onto a
-       ;; consistent environment. research/ASSUMPTION-AUTHORITY.md section 4.
+       ;; consistent environment.
        [(cell-inconsistency state (entity-field provider 'consumer-id))
         => (lambda (inconsistency)
              (compile-failed!
@@ -1170,7 +1132,7 @@
   ;; reducer because the reducer is pure and "the session's current world" is
   ;; a git observation -- the one rule promote cannot check against durable
   ;; facts. The outcome goes back through `deliver', which the reducer turns
-  ;; into the promotion's landed or refused state. research/PROMOTE-AUTHORITY.md.
+  ;; into the promotion's landed or refused state.
   (define (drive-promotion! runtime state obligation)
     (let* ([payload (obligation-payload obligation)]
            [promotion

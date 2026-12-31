@@ -113,12 +113,9 @@
   ;; becomes durable, so an unaffordable pin is refused at the moment someone
   ;; pins it. Covered pins are a subset of the pins that check measures, so
   ;; deleting the count leaves the bytes bounded by a strictly tighter argument.
-  ;; The third bound was `rebase-bytes': the cap on the tail a rebase would
-  ;; re-create on top of a landed summary. Nothing is rebased since step 5(c),
-  ;; but the number was always doing a second job and keeps it: it is the tail
-  ;; *reserve* -- the room the admission arithmetic makes a route keep free
-  ;; beside a summary, so that a summary plus the uncovered material that
-  ;; accumulates behind it still fits the usable window (`policy.sls').
+  ;; `tail-reserve-bytes' reserves room beside a summary in the route admission
+  ;; arithmetic so that a summary plus uncovered material arriving behind it
+  ;; still fits the usable window (`policy.sls').
   (define-record-type fold-limits-value
     (fields source-bytes candidate-bytes tail-reserve-bytes))
 
@@ -868,26 +865,18 @@
         (artifact-ref-length reference)
         0))
 
-  ;; Selection functions: a selection chooses the stable node path. The default
-  ;; is the full uncompacted lineage; recent and retrieval are the first
-  ;; alternatives. Signature: (store state lineage head stimulus-artifact).
-  ;; The lineage as the store holds it, uncompacted -- and after step 5(c) that
-  ;; is genuinely every node, because an append leaves the nodes a summary
-  ;; covers exactly where they are. Before (c) the rebase took them off the
-  ;; path, so this rendered the compacted history and was byte-identical to
-  ;; `selection-summarized'. It is not any more, and that is the intended
-  ;; divergence: this selection is the unbounded baseline `capacity-tests'
-  ;; measures against, and a summary does not relieve it.
+  ;; Selection functions choose the stable node path for context compilation.
+  ;; Signature: (store state lineage head stimulus-artifact).
   ;;
-  ;; What keeps that honest rather than silent is that the room check reads the
-  ;; route's own selection (`context-path-bytes' in `reducer.sls'), so a route
-  ;; naming this one is refused `context-exhausted' on the bytes it actually
-  ;; renders rather than on a compacted figure no prompt of its ever carries.
+  ;; `selection-full-history' returns the complete uncompacted lineage as held
+  ;; in the store, including nodes absorbed by summaries. Because the capacity
+  ;; check (`context-path-bytes' in `reducer.sls') measures the route's own
+  ;; selection, a full-history route is refused `context-exhausted' against the
+  ;; bytes it actually renders rather than against a compacted view.
   (define (selection-full-history store state lineage head stimulus-artifact)
     (context-path state lineage head))
 
-  ;; Named constants, not yet derived from a route window (that is step 3, the
-  ;; route configuration field). Unused in production until then.
+  ;; Default window sizes for the recent and retrieval selections.
   (define selection-recent-window 16)
   (define selection-retrieval-k 8)
 
@@ -899,36 +888,13 @@
           (list-tail path (- len selection-recent-window)))))
 
   ;; `selection-summarized' renders every summary node in the lineage together
-  ;; with every node no summary has already absorbed.
+  ;; with every node not covered by any summary's `provenance'.
   ;;
-  ;; The rule is: **drop a node when some summary node in the path names it in
-  ;; its `provenance'; keep everything else.** A summary node records what it
-  ;; was made from -- `activate-fold' passes `fold-source-nodes' as the
-  ;; provenance -- so coverage is a fact the node carries, not a fact about
-  ;; where it sits.
-  ;;
-  ;; This was position-based until A3 step 5(b): "drop every non-summary node
-  ;; that precedes the newest summary node". That rule is correct only while
-  ;; the fold pre-pass exists, and it is correct there for a reason that does
-  ;; not survive the pre-pass being deleted. `activate-fold' *rebases*: it
-  ;; parents the summary at the source anchor and re-parents the post-source
-  ;; tail onto the summary, so a covered node is off the path entirely and
-  ;; every summary leads. Position is a proxy for coverage, and the rebase is
-  ;; what keeps the proxy true.
-  ;;
-  ;; Step 5 replaces the pre-pass with a one-shot summary effect, which
-  ;; appends its summary node at the head like any other node and rebases
-  ;; nothing. Then a summary generated over nodes 1-5 lands after nodes 6-8
-  ;; that arrived while it was generating, and the position rule drops 1-8 --
-  ;; discarding three nodes the summary never read. That is silent context
-  ;; loss of exactly the kind step 5(a) was corrected to avoid, and it would
-  ;; have arrived with the deletion rather than with this definition.
-  ;;
-  ;; Reading the recorded coverage is byte-identical today for the same reason
-  ;; the position rule was: the rebase already removed every covered node from
-  ;; the path, so nothing matches and nothing is dropped. `context-tests`
-  ;; asserts the equality on both fold-produced shapes, and asserts the
-  ;; divergence on the append-at-head shape the effect will produce.
+  ;; Invariant: a fold hides only the nodes named in its provenance; nodes
+  ;; arriving after or concurrently with fold generation remain visible.
+  ;; Coverage is tracked explicitly via `provenance' rather than by node
+  ;; position because fold activation appends summaries at the lineage head
+  ;; without rebasing later nodes.
   (define (summary-covered-ids path)
     (let ([covered (make-hashtable string-hash string=?)])
       (for-each
@@ -1013,7 +979,6 @@
   ;; the rule has nothing to drop. `context-tests` asserts that equality on the
   ;; stacked-summary shape rather than asserting the aliasing, which is what
   ;; makes deleting the pre-pass a change to one definition.
-  ;; See backbone/PROMPT_PROJECTION.md.
   (define known-selections
     '(selection-full-history selection-recent selection-retrieval
                              selection-summarized))
@@ -1035,7 +1000,7 @@
      "selection are therefore inexpressible. (1) Selections over more than one "
      "lineage -- an ensemble, a second opinion, a comparison against a "
      "sibling branch -- because the signature takes a single lineage and "
-     "ASSUMPTIONS.md A5 keeps history linear. (2) Selections that depend on "
+     "keeps history linear. (2) Selections that depend on "
      "anything outside the store: the wall clock, the workspace as it stands "
      "now, a remote index. The signature is deliberately pure so that replay "
      "reproduces the prompt, and that purity is exactly what forbids them. "
@@ -1068,10 +1033,9 @@
   ;;     an absent stimulus or an empty path, never on an absent store.
   ;;
   ;;   - `selection-summarized' needs its route's context policy to satisfy the
-  ;;     summary/split arithmetic. `validate-provider-capacity!' checked that
-  ;;     for *every* route, including routes that will never summarise -- which
-  ;;     is BONE-18's refusal applied to configurations that cannot suffer it,
-  ;;     and a harness more specific than necessary.
+  ;;     summary/split arithmetic. Checking that only for selections that
+  ;;     declare `summary-capacity' avoids rejecting bounded-window routes for
+  ;;     fold bounds they never use.
   ;;
   ;; Declaring the needs turns both into one discipline: a selection is
   ;; admissible where its requirements are satisfied, and nowhere else.
@@ -1080,35 +1044,13 @@
   ;; the classes enumerate INEXPRESSIBLE NEEDS, not admitted symbols, so
   ;; that count is honest rather than padded.
 
-  ;; `summary-capacity` is **this selection is bounded by the summaries it
-  ;; renders**, and it is dischargeable from both ends: at admission the route
-  ;; must afford the arithmetic (a summary plus the tail it leaves room for
-  ;; fits the usable window -- `validate-provider-capacity!`), and at runtime
-  ;; the scheduler owes the selection a fold when it crosses the trigger
-  ;; (`pending-fold-pressure` folds only for routes that declare this).
-  ;;
-  ;; The declaration has changed sides twice, and each move tracked what a
-  ;; summary actually did to the render. Under the rebase a covered node left
-  ;; the stored path, so *every* unbounded selection rendered the compacted
-  ;; history and the fold bounded all of them; `selection-full-history` not
-  ;; declaring the requirement was then a real defect -- a route byte-identical
-  ;; to a refused `selection-summarized` route was admitted with fold bounds
-  ;; under which no legal split exists, crossed the trigger, and wedged on
-  ;; `no-protocol-closed-source` permanently.
-  ;;
-  ;; Step 5(c) appends instead, and the sides part company for real:
-  ;; `selection-summarized` drops what a summary covers, so a fold shrinks its
-  ;; view and the requirement is dischargeable; `selection-full-history`
-  ;; renders the covered nodes *and* the summary, so a fold makes its render
-  ;; strictly larger and no summary can discharge what the old declaration
-  ;; promised. Keeping the declaration would spend provider round trips on
-  ;; summaries that relieve nothing (observed: `architecture-tests`' unbounded
-  ;; scenario before this change) while admission refuses the route for
-  ;; arithmetic that buys it nothing. A route naming an undeclared selection
-  ;; runs unbounded on purpose and is stopped where that is true: the room
-  ;; check refuses it `context-exhausted` against the bytes its own selection
-  ;; renders. The wedge cannot recur, because the scheduler no longer folds
-  ;; for it at all.
+  ;; `summary-capacity' declares that folding shrinks a selection's rendered
+  ;; view. Routes whose selection declares it must satisfy the fold-admission
+  ;; arithmetic (`validate-provider-capacity!') and trigger background folds
+  ;; (`pending-fold-pressure'). Only `selection-summarized' drops covered nodes
+  ;; and therefore declares `summary-capacity'; `selection-full-history' keeps
+  ;; covered nodes in its render, so it is never folded for and is enforced
+  ;; directly by `context-exhausted' against its rendered bytes.
   (define selection-requirement-table
     '((selection-full-history)
       (selection-recent)
@@ -1177,10 +1119,9 @@
              "selection is known but has no selector"
              symbol)]))
 
-  ;; `selection` is the seam ASSUMPTIONS.md A3 widens: how the stable node
-  ;; path is chosen. The route's `selection` field names the default;
-  ;; a later step passes selection-recent, selection-retrieval, or
-  ;; selection-summarized. See backbone/PROMPT_PROJECTION.md.
+  ;; `selection` parameterizes how the stable node path is chosen.
+  ;; The route's `selection` field names the default; callers may pass
+  ;; selection-recent, selection-retrieval, or selection-summarized.
 
   ;; Cascade invalidation: a node whose authoring attempt has reached a
   ;; terminal-negative state carries evidence from a decision that went wrong.
@@ -1200,13 +1141,13 @@
   ;; something the session no longer believes, so it is stale for the same
   ;; reason a node from a failed attempt is: the model must not read it as
   ;; current. The link is a tagged field -- the cell's `environment' -- for
-  ;; the reason the first link gives. research/ASSUMPTION-AUTHORITY.md section 4.
+  ;; the reason the first link gives.
   (define provider-attempt-negative-states
     '(lost failed cancelled-before-start cancelled-after-start))
 
   ;; The assumptions an environment holds, walking the parent chain: an
   ;; environment stores only what it adds to its parent, and the root adds
-  ;; nothing. research/ASSUMPTION-AUTHORITY.md section 3.
+  ;; nothing.
   (define (environment-assumptions state environment-id)
     (let loop ([id environment-id] [seen '()] [acc '()])
       (if (or (not id) (memq id seen))
@@ -1719,7 +1660,7 @@
   ;; covered, recovered by walking its `provenance', which the append-only log
   ;; keeps addressable. The footprint's field names are `policy.sls''s, read
   ;; here because context cannot import policy (policy imports context) and the
-  ;; shape is frozen. research/FOLD-FILE-OPERATIONS.md.
+  ;; shape is frozen.
   (define (fold-source-file-lists state source)
     (define (footprint-entries effect name)
       (let ([footprint (entity-field effect 'footprint)])
@@ -1921,24 +1862,10 @@
                   ,pin-policy-version
                   ,limits))])))))
 
-  ;; The source nodes are still a contiguous run of the *rendered view* ending
-  ;; at `source-head'.
-  ;;
-  ;; Two things about that sentence changed at step 5(c). It used to be stated
-  ;; relative to the source's anchor -- "everything after the anchor, through
-  ;; the head, is exactly the source" -- which held only because the rebase
-  ;; took every covered node off the path and left the anchor adjacent to its
-  ;; source. And it used to be checked against the stored path, which was the
-  ;; same list as the view for the same reason.
-  ;;
-  ;; Neither survives appending. A source is selected out of the view, and the
-  ;; view interleaves summaries with the nodes appended between them, so a run
-  ;; that is contiguous in the view -- `(S1 n6 S2)' after a fold covered `n4'
-  ;; and `n5' -- is not a run of the stored path at all. Checking the stored
-  ;; path refuses a perfectly sound source as `source-stale', which is what a
-  ;; summary-level fold hit first. Contiguity in what will be rendered is the
-  ;; fact being checked; the anchor was one way of naming it and is now
-  ;; vestigial.
+  ;; Verify that the fold source nodes form a contiguous run of the rendered
+  ;; `selection-summarized' view ending at `source-head'. Because summaries and
+  ;; appended nodes are interleaved in the stored lineage, contiguity is
+  ;; checked against the rendered view rather than the raw stored path.
   (define (path-segment-exact? state source)
     (let* ([lineage (fold-source-lineage source)]
            [active-head (state-context-head state lineage)]
@@ -2044,38 +1971,17 @@
 
   ;; Activation appends. The summary node's parent is the lineage head at the
   ;; moment the candidate lands, and the nodes it was made from stay exactly
-  ;; where they are -- named in its `provenance', dropped from the rendered
-  ;; view by `selection-summarized', still addressable in the store.
+  ;; Append one summary node at the current lineage head without rebasing
+  ;; existing nodes. Covered nodes stay addressable in the store (recorded in
+  ;; the summary's `provenance') and are omitted from `selection-summarized';
+  ;; nodes arriving while the summary was generating are not in `provenance'
+  ;; and remain visible.
   ;;
-  ;; It used to rebase: the summary was parented at the source anchor and every
-  ;; node appended since was re-created on top of it. Two costs followed from
-  ;; that and neither was incidental.
-  ;;
-  ;; A rebase has to be validated against a lineage that has stopped moving, so
-  ;; anything appended while the summary generated made the source stale and
-  ;; the fold died `rebase-bound-exceeded'. The runtime answered that by
-  ;; holding the lineage still for the duration, which is BONE-16's
-  ;; stop-the-world coupling: a summary is a provider round trip, and the
-  ;; session stops during it. An append cannot go stale. Whatever arrives while
-  ;; the summary generates is simply not covered by it and stays in the view,
-  ;; which is precisely what step 5(b) taught the selection to read -- so the
-  ;; dispatch half of that hold is gone and tools run throughout a fold. What
-  ;; remains of it is narrower and has a different reason: a cell over its
-  ;; context allowance is refused `context-exhausted' on every turn until the
-  ;; summary lands, and spends a correction each time, so its turns wait. See
-  ;; `fold-turn-held?' and `fold-activation-held?' in `runtime.sls'.
-  ;;
-  ;; A rebase also copies. Every descendant was re-created with a
-  ;; `rebased-from' tag, so folding an active lineage duplicated its entire
-  ;; tail. An append creates one node.
-  ;;
-  ;; What an append needs that a rebase did not: the head it lands on must be
-  ;; protocol-closed. A rebase spliced the summary in behind a boundary the
-  ;; source had already been checked to end on; appending puts it after
-  ;; whatever is current, and putting a summary between an assistant message
-  ;; and the tool results it is waiting for would break the exchange. That is a
-  ;; condition of the moment rather than of the source, so it is classified
-  ;; `superseded' -- the head closes on its own and the next attempt succeeds.
+  ;; Invariant: the lineage head must be protocol-closed when the summary lands
+  ;; so a summary is never inserted between an assistant message and pending
+  ;; tool results. If the head is currently open, activation returns
+  ;; `superseded' so the candidate waits or retries once the head closes.
+  ;; See `fold-turn-held?' and `fold-activation-held?' in `runtime.sls'.
   (define (activate-fold state source summary-artifact provider-attempt
                          token-estimate)
     (ensure 'activate-fold

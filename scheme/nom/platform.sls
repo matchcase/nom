@@ -1910,7 +1910,7 @@
                                ;; SIGKILL, so the receipt asserted a signal
                                ;; that was both unobserved and the wrong
                                ;; one. Absence of evidence is not evidence
-                               ;; (ASSUMPTIONS A10); the run is still cut
+                               ;; of success; the run is still cut
                                ;; short, and the two facts it cannot supply
                                ;; are reported as unknown.
                                [(and

@@ -719,13 +719,11 @@
 
   ;; The largest single tool result or answer a route will carry.
   ;;
-  ;; This used to be the fold trigger, capped at 64 KB -- which let one tool
-  ;; result be half the usable context. That is the root of BONE-18. A fold
-  ;; splits at a closed node, `max-source-bytes` bounds what is left of the
-  ;; split and `max-rebase-bytes` what is right of it, so a legal split exists
-  ;; only when some closed node lands in `[path - rebase, source]`. Closed
-  ;; nodes are one turn apart, so that window has to be at least a whole turn
-  ;; wide:
+  ;; A fold splits at a closed node, `max-source-bytes' bounds what is left of
+  ;; the split and `max-rebase-bytes' what is right of it, so a legal split
+  ;; exists only when some closed node lands in `[path - rebase, source]'.
+  ;; Closed nodes are one turn apart, so that window must be at least a whole
+  ;; turn wide:
   ;;
   ;;   source + rebase >= ceiling + 2 * turn
   ;;

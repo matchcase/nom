@@ -1,7 +1,6 @@
 #! /usr/bin/env chez --program
-;; The refinement vocabulary: a closed grammar over tool-argument values,
-;; as described in CRITIQUE.md §6. What a check
-;; returns on failure is load-bearing -- it is the verbatim type error the
+;; The refinement vocabulary: a closed grammar over tool-argument values.
+;; What a check returns on failure is load-bearing -- it is the verbatim type error the
 ;; correcting model acts on -- so these pins assert exact refusal datums,
 ;; not merely pass/fail. Every expected/got field below is a rendered
 ;; string, because that is what the checker emits; kinds, patterns, fields,

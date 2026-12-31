@@ -618,18 +618,13 @@
 (check 'serialized-close-completed (race-result-value) 'closed)
 (check 'driver-finished-before-close (car close-drive-result) 'idle)
 
-;; BONE-4. A rejected delivery is recorded under its input id with the head
-;; unchanged, so the obligation that produced it is never consumed. The driver
-;; re-selects it, re-submits under the same stable driver id, and the store
-;; answers `duplicate` carrying that same rejection -- which used to be scored
-;; as progress, so the loop ran to its step bound instead of reporting what was
-;; blocking it.
+;; Regression: a rejected delivery is recorded under its input id with the head
+;; unchanged, leaving the causing obligation unconsumed. Re-selecting it and
+;; receiving a `duplicate' carrying that stored rejection must stop the driver
+;; with an error instead of counting as progress and spinning to the step bound.
 ;;
-;; Rather than corrupt state to make the reducer reject a real delivery, the id
-;; the driver is about to use is poisoned before it gets there. Driver ids are
-;; derived rather than random, which is what makes that possible -- and is also
-;; exactly why the real defect repeats forever instead of resolving on the next
-;; attempt.
+;; Rather than corrupt state to make the reducer reject a real delivery, the
+;; derived input id the driver is about to use is occupied before dispatch.
 (define spin-store
   (create-store (string-append database ".spin") "session:spin"))
 (define spin-runtime
@@ -705,14 +700,10 @@
        'driver-error)
 (runtime-close! spin-runtime)
 
-;; BONE-4, the repaired branch. The spin above stops for the wrong reason: the
-;; store sees a payload it has not seen before under an occupied id and answers
-;; `idempotency-conflict`, which was an error either way. What the repair
-;; changes is the case where the store answers `duplicate` -- the id, identity,
-;; schema and payload all match, so the store hands back a stored *rejection*
-;; wearing a successful-looking status. That used to score as progress, and
-;; because a rejection leaves the head unchanged the obligation stayed ready and
-;; the driver re-selected it forever.
+;; Exact-duplicate rejection branch: unlike the mismatch above (which returns
+;; `idempotency-conflict'), here id, identity, schema, and payload all match so
+;; the store returns `duplicate` carrying a stored rejection. The driver must
+;; treat a duplicate rejection as a terminal driver error rather than progress.
 ;;
 ;; Reproducing it needs a rejection recorded under everything the store compares
 ;; -- `binding-matches?` covers identity as well as payload, so a poison

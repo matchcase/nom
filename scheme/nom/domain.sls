@@ -157,13 +157,13 @@
       ;; from a receipt means the cell runs in a mount of that world instead.
       ;; The two fields are the same idea over two DAGs -- a frame is a
       ;; position in the context-node chain, a world is one in git's object
-      ;; graph. research/THREE-FORKS.md.
+      ;; graph.
       ;;
       ;; ENVIRONMENT is the cell's premise set, and it is a third such
       ;; position: the assumptions the cell's work is allowed to rest on.
       ;; A cell opened by the session itself runs in the empty root; a fork
       ;; may name a recorded environment or extend the root with premises
-      ;; the session already holds. research/ASSUMPTION-AUTHORITY.md.
+      ;; the session already holds.
       (work-attempt
        (running completed failed cancelled)
        (request scope continuation cell-kind route context-policy allocation
@@ -227,12 +227,11 @@
               retry-class retry-after-ms manual-generation
               reason))
       ;; A promotion is the recorded decision that a forked cell's world
-      ;; replaces the session's -- the merge made a command, per
-      ;; research/THREE-FORKS.md §5. BASE is the world the cell forked from,
-      ;; TARGET its final receipt world; the runtime refuses unless the
-      ;; session's world is still BASE, which is what makes the apply clean
-      ;; by construction (research/PROMOTE-AUTHORITY.md). States: requested,
-      ;; then landed or refused.
+      ;; replaces the session's (the merge made an explicit command).
+      ;; BASE is the world the cell forked from, TARGET its final receipt
+      ;; world; the runtime refuses unless the session's world is still BASE,
+      ;; which is what makes the apply clean by construction. States:
+      ;; requested, then landed or refused.
       (promotion
        (requested landed refused)
        (scope cell base target landed-world reason))
@@ -256,7 +255,6 @@
       ;; A premise a cell reasons from: durable, defeasible, retractable.
       ;; Different cells may hold different premise sets at once, which is
       ;; why this is not a pin. `reason` is #f while held.
-      ;; research/ASSUMPTION-AUTHORITY.md.
       (assumption
        (held retracted)
        (scope proposition author reason))
@@ -278,7 +276,7 @@
       ;; oid and the artifacts that rebuild it -- or #f for an effect that did
       ;; not touch it. `before` and `after` carry digests, which prove a world
       ;; did not move and cannot name or rebuild one; this is the field a
-      ;; second future can be opened at. research/WORLD-AUTHORITY.md.
+      ;; second future can be opened at.
       (receipt
        (recorded)
        (effect execution-digest outcome output-artifact before after usage
@@ -298,17 +296,16 @@
      "that happened; a later entity can supersede an earlier one, and pin and "
      "route both do. A justification-carrying, retractable belief "
      "is now the `assumption' kind, so a "
-     "premise can be recorded and withdrawn. The environment that holds it "
-     "and the cascade that reaches what was built on it are the next step "
-     "(research/ASSUMPTION-AUTHORITY.md). What remains inexpressible is the "
+     "premise can be recorded and withdrawn, with environments holding "
+     "premise sets and invalidation cascading across dependent context nodes. "
+     "What remains inexpressible is the "
      "retraction of an arbitrary observation, which a receipt should not "
      "have. "
      "(2) A graded judgement with authority. The `verification' kind records a "
      "contract being run and its boolean verdict; the `assessment' kind "
      "records a judgement formed after the fact -- a judge, a criteria "
      "datum, a score datum, over the trajectory as of a named sequence -- "
-     "so an after-the-fact reading is now statable, which is the half of "
-     "the old absence (ASSUMPTIONS.md A10) that a kind could discharge. "
+     "so an after-the-fact reading is now statable. "
      "What no kind holds is an assessment anything *acts on*: no reducer "
      "path reads one, no aggregate weighs one, and two assessments of the "
      "same subject by different judges are not comparable by anything "
@@ -317,7 +314,8 @@
      "(3) An actor "
      "who is not the model, the runtime or a principal. A reviewer, a peer "
      "agent, a scheduler, an upstream caller: each would need identity, "
-     "budget and lifetime, and A4 bundles all three into the one session."))
+     "budget and lifetime, and the single-session model bundles all three "
+     "into one session."))
 
   ;; A closed vocabulary that cannot be enumerated cannot be audited, and an
   ;; unauditable horizon is a horizon nobody will notice going stale. This is
@@ -434,10 +432,8 @@
            [(entity kind id revision state fields)
             (make-entity
              kind id revision state
-             ;; A3 step 3 added `selection` to the closed route schema. Routes
-             ;; serialized before that step carry no such field; they meant the
-             ;; pre-step default, which `selection-summarized` aliases
-             ;; byte-for-byte until step 5 deletes the fold pre-pass.
+             ;; Backfill the default `selection-summarized' for older serialized
+             ;; route datums that predate the explicit `selection' field.
              (if (and (eq? kind 'route) (not (assq 'selection fields)))
                  (cons '(selection selection-summarized) fields)
                  fields))]
@@ -1609,7 +1605,6 @@
   ;; record cannot keep. Both tools (which mount and merge worlds) and the
   ;; reducer (which validates receipts and promotions) need these, so they
   ;; live beside the world-bearing schemas rather than in either consumer.
-  ;; See research/WORLD-AUTHORITY.md.
   (define (world-oid? value)
     (and (string? value)
          (= (string-length value) 40)

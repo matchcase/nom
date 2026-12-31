@@ -1607,7 +1607,7 @@
 ;; replay is not replay, so it cannot ask a repository whether an oid exists.
 ;; And not "anything", because a mount materialises a whole tree where
 ;; `write-file` needs an approval per file, which would make mounting an
-;; unaudited bulk write. research/WORLD-AUTHORITY.md.
+;; unaudited bulk write.
 (define (fork-payload/world node work world)
   (let ([base (fork-payload node work)])
     (cons 'fork-context (cons (cadr base) (cons world (cdddr base))))))
@@ -1683,7 +1683,7 @@
 ;; `promote` is the principal's decision to move the session's world to a
 ;; forked cell's outcome; the reducer checks the durable facts and opens a
 ;; `run-promotion` obligation, and `apply-promotion` records the runtime's
-;; landed/refused report. research/PROMOTE-AUTHORITY.md.
+;; landed/refused report.
 
 (define promotion-base (make-string 40 #\a))
 (define promotion-target (make-string 40 #\b))
@@ -1919,8 +1919,7 @@
 
 ;; --- assumptions, at the unit layer --------------------------------------
 ;;
-;; An assumption is a durable, retractable premise -- the kind the
-;; entity-kind horizon said did not exist. research/ASSUMPTION-AUTHORITY.md.
+;; An assumption is a durable, retractable premise.
 
 (define premise (ref "the API is idempotent"))
 
@@ -1987,7 +1986,7 @@
 ;;
 ;; A fork may name the premises its cell runs under: inherit the root, name
 ;; a recorded environment, or extend the root with assumptions the session
-;; already holds. It may never mint a premise. research/ASSUMPTION-AUTHORITY.md.
+;; already holds. It may never mint a premise.
 
 (check 'a-fork-inherits-the-root-environment
        (entity-field

@@ -216,12 +216,12 @@
   ;; MAYBE-WORLD is the filesystem it runs in -- absent, the session's own,
   ;; which is what a fork over conversation wants. A position from a receipt
   ;; gives the forked cell a mount of that world instead, which is what a fork
-  ;; over edits needs. research/WORLD-AUTHORITY.md.
+  ;; over edits needs.
   ;;
   ;; MAYBE-ENVIRONMENT is the premise set the cell runs under -- `#f' inherits
   ;; the session's root, a name selects a recorded one, `(extend ID ...)'
   ;; creates a child of the root holding assumptions the session already
-  ;; holds. A fork may name or extend, never mint. research/ASSUMPTION-AUTHORITY.md.
+  ;; holds. A fork may name or extend, never mint.
   (define (client-fork! runtime input-id node scope text work-kind
                         verification ceiling allocation complexity
                         . maybe-world-and-environment)
@@ -365,12 +365,12 @@
 
   ;; Move the session's world to a terminal forked cell's outcome. The reducer
   ;; checks the durable facts; the runtime observes the live workspace and
-  ;; applies or refuses. research/PROMOTE-AUTHORITY.md.
+  ;; applies or refuses.
   (define (client-promote! runtime input-id cell-id promotion-id)
     (runtime-submit!
      runtime input-id `(promote ,cell-id ,promotion-id)))
 
-  ;; A premise, and its withdrawal. research/ASSUMPTION-AUTHORITY.md.
+  ;; A premise, and its withdrawal.
   (define (client-assume! runtime input-id assumption-id scope text)
     (let ([artifact (runtime-publish-text! runtime text)])
       (runtime-submit!
@@ -873,8 +873,8 @@
 
   ;; The outcome projection, over the same cursor as `client-events`.
   ;;
-  ;; ASSUMPTIONS.md A10: a trajectory that can only be reached from inside a
-  ;; Scheme process is not an evaluable object, it is an internal record.
+  ;; A trajectory that can only be reached from inside a Scheme process is not
+  ;; an evaluable object; it is merely an internal record.
   ;; Meta-Harness's proposer beats scalar-reward search because it reads raw
   ;; traces off a filesystem; nom's event log is a strictly better substrate --
   ;; causally ordered, receipted, byte-replayable -- and until it can be handed

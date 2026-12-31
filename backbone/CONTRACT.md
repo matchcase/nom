@@ -1,16 +1,10 @@
 # Nom headless backbone contract
 
-This is the implementation contract for the complete headless `nom` runtime.
-It replaces the earlier idea of a disposable serialized-spine stage.
-
-The first implementation includes the full state algebra. Features may be
-exercised in small tests before they are exercised together, but persistence,
-continuations, authority, context folding, provider accounting, cells, and
-recovery are not temporary layers to be swapped in later.
-
-The terminal boundary of this pass is a useful headless coding harness. The TUI
-is intentionally separate because it is a projection of this API, not because
-the backbone is a prototype.
+This document specifies the implementation contract for the headless `nom`
+runtime. Persistence, continuations, authority, context folding, provider
+accounting, cells, and recovery are core invariants of the state algebra rather
+than optional layers. The TUI is separate because it is a client projection of
+this API, not part of the trusted semantic boundary.
 
 ## 1. Necessary dependency chain
 
@@ -369,14 +363,22 @@ That continuation is total:
 - failure/cancellation/loss → explicit terminal work/fold action;
 - cancelled owner → suppressed evidence, never reopened control.
 
-Every provider attempt is single-shot. Ordinary work-provider failure closes
-that attempt's owning work; adapter code cannot silently retry it. Fold
+Every durable `ProviderAttempt` is single-shot in the reducer: ordinary
+work-provider terminal failure closes that attempt's owning work without
+creating a second durable attempt. Inside the live OpenAI HTTP adapter,
+transient pre-completion wire errors and retryable HTTP statuses (`408`, `429`,
+and `5xx` except `501`/`505`) may be retried within that single attempt up to
+`NOM_PROVIDER_MAX_ATTEMPTS` total tries (default `3`; `1` disables transport
+retries) with bounded jittered backoff (`NOM_PROVIDER_RETRY_BASE_MS`, honoring
+`Retry-After` up to 60 seconds). Cancellations, oversized responses,
+deterministic `4xx` errors, and post-POST processing failures are never
+retried, and only the deciding response is published as evidence. Fold
 generation has a separate, bounded durable retry machine because compaction
 liveness is necessary for a long-running session: transient failure may create
 at most two new fold/provider attempts with recorded backoff, while
 deterministic or exhausted failure exposes an explicit principal `retry-fold`
-command. A retry has a new fold ID, provider attempt, reservation, attempt
-number, configuration generation, and evidence; it never redispatches a
+command. A durable fold retry has a new fold ID, provider attempt, reservation,
+attempt number, configuration generation, and evidence; it never redispatches a
 started attempt.
 
 Prices are integer microdollars per million input, cache-read, cache-write, and
@@ -570,9 +572,9 @@ ledger. The POSIX authority adapter currently targets Linux/macOS libc
 interfaces and fails closed elsewhere; Windows support is not inferred from
 Chez's own platform support.
 
-## 13. Non-goals of the headless pass
+## 13. Non-goals of the headless backbone
 
-Only concerns that do not alter backbone semantics remain outside this pass:
+Only concerns that do not alter backbone semantics remain outside this contract:
 
 - terminal layout, Ratatui widgets, key bindings, colors, and animation;
 - remote multi-writer clustering and distributed leases;

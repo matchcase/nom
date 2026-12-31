@@ -3,9 +3,10 @@
 #
 #   run-env.sh ENV_NAME [DB_PATH]
 #
-# Provider comes from the environment: NOM_PROVIDER_MODE=openai with the
-# five NOM_*_MICROS_PER_MILLION prices and NOM_API_KEY for a live run, or
-# NOM_PROVIDER_MODE=scripted with NOM_SCRIPT for an offline pipeline check.
+# Provider comes from the environment: NOM_PROVIDER_MODE=openai with the four
+# NOM_*_MICROS_PER_MILLION token prices, NOM_FIXED_MICROS_PER_REQUEST, and
+# NOM_API_KEY for a live run, or NOM_PROVIDER_MODE=scripted with NOM_SCRIPT for
+# an offline pipeline check.
 # The verification contract is always the environment's own; the model
 # never grades itself.
 set -euo pipefail

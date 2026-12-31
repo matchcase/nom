@@ -9,7 +9,7 @@
           (nom provider)
           (nom reducer))
 
-  ;; ASSUMPTIONS.md A2's first inheritance. Because the provider is a
+  ;; Decision-cache oracle adapter. Because the provider is modeled as a
   ;; subsystem rather than an effect, it never inherited caching by request
   ;; digest -- every decision re-pays its wire cost even when an identical
   ;; compiled request was already answered inside this store. This oracle

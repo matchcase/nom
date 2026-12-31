@@ -1,20 +1,12 @@
 #!r6rs
-;; The auto14 shape, offline. Every live re-run that found BONE-16 through
-;; BONE-19 cost real credits and refuted the fix it was launched to confirm;
-;; what none of the offline scenarios did was accumulate a history the way a
-;; real session does -- many separate turns, each closing its own node, bytes
-;; growing past the trigger while the request is still live. The existing fold
-;; scenarios either fold one giant message or hold a round trip open, and
-;; neither builds a run of closed boundaries far apart in bytes, which is the
-;; shape the split-window arithmetic (BONE-18) and the selection bounds
-;; (BONE-19/20/21) were wrong about.
+;; Offline multi-turn context accumulation test: exercises many separate closed
+;; turns growing past the fold trigger while a work request remains active,
+;; validating split-window arithmetic and fold selection bounds.
 ;;
-;; The adapter answers each resume of the work turn with exactly one read-file
-;; call, so every result mints closed on its own (a multi-call turn would not,
-;; and would land back in the auto13 trap where nothing closes until the turn
-;; ends). Four reads of ~60k cross the fold trigger mid-request; each fold must
-;; then select a source out of individual closed nodes, generate, and append
-;; while the work keeps reading.
+;; The scripted adapter emits one `read-file' call per turn so each result
+;; closes on its own boundary. Four reads of ~60k bytes cross the fold trigger
+;; mid-request; each fold selects a source from closed nodes, generates a
+;; summary, and appends it while the work request continues reading.
 (import (chezscheme)
         (nom base)
         (nom context)

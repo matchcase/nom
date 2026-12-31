@@ -1,7 +1,7 @@
 #!r6rs
 ;; scripts/lint-scheme.ss -- the CI-side paren and accessor ratchet.
 ;;
-;; SUMMARY4's tooling item. Chez's reader enforces same-kind brackets and no
+;; Chez's reader enforces same-kind brackets and no
 ;; editor checker does (Emacs `check-parens' accepts `(a]'), so CI gets its
 ;; own. Three checks per file:
 ;;
@@ -368,9 +368,7 @@
 (define (all-files)
   (list-sort
    string<?
-   (cons
-    "research/poc-winder-reentry.ss"
-    (cons "scripts/lint-scheme.ss" (scheme-files "scheme")))))
+   (cons "scripts/lint-scheme.ss" (scheme-files "scheme"))))
 
 ;; `FILE' arguments are looked up in the baseline by repository-relative path,
 ;; so `./scheme/x.ss' and an absolute path under the working directory must

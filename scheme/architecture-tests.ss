@@ -277,10 +277,9 @@
    fold-final
    "lineage:main"
    (state-context-head fold-final "lineage:main")))
-;; The summary is appended at the head, not spliced in at the anchor. Under
-;; the rebase this was `(car fold-path)`; step 5(c) leaves the folded nodes
-;; where they are and puts the summary behind them, and the drop happens in
-;; the view rather than in the lineage.
+;; Fold activation appends the summary at the head while keeping folded nodes
+;; in the stored lineage; `selection-summarized' hides covered nodes via
+;; provenance.
 (check 'summary-at-head
        (entity-field (car (reverse fold-path)) 'segment-kind)
        'summary)
@@ -455,24 +454,14 @@
        #t)
 (runtime-close! fold-runtime)
 
-;; BONE-17. A fold request carries more than the fold it names: its retry spec
-;; carries the clock, and the clock moves between attempts. An input id derived
-;; from the fold id alone therefore re-submits a changed payload under an id the
-;; store has already bound, which is `idempotency-conflict`. And a refused fold
-;; leaves no entity behind, so the next step re-derives the same source and
-;; re-submits under that same bound id, forever: one occupied id wedges folding
-;; for the rest of the session, silently, because skipping a refused fold is
-;; what keeps the drive alive.
+;; Regression: a fold request carries its retry spec (including the clock,
+;; which advances between attempts). An input id derived from the fold id alone
+;; would therefore re-submit a changed payload under an already-bound id
+;; (`idempotency-conflict`), wedging future folds for the session.
 ;;
-;; The id is discovered rather than hardcoded, as for BONE-4 in the runtime
-;; suite. An oracle session runs the script until it creates a fold, and the id
-;; is read back off the event that created it. A second session runs the same
-;; script in its own store, with the same session id -- `driver-id` derives from
-;; that, not from the database -- and the id is occupied before the drive
-;; starts, by a submission the reducer rejects honestly. The poison is on the
-;; driver's path rather than beside it: a rejection leaves the head unchanged,
-;; and nothing on the submission path reads the clock, so every step up to the
-;; first fold attempt is the step the oracle took.
+;; Discover the driver's target input id from an oracle session, then poison
+;; that id before driving a second session with the same session id to verify
+;; folding still advances cleanly.
 (define wedge-workspace (make-workspace "wedge"))
 (define wedge-policy
   (make-context-policy "context:wedge" 131072 1 8 limits))
@@ -1768,7 +1757,7 @@
 ;; the shared body, so it is the one that proves the tag threads all the way
 ;; down rather than being applied by the four checks `fork-context' makes
 ;; before it calls. An attempt may not be allocated more than its request.
-;; The two restrictions research/FORK-AUTHORITY.md refuses, pinned so that
+;; Two candidate restrictions explicitly refused, pinned so that
 ;; refusing them is a decision this suite records rather than an omission
 ;; nobody noticed. A fork point is any context node that exists.
 ;;
@@ -2426,18 +2415,11 @@
        '(failed))
 (runtime-close! exhausted-runtime)
 
-;; The same shape with a provider that could fold, on a route that cannot be
-;; helped by one. `selection-full-history` renders the lineage as the store
-;; holds it, and step 5(c) leaves the nodes a summary covers exactly where
-;; they are -- so a summary would land, compact nothing, and make the render
-;; *larger* than before. This scenario used to pin exactly that waste (a
-;; summary bought and relieving nothing); now it pins the refusal to buy it:
-;; `pending-fold-pressure` folds only for routes whose selection declares
-;; `summary-capacity`, so no fold is ever scheduled here. What makes the
-;; unbounded selection honest rather than silent is the room check reading the
-;; route's own selection -- measured against a compacted view no prompt of
-;; this route ever carries, the cell would be told it had room it does not
-;; have and would keep running tools until the endpoint refused the request.
+;; A route using `selection-full-history' renders the complete stored lineage
+;; including any summary nodes, so folding cannot shrink its rendered view.
+;; `pending-fold-pressure' folds only for routes whose selection declares
+;; `summary-capacity', so no fold is scheduled here; capacity is enforced
+;; directly by `context-exhausted' against the rendered bytes.
 (define unbounded-workspace (make-workspace "unbounded"))
 (call-with-port
     (open-file-output-port
@@ -3112,7 +3094,7 @@
 ;; The loop the world arc was for: a real repository, a fork onto a world the
 ;; session produced, an effect that runs in the fork's mount and records a
 ;; position, and the principal's decision that moves the session's world to
-;; the fork's outcome. The mount gitdir (research/MOUNT-CAPTURE.md) is what
+;; the fork's outcome. The mount gitdir is what
 ;; lets a fork record a world at all; without it `promote' refuses
 ;; `cell-recorded-no-world' and this fixture has nothing to drive.
 (define promotion-workspace (make-workspace "promotion"))
@@ -3343,7 +3325,7 @@
 ;; has no consistent basis for new work: when the runtime reaches its compile
 ;; obligation it refuses with `assumption-retracted', naming the premise and
 ;; the environment, rather than quietly amnesing the nodes the cascade
-;; dropped. research/ASSUMPTION-AUTHORITY.md section 4.
+;; dropped.
 
 (define premise-workspace (make-workspace "premise"))
 (define premise-runtime
@@ -3467,7 +3449,6 @@
 ;; A fold candidate's artifact gains the source's read and write paths before
 ;; it is published, so the model reads them back with the summary. The
 ;; extraction and the formatting are unit-checked; this pins the join.
-;; research/FOLD-FILE-OPERATIONS.md.
 
 (define fold-files-store
   (create-store

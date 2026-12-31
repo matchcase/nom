@@ -5,9 +5,8 @@
 #   pass-at-k.sh ENV_NAME [K]
 #
 # Prints one line per candidate (verdict + settled micros) and a summary:
-# k-used, total cost, and pass@k outcome. Each candidate is a fresh session;
-# candidates share nothing yet -- shared-prefix candidates are what frames
-# (PROTOTYPE.md organ 2) will make structural.
+# k-used, total cost, and pass@k outcome. Each candidate runs in a fresh
+# session with independent state.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ENV_NAME="$1"

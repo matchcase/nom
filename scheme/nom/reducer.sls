@@ -249,7 +249,7 @@
     (entity-field work 'environment))
 
   ;; The empty premise set `initialize' creates and every principal-initiated
-  ;; fork inherits. research/ASSUMPTION-AUTHORITY.md.
+  ;; fork inherits.
   (define root-environment-id "environment:root")
 
   (define (session-lineage state)
@@ -319,7 +319,7 @@
   ;; every cell has had until now and what every caller that does not care
   ;; should keep getting. A cell that names one runs in a mount of it instead.
   ;; ENVIRONMENT is the premise set the cell runs under and is required: every
-  ;; cell runs in one, even if it is the empty root. research/ASSUMPTION-AUTHORITY.md.
+  ;; cell runs in one, even if it is the empty root.
   (define (make-work work-id request-id scope continuation-id cell-kind route
                      allocation lineage environment . maybe-world)
     (require-id 'make-work lineage)
@@ -652,7 +652,7 @@
                             (parent #f)
                             (reason #f)))]
                         ;; The empty premise set every cell inherits unless a
-                        ;; fork names or extends one. research/ASSUMPTION-AUTHORITY.md.
+                        ;; fork names or extends one.
                         [environment
                          (make-entity
                           'environment root-environment-id 0 'active
@@ -1058,7 +1058,7 @@
   ;; settled reservation stays settled, an observed effect stays observed.
   ;; Implemented instead as "replay to sequence N and continue" -- the
   ;; obvious reading of forking a log -- it would hand a principal a state
-  ;; in which spent authority was unspent. See research/FORK-AUTHORITY.md.
+  ;; in which spent authority was unspent.
   ;;
   ;; Scope: a fork carries one like any work, so cancellation reaches it and
   ;; it cannot outlive the scope it opened in. Verification: it carries its
@@ -1069,14 +1069,14 @@
   ;; than safe-and-useful: both hold the same stale `expected` digest, so
   ;; the second write is refused rather than clobbering. Branching over
   ;; conversation works; branching over edits is `(fork-context NODE WORLD
-  ;; ...)`, where WORLD is a position a receipt records. research/WORLD-AUTHORITY.md.
+  ;; ...)`, where WORLD is a position a receipt records.
   ;; The authority rule, and the reason it is a lookup rather than a git call:
   ;; a reducer must be pure or replay is not replay, so it cannot ask a
   ;; repository whether an oid exists. What it can ask is whether THIS
   ;; session's log records producing that world -- which is the same set,
   ;; because the only worlds nom writes are the ones its own effects left
   ;; behind, and a tree from anywhere else is not an object where the objects
-  ;; are. research/WORLD-AUTHORITY.md §3.
+  ;; are.
   ;;
   ;; Mounting is otherwise an unaudited bulk write: `write-file` needs an
   ;; approval per file and a mount materialises a whole tree with none. The
@@ -1092,7 +1092,6 @@
   ;; records; `(extend ID ...)' creates a child of the caller's environment
   ;; (the root, since a fork is principal-initiated) holding assumptions the
   ;; session already holds. A fork may never mint a premise.
-  ;; research/ASSUMPTION-AUTHORITY.md section 3.
   (define (fork-environment state datum)
     (match datum
       [('environment id)
@@ -1169,8 +1168,7 @@
                           "world was not produced by this session"
                           world)
                   ;; And that is the ONLY condition. Two candidate
-                  ;; restrictions were considered and both refused; see
-                  ;; research/FORK-AUTHORITY.md.
+                  ;; restrictions were considered and both refused:
                   ;;
                   ;; Not "a node in the session's own frame": a lineage is a
                   ;; position, every frame is already readable session-wide
@@ -1256,12 +1254,11 @@
                  (car rest)
                  (loop (cdr rest)))))))
 
-  ;; PROMOTE moves the session's world to a forked cell's outcome. It is the
-  ;; reconciliation THREE-FORKS.md §5 names: two cells forked from one point
-  ;; can both proceed because they write to different worlds, and promotion is
-  ;; how one of them wins. It is a merge, merges fail, and there is no honest
-  ;; automatic form of either -- so it is a command, with the authority path
-  ;; research/PROMOTE-AUTHORITY.md works out.
+  ;; PROMOTE moves the session's world to a forked cell's outcome. Two cells
+  ;; forked from one point can both proceed because they write to different
+  ;; worlds, and promotion is how one of them wins. It is a merge, merges fail,
+  ;; and there is no honest automatic form of either, so it is an explicit
+  ;; principal command with its own authority path.
   ;;
   ;; The reducer checks everything that is durable: the cell exists, is
   ;; terminal (a running cell has no recorded world to promote), carried a
@@ -1514,9 +1511,8 @@
   ;; canonical data -- the store asserts who judged what and when, never what
   ;; the numbers mean. Nothing in the reducer or runtime reads an assessment
   ;; back: recording one gates nothing, retries nothing, and schedules
-  ;; nothing. That is the SYNTHESIS.md §3 discipline -- record outcomes as
-  ;; evidence, decide nothing -- and it is what keeps a 23%-error sensor
-  ;; (LaaV's own worked case) from ever being an authority here.
+  ;; nothing. Outcomes are recorded as evidence without deciding control flow,
+  ;; keeping a noisy judge from becoming an authority here.
   (define (record-assessment state identity payload)
     (cond
      ;; Principal-only, as command-algebra-horizon claims: assessments are
@@ -2807,29 +2803,15 @@
               (changed fold fold-next))
              '())))))
 
-  ;; A work turn used to be single-shot. Every provider response the domain
-  ;; would not accept finished the work as `failure`, and `child-failure`
-  ;; propagates that to a delegating parent, so one rejected response anywhere
-  ;; killed the whole tree. Observed live: a model that delegated recursively
-  ;; until a cell could not fund another split lost the entire run to
-  ;; `insufficient-cell-allocation`, having done nothing wrong that it could
-  ;; not have done differently if told.
+  ;; A recoverable domain rejection becomes another turn in the same work cell,
+  ;; carrying the rejection reason in the invocation-local tail. Because the
+  ;; tail renders after the stable prefix, correction turns do not fragment the
+  ;; prefix cache.
   ;;
-  ;; A rejection the model can act on now becomes another turn in the same work
-  ;; cell, carrying the reason as invocation-local tail. The tail renders into
-  ;; the dynamic half of the prompt, so a correction never enters the cacheable
-  ;; prefix and cannot fragment the prefix cache.
-  ;; Four, not two. Two was a guess made before any of this had run against a
-  ;; model, and the argument for raising it is the asymmetry rather than any
-  ;; particular number: too high spends a few turns from an allocation that
-  ;; already bounds them, too low throws away a cell and with it every child
-  ;; that cell was joining. One is cheap and recoverable, the other is not.
-  ;;
-  ;; The comparison agrees on direction. Hermes, opencode, OpenClaw and codex
-  ;; do not cap corrections separately at all -- they feed the rejection back
-  ;; and let the general turn budget stop it, which is effectively a much
-  ;; larger number than either two or four. Nothing observed suggests a cap
-  ;; this tight, and no live run has yet spent even the second correction.
+  ;; The correction cap (four turns per cell) balances two costs: too tight a
+  ;; cap terminates a cell (and any joining parent) on a fixable mistake such
+  ;; as an over-budget split proposal, while an unbounded retry loop wastes
+  ;; cell allocation on repeated invalid responses.
   ;; --- closed vocabulary horizons ------------------------------------------
   ;; Each of these names what a closed set made inexpressible. Adding to the
   ;; underlying set must revisit the horizon; adding without revisiting is
@@ -2915,12 +2897,12 @@
      " world position to a forked cell's outcome, and because that is a"
      " merge and merges fail it is a principal decision, validated against"
      " the durable facts here and executed by the runtime against the live"
-     " workspace (research/PROMOTE-AUTHORITY.md). (5) Presupposition: assume"
+     " workspace. (5) Presupposition: assume"
      " and retract, the two commands about what the work takes as given. An"
      " assumption is a premise, not a fact about the work: it is defeasible,"
      " two cells may hold different premise sets at once, and retracting one"
-     " is a decision the durable record has to carry"
-     " (research/ASSUMPTION-AUTHORITY.md). The remaining census entries"
+     " is a decision the durable record has to carry."
+     " The remaining census entries"
      " (reconcile-effect, reconcile-charge, release-exposure) reconcile"
      " external evidence with the ledger. A new command means a new way for"
      " a principal to affect session state, which means a new authority path"
@@ -6153,7 +6135,7 @@
   ;; cells will build on it, so it is an authority act, not a model's private
   ;; belief. The proposition is an artifact -- opaque canonical data, the way
   ;; a pin's value is -- and the assumption is durable and defeasible, which
-  ;; is what no other kind is. research/ASSUMPTION-AUTHORITY.md.
+  ;; is what no other kind is.
   (define (assume state identity payload)
     (cond
      [(not (principal? identity)) (rejection 'principal-required)]
@@ -6197,8 +6179,7 @@
 
   ;; RETRACT withdraws a premise. It is a transition, not a deletion: the
   ;; entity stays in the log with the reason the principal recorded, and the
-  ;; cascade (research/ASSUMPTION-AUTHORITY.md section 4) is what reaches
-  ;; what was built on it.
+  ;; invalidation cascade is what reaches what was built on it.
   (define (retract state identity payload)
     (cond
      [(not (principal? identity)) (rejection 'principal-required)]

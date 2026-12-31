@@ -166,9 +166,8 @@ fi
 # untouched: a decrease is a note rather than a failure, --update-baseline
 # records it, and growth over a pinned count fails with its delta.
 fake="$tmp/fake-repo"
-mkdir -p "$fake/scripts" "$fake/scheme" "$fake/research"
+mkdir -p "$fake/scripts" "$fake/scheme"
 cp "$root/scripts/lint-scheme.ss" "$fake/scripts/lint-scheme.ss"
-printf '(display "poc")\n' > "$fake/research/poc-winder-reentry.ss"
 cat > "$fake/scheme/pinned.ss" <<'EOF'
 (define (f x) (cadr x))
 EOF

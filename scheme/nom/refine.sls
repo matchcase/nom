@@ -12,11 +12,10 @@
           contains-character?)
   (import (chezscheme) (nom base))
 
-  ;; A closed grammar of argument refinements, as discussed in
-  ;; CRITIQUE.md §6 item 1: Enum, Range, Length, Pattern, Brand,
-  ;; Taint. The point of a strong vocabulary is the Apperception lesson's
-  ;; second half (SYNTHESIS.md §4): what the grammar cannot say is not handled
-  ;; badly, it is unsayable -- so the horizon below publishes exactly that.
+  ;; A closed grammar of argument refinements: Enum, Range, Length, Pattern,
+  ;; Brand, Taint. Per ARCHITECTURE.md 2a, what a closed vocabulary cannot say
+  ;; is not handled badly, it is unsayable -- so the horizon below publishes
+  ;; exactly that.
   ;;
   ;; One spec refines one value. The six forms:
   ;;
@@ -344,7 +343,7 @@
        #t)
      requirements))
 
-  ;; The horizon this vocabulary owes (SYNTHESIS.md §4): a closed grammar
+  ;; The horizon this vocabulary owes (ARCHITECTURE.md 2a): a closed grammar
   ;; deletes task space invisibly, so what became inexpressible is a decision
   ;; on the record. Adding a form or a pattern here must revisit these.
   (define refinement-horizon

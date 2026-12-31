@@ -31,7 +31,7 @@
 
   ;; A ledger is many trajectories read as one population.
   ;;
-  ;; ASSUMPTIONS.md A10, corrected: `verification' was nom's `D_a' all along --
+  ;; `verification' has always been nom's task-outcome record:
   ;; stated in `entity-schemas', and unprojected, unaggregated and unused.
   ;; `(nom trajectory)' fixed the first of those: a session now reports its
   ;; verdicts. This library fixes the second and third. Bennett's task-model

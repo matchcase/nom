@@ -318,14 +318,14 @@
   (define (default-context-policy)
     (make-context-policy
      "context:default"
-     ;; Bytes, not tokens, and the distinction is worth the comment because
-     ;; the old default of 128000 was a token figure wearing a byte's units.
-     ;; A byte-level BPE base vocabulary puts the floor at one token per byte,
-     ;; so counting bytes bounds tokens from above no matter the tokenizer --
-     ;; but a live DeepSeek request measured 3.65 bytes per token, so 128000
-     ;; bytes guarded about 35k tokens of a 128k-token window. Sessions were
-     ;; dying at a quarter of the model's capacity. 400000 bytes is roughly
-     ;; 110k tokens at that ratio and still a hard floor below 128k.
+     ;; Measured in serialized bytes, not tokens. A byte-level BPE base
+     ;; vocabulary emits at most one token per byte, so byte length bounds
+     ;; counted content tokens without depending on a specific tokenizer. On one
+     ;; measured DeepSeek request (~3.65 bytes/token), 400000 bytes corresponded
+     ;; to roughly 110k tokens; actual token density varies with tokenizer and
+     ;; workload, and provider JSON/chat-template framing adds overhead outside
+     ;; this count. Configure a smaller budget when a strict model-context limit
+     ;; is required.
      (cli-environment-integer "NOM_CONTEXT_WINDOW" "400000")
      (cli-environment-integer "NOM_FOLD_NUMERATOR" "1")
      (cli-environment-integer "NOM_FOLD_DENOMINATOR" "2")
@@ -564,7 +564,6 @@
   ;; session's own workspace, which is what a fork over conversation wants. A
   ;; fork over EDITS wants a world, or both branches write to one tree and the
   ;; second is correctly and uselessly refused by its own precondition.
-  ;; research/WORLD-AUTHORITY.md.
   (define (command-fork args)
     (unless (or (= (length args) 5) (= (length args) 6)) (usage))
     (let ([node (list-ref args 3)]
@@ -586,7 +585,7 @@
   ;; CELL is a terminal forked cell whose receipts name a world; PROMOTION is the
   ;; id the decision is recorded under. Unlike `fork', this changes the SESSION's
   ;; world, which is why it is a principal command and why the runtime must still
-  ;; observe the workspace before applying. research/PROMOTE-AUTHORITY.md.
+  ;; observe the workspace before applying.
   (define (command-promote args)
     (unless (= (length args) 5) (usage))
     (with-open-runtime
@@ -600,7 +599,7 @@
          (list-ref args 4))))))
 
   ;; ASSUMPTION is a premise recorded by a principal; SCOPE is the scope it
-  ;; is held under. research/ASSUMPTION-AUTHORITY.md.
+  ;; is held under.
   (define (command-assume args)
     (unless (= (length args) 6) (usage))
     (with-open-runtime
@@ -700,8 +699,8 @@
 
   ;; The outcome projection, paged by the same cursor as `nom events`. A
   ;; trajectory that can only be reached from inside a Scheme process is an
-  ;; internal record rather than an evaluable object (ASSUMPTIONS.md A10); this
-  ;; is what hands it to a verifier, a benchmark, or a person. Read-only.
+  ;; internal record rather than an evaluable object; this is what hands it
+  ;; to a verifier, a benchmark, or a person. Read-only.
   (define (command-trajectory args)
     (unless (or (= (length args) 2) (= (length args) 3)) (usage))
     (with-open-runtime
@@ -1037,10 +1036,9 @@
             (make-service-request
              #f #f '() "expected (request ID COMMAND ARGUMENT ...)")))))
 
-  ;; The queue is the other unbounded resource on this boundary. BONE-7 bounded
-  ;; one line; nothing bounded how many lines could be waiting behind it, and a
-  ;; client that pipelines faster than the loop dispatches grows the process by up
-  ;; to a line bound per request.
+  ;; Bound the number of queued service requests alongside the per-line byte
+  ;; limit so a client pipelining faster than the loop dispatches cannot grow
+  ;; memory without bound.
   ;;
   ;; Backpressure rather than refusal: stop reading, let the pipe fill, let the
   ;; writer block. Nothing is lost and the protocol does not grow an error the

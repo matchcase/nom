@@ -29,9 +29,9 @@
 
   ;; A trajectory is the store read as an *outcome* rather than as a state.
   ;;
-  ;; ASSUMPTIONS.md A10: every nom suite certifies conformance -- that the
-  ;; harness does what nom said it does -- and none certifies that a decision
-  ;; completed a task. Bennett's Definition 3 makes task-model membership
+  ;; Conformance suites verify that the harness obeys its own protocol, while
+  ;; trajectory projection exposes task outcomes for evaluation. Bennett's
+  ;; Definition 3 makes task-model membership
   ;;
   ;;     M_a = { l : Z_{S_a} INTERSECT Z_l = D_a }
   ;;
@@ -125,8 +125,8 @@
      "entities. Three classes are therefore not merely unrecorded but "
      "inexpressible here. (1) Acts of an oracle that is not the provider: a "
      "human consulted, a cache hit, a second nom, a fixture. They have no "
-     "entity because ASSUMPTIONS.md A2 makes the provider a subsystem rather "
-     "than an effect, so only provider-attempt exists to name a decision. "
+     "entity because the runtime models the provider as a subsystem rather "
+     "than an open effect, so only provider-attempt exists to name a decision. "
      "(2) Acts with no single owning entity: a change of mind that is not a "
      "command, a belief adjusted in prose. The store records commands and "
      "effects, and a decision that is neither has no entity to own it, so a "
@@ -296,9 +296,9 @@
     ;; `D_a`, the set of *correct* decisions. Every other part of this
     ;; projection reports what the harness did; a verification reports whether
     ;; what it did was right, judged against a contract the caller supplied
-    ;; before the work started. ASSUMPTIONS.md A10 says nom certifies
-    ;; conformance and never task completion; this is the one place the store
-    ;; already knew otherwise, and leaving it out of the outcome was the
+    ;; before the work started. Conformance alone never certifies task
+    ;; completion; this is the one place the store already knew otherwise, and
+    ;; leaving it out of the outcome was the
     ;; projection failing to surface the very fact it exists for.
     ;;
     ;; `passed` is not read here as authority. A contract can be weak, wrong, or

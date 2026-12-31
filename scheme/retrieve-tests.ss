@@ -160,7 +160,7 @@
            (entity-id (car recent))
            (entity-id (cadr nodes17)))))
 
-;; A route names its selection; compile-context-spec honours it (A3 step 3).
+;; A route names its context selection, and `compile-context-spec' honors it.
 (define context-policy
   (make-context-policy
    "context:retrieve" 32768 1 2 (make-fold-limits 19000 10000 3000)))

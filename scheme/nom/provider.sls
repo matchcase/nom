@@ -901,7 +901,7 @@
   ;; The file-operation block appended to a fold summary, bounded by what is
   ;; left of the candidate limit after the model's own bytes. Paths are added
   ;; until they no longer fit, then the tags are closed; a budget too small for
-  ;; a section omits it. research/FOLD-FILE-OPERATIONS.md.
+  ;; a section omits it.
   (define (fold-file-operation-block reads writes budget)
     (define (bytes text)
       (bytevector-length (string->utf8 text)))
@@ -948,7 +948,7 @@
   ;; published, so the model reads them back as part of the summary on every
   ;; later turn. This is the one place a summary artifact is not exactly the
   ;; model's bytes, and it is deliberate: the block is nom's statement about
-  ;; the fold, not the model's. research/FOLD-FILE-OPERATIONS.md.
+  ;; the fold, not the model's.
   (define (augment-fold-candidate store state provider parsed)
     (match-tagged-list
      parsed
@@ -1009,10 +1009,9 @@
   ;; context-projection descriptor. The descriptor replaces the bare `fold?`
   ;; boolean so that "which projection renders this request" is a first-class
   ;; value rather than a flag. There are two projections today -- work and
-  ;; fold -- and adding one (retrieval, recency-plus-pins, full-history) is the
-  ;; seam ASSUMPTIONS.md A3 widens. The selection of the stable node-view lives
-  ;; upstream in compile-context-spec; that interface is specified in
-  ;; backbone/PROMPT_PROJECTION.md.
+  ;; fold -- and adding one (retrieval, recency-plus-pins, full-history) keeps
+  ;; rendering decoupled from selection. The selection of the stable node-view
+  ;; lives upstream in compile-context-spec.
   (define (make-work-projection) '(context-projection work))
   (define (make-fold-projection) '(context-projection fold))
 
@@ -1366,13 +1365,10 @@
   ;; A route is admissible where its selection's requirements are satisfied.
   ;;
   ;; The summary arithmetic below is a coeffect of `selection-summarized' and
-  ;; of nothing else: it proves that a route which will compact its own history
-  ;; has bounds under which a legal split exists. Applying it to a route that
-  ;; selects a bounded window instead was BONE-18's refusal levied on a
-  ;; configuration that cannot suffer BONE-18 -- a harness more specific than
-  ;; necessary, refusing a route for failing a promise it never made. What
-  ;; every route owes is the universal check: the part of the prompt no
-  ;; selection can shrink must leave room for a stimulus.
+  ;; of nothing else: it proves that a route which compacts its own history has
+  ;; bounds under which a legal split exists. Bounded-window routes are exempt
+  ;; from fold-split refusal and owe only the universal check: the part of the
+  ;; prompt no selection can shrink must leave room for a stimulus.
   ;; Two numbers the capacity arithmetic needs, named because they were
   ;; written four times as bare literals inside one `let*' and their
   ;; rationale lived only in a paragraph above the first use.
@@ -2151,9 +2147,8 @@
   ;; `reasoning_content` moved both ways. DeepSeek documented that it must not
   ;; be fed back, and it was the largest field -- so it went first (e5d7cd8).
   ;; Then v4-flash began rejecting exactly those follow-ups: thinking mode
-  ;; requires the prior turn's `reasoning_content` on the way back, and the
-  ;; first delegated fan-out run died on it (HTTP 400, recorded in
-  ;; BENCHMARK-SMOKE.md's successor notes). The rule now is
+  ;; requires the prior turn's `reasoning_content` on the way back (missing it
+  ;; triggered HTTP 400 on live thinking endpoints). The rule now is
   ;; presence-conditional: the field passes through only when the provider
   ;; emitted it for this turn, so non-thinking exchanges are byte-identical
   ;; to before and thinking exchanges stay legal. The raw body is still
